@@ -74,8 +74,12 @@ class RandomWalk extends Run{
     return this.marketMove(i,prev);
   }
   events(dt){
-    if(this.t>=this.nextVillain&&!this.event&&!this.chase.active&&!this.dangers.length){
-      const actor=this.pickVillain();
+    if(this.t>=this.nextVillain&&!this.event&&!this.dangers.length){
+      this.pendingVillain??=this.pickVillain();
+    }
+    if(this.pendingVillain&&(this.chase.x<=-36&&!this.chase.active||this.pendingVillain===this.chase.actor)){
+      const actor=this.pendingVillain;
+      this.pendingVillain=null;
       if(actor==='dove')this.releaseDove();
       else this.villainAttack(actor);
       this.encounters++;
