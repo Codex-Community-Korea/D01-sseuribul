@@ -102,13 +102,55 @@ function candle(x,y,w,h,up){
   rect(x,y,w-1,h,body);
   rect(x,y,w-1,1,up?'#69ffc0':'#ff85a2');
 }
+// Bake the two stamped faces once. The six lobes share a single gold rim.
+function mintCoin(reverse){
+  return layer(44,44,()=>{
+    for(let y=0;y<44;y++)for(let x=0;x<44;x++){
+      const dx=x-21.5,dy=y-20.5;
+      const angle=Math.round((Math.atan2(dy,dx)-.22)*3/Math.PI)*Math.PI/3+.22;
+      const edge=Math.hypot(dx,dy)<8?0:Math.hypot(dx-10*Math.cos(angle),dy-10*Math.sin(angle));
+      if(edge>11&&Math.hypot(dx,dy)>10)continue;
+      const color=edge>9.8?'#74350c':edge>8.4?(dy<0?'#fff6aa':'#ed7800'):
+        dy<-10?'#ffeb78':dy<-3?'#ffdb42':dy<6?'#ffc119':dy<14?'#ffa20c':'#f38106';
+      rect(x,y,1,1,color);
+    }
+    c.save();c.translate(22,21);
+    c.lineJoin=c.lineCap='round';
+    if(reverse){
+      // Each bent strand continues into the next at a 60-degree turn.
+      c.scale(.085,.085);
+      c.beginPath();
+      for(let i=0;i<6;i++){
+        c.moveTo(0,61);c.lineTo(-106,0);c.lineTo(-106,-88);
+        c.bezierCurveTo(-106,-163,-20,-193,30,-142);
+        c.rotate(Math.PI/3);
+      }
+      c.strokeStyle='#9a4706';c.lineWidth=21;c.stroke();
+    }else{
+      c.beginPath();c.moveTo(-9,-6);c.lineTo(-5,0);c.lineTo(-9,6);
+      c.moveTo(1,6);c.lineTo(9,6);
+      c.strokeStyle='#bb5d00';c.lineWidth=5.5;c.stroke();
+      c.strokeStyle='#fffdec';c.lineWidth=3.4;c.stroke();
+    }
+    c.restore();
+  });
+}
+const coinFaces=[mintCoin(false),mintCoin(true)];
 function coin(x,y,t,s=1,cash=false){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
+  if(!cash){
+    const phase=t*2.2+x*.004,turn=Math.cos(phase);
+    const width=Math.round(4+18*Math.min(1,Math.abs(turn)*1.75));
+    c.imageSmoothingEnabled=false;
+    c.drawImage(coinFaces[Number(turn<0)],-width/2,-11,width,22);
+    if(width===22&&Math.sin(phase*2)>.84)star(-7,-7,3,'#fffde0');
+    c.restore();return;
+  }
   const w=5+Math.round(2*Math.cos(t*4+x*.003));
   box(-w-1,-9,w*2+2,19,'#76323a',3);box(-w,-8,w*2,17,'#ff9a0f',3);
   box(-w,-8,w*2,14,'#fff47b',3);box(2-w,-6,w*2-4,12,'#ef8d0b',2);
   box(3-w,-5,w*2-6,10,'#ffc118',1);
-  rect(-1,-4,2,8,'#fffca0');if(cash)rect(-3,-1,6,2,white);
+  rect(-1,-4,2,8,'#fffca0');rect(-3,-1,6,2,white);
   if(Math.sin(t*4+x*.07)>.42)star(-w,-6,3);
   c.restore();
 }
