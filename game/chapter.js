@@ -86,7 +86,7 @@ class ChapterRun extends Run{
     this.p.x=182;this.p.y=254;this.p.vy=0;this.p.vx=0;this.p.ground=this.p.air=true;
     this.p.safe=this.p.bounce=this.p.buffer=this.p.squash=0;this.p.blocked=false;
     this.scroll=0;this.frontier=182;this.stalled=0;this.cam=254-HORIZON;
-    this.market=5;this.revealed=-1;this.tiles=[];this.lifts=[];this.loot=[];this.dangers=[];
+    this.market=5;this.revealed=-1;this.tiles=[];this.lifts=[];this.loot=[];this.dangers=[];this.passedShots=[];
     this.chase.active=false;this.chase.x=-36;this.chase.cooldown=0;this.chase.meleeAt=-10;
     this.mount=this.event=this.returnShot=this.jumpRing=null;this.extraJump=false;
     this.fx=[];this.regime=0;this.streak=0;this.resetCombo();

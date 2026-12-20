@@ -280,11 +280,24 @@ function intercept(rear,high,jump,ride){
 }
 for(const rear of [true,false]){
   assert.equal(intercept(rear,false,false).hp,2);
-  assert.equal(intercept(rear,false,true).hp,3);
+  const avoided=intercept(rear,false,true);
+  assert.equal(avoided.hp,3);
+  assert.equal(avoided.passedShots.length,1);
+  const flight=avoided.passedShots[0],combo=avoided.combo;
+  for(let i=0;i<600&&avoided.passedShots.length;i++){
+    const x=flight.x;
+    avoided.events(STEP);
+    assert.ok((flight.x-x)*(rear?1:-1)>0);
+  }
+  assert.ok(rear?flight.x>640:flight.x<0);
+  assert.equal(avoided.passedShots.length,0);
+  assert.equal(avoided.combo,combo);
+  assert.equal(avoided.hp,3);
   assert.equal(intercept(rear,true,false).hp,3);
   assert.equal(intercept(rear,true,true).hp,2);
   for(const ride of Object.keys(rides)){
     const r=intercept(rear,false,false,ride);
+    assert.equal(r.passedShots.length,0);
     assert.equal(r.breaks,1);assert.equal(r.hp,3);
     assert.ok(r.cruise>215&&r.cruise<=(r.mount?.ride==='bull'?(r.fever?365:320):r.fever?330:285));
   }

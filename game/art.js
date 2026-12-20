@@ -347,6 +347,7 @@ function drawRun(r,t,endAge){
   c.restore();
   if(p.blocked)label('SPACE!',Math.max(42,p.x),Math.max(76,py-(r.mount?77:62)),10,gold,'center',3);
   impactStar(r);
+  for(const d of r.passedShots)projectile(d.object,d.x,surface(r,d.floor)-d.offset,d.dir,d.angle);
   r.dangers.forEach(d=>hazard(d,r));
   rebound(r);
   for(const f of r.fx){

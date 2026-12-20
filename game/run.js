@@ -18,7 +18,7 @@ class Run {
     this.frontier=this.p.x;this.earnedDistance=0;this.stalled=0;
     this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
     this.bag=[];this.mount=null;this.rideNo=0;
-    this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.nextEvent=5+this.r()*2;
+    this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.passedShots=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
     this.trend=0; this.streak=0; this.market=Math.floor(this.p.x/TILE); this.regime=0;
     this.fill();
@@ -338,6 +338,13 @@ class Run {
       this.returnShot={x,y,t:this.t,object:d.object,source:d.source};
     }
   }
+  letPass(d){
+    // Keep only the visual flight. A dodge must not delay the next attack.
+    const phone=d.kind==='phone';
+    this.passedShots.push({object:d.object,x:d.x,dir:d.dir??-1,speed:d.speed,
+      floor:this.at(phone?d.x:this.p.x),offset:phone?18:d.slide?38:d.high?70:17,
+      angle:phone?6*(d.age-d.delay):d.object==='hammer'?10*d.age:0,spin:phone?6:d.object==='hammer'?10:0});
+  }
   updateShot(d,dt){
     const p=this.p;
     if(d.age<d.delay){
@@ -363,6 +370,7 @@ class Run {
     }
     if(Math.abs(dx)<22&&dy<(d.high?39:42))d.close=true;
     if(dx>34){
+      this.letPass(d);
       this.chain(d.close?3:1);this.sound('dodge');
       if(d.close)this.perfectAt=this.t;
       this.dodgeReward(d);
@@ -430,6 +438,11 @@ class Run {
       }
     }
     const p=this.p;
+    if(this.passedShots.length)this.passedShots=this.passedShots.filter(d=>{
+      d.x+=d.dir*d.speed*dt;
+      d.angle+=d.spin*dt;
+      return d.x>-24&&d.x<W+24;
+    });
     this.dangers=this.dangers.filter(d=>{
       if(this.end)return true;
       d.age+=dt;
@@ -456,7 +469,7 @@ class Run {
       if(!d.done&&dist<width+15&&dy<42)d.close=true;
       if((phone&&d.x<p.x-38)||(!phone&&a>.21)){
         if(!d.done&&!this.end){
-          if(phone)this.dodgeReward(d);
+          if(phone){this.letPass(d);this.dodgeReward(d)}
           if(d.close)this.perfectAt=this.t;
           this.chain(d.close?3:1); this.sound('dodge');
           this.pop(p.x,p.y-46,d.close?'PERFECT!':'DODGE!','#87ffff');
