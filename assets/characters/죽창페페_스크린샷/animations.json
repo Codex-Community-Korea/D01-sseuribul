@@ -6,533 +6,29 @@
     224
   ],
   "columns": 12,
-  "rows": 7,
+  "rows": 12,
   "animations": {
-    "run_normal": {
-      "sheet": "sheets/run.png",
-      "row": 0,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 평소"
-    },
-    "run_bull": {
-      "sheet": "sheets/run.png",
-      "row": 1,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 상승"
-    },
-    "run_bear": {
-      "sheet": "sheets/run.png",
-      "row": 2,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 하락"
-    },
-    "run_surge": {
-      "sheet": "sheets/run.png",
-      "row": 3,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 급상승"
-    },
-    "run_crash": {
-      "sheet": "sheets/run.png",
-      "row": 4,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 급락"
-    },
-    "run_burning": {
-      "sheet": "sheets/run.png",
-      "row": 5,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 버닝"
-    },
-    "run_invincible": {
-      "sheet": "sheets/run.png",
-      "row": 6,
-      "frames": 12,
-      "ms": 75,
-      "loop": true,
-      "label": "달리기 · 무적"
-    },
-    "sprint_normal": {
-      "sheet": "sheets/sprint.png",
-      "row": 0,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 평소"
-    },
-    "sprint_bull": {
-      "sheet": "sheets/sprint.png",
-      "row": 1,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 상승"
-    },
-    "sprint_bear": {
-      "sheet": "sheets/sprint.png",
-      "row": 2,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 하락"
-    },
-    "sprint_surge": {
-      "sheet": "sheets/sprint.png",
-      "row": 3,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 급상승"
-    },
-    "sprint_crash": {
-      "sheet": "sheets/sprint.png",
-      "row": 4,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 급락"
-    },
-    "sprint_burning": {
-      "sheet": "sheets/sprint.png",
-      "row": 5,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 버닝"
-    },
-    "sprint_invincible": {
-      "sheet": "sheets/sprint.png",
-      "row": 6,
-      "frames": 12,
-      "ms": 55,
-      "loop": true,
-      "label": "질주 · 무적"
-    },
-    "jump_prepare_normal": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 0,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 평소"
-    },
-    "jump_prepare_bull": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 1,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 상승"
-    },
-    "jump_prepare_bear": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 2,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 하락"
-    },
-    "jump_prepare_surge": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 3,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 급상승"
-    },
-    "jump_prepare_crash": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 4,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 급락"
-    },
-    "jump_prepare_burning": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 5,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 버닝"
-    },
-    "jump_prepare_invincible": {
-      "sheet": "sheets/jump_prepare.png",
-      "row": 6,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "점프 준비 · 무적"
-    },
-    "rise_normal": {
-      "sheet": "sheets/rise.png",
-      "row": 0,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 평소"
-    },
-    "rise_bull": {
-      "sheet": "sheets/rise.png",
-      "row": 1,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 상승"
-    },
-    "rise_bear": {
-      "sheet": "sheets/rise.png",
-      "row": 2,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 하락"
-    },
-    "rise_surge": {
-      "sheet": "sheets/rise.png",
-      "row": 3,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 급상승"
-    },
-    "rise_crash": {
-      "sheet": "sheets/rise.png",
-      "row": 4,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 급락"
-    },
-    "rise_burning": {
-      "sheet": "sheets/rise.png",
-      "row": 5,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 버닝"
-    },
-    "rise_invincible": {
-      "sheet": "sheets/rise.png",
-      "row": 6,
-      "frames": 6,
-      "ms": 65,
-      "loop": false,
-      "label": "상승 · 무적"
-    },
-    "fall_normal": {
-      "sheet": "sheets/fall.png",
-      "row": 0,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 평소"
-    },
-    "fall_bull": {
-      "sheet": "sheets/fall.png",
-      "row": 1,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 상승"
-    },
-    "fall_bear": {
-      "sheet": "sheets/fall.png",
-      "row": 2,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 하락"
-    },
-    "fall_surge": {
-      "sheet": "sheets/fall.png",
-      "row": 3,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 급상승"
-    },
-    "fall_crash": {
-      "sheet": "sheets/fall.png",
-      "row": 4,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 급락"
-    },
-    "fall_burning": {
-      "sheet": "sheets/fall.png",
-      "row": 5,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 버닝"
-    },
-    "fall_invincible": {
-      "sheet": "sheets/fall.png",
-      "row": 6,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "낙하 · 무적"
-    },
-    "land_normal": {
-      "sheet": "sheets/land.png",
-      "row": 0,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 평소"
-    },
-    "land_bull": {
-      "sheet": "sheets/land.png",
-      "row": 1,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 상승"
-    },
-    "land_bear": {
-      "sheet": "sheets/land.png",
-      "row": 2,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 하락"
-    },
-    "land_surge": {
-      "sheet": "sheets/land.png",
-      "row": 3,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 급상승"
-    },
-    "land_crash": {
-      "sheet": "sheets/land.png",
-      "row": 4,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 급락"
-    },
-    "land_burning": {
-      "sheet": "sheets/land.png",
-      "row": 5,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 버닝"
-    },
-    "land_invincible": {
-      "sheet": "sheets/land.png",
-      "row": 6,
-      "frames": 5,
-      "ms": 65,
-      "loop": false,
-      "label": "착지 · 무적"
-    },
-    "hit_normal": {
-      "sheet": "sheets/hit.png",
-      "row": 0,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 평소"
-    },
-    "hit_bull": {
-      "sheet": "sheets/hit.png",
-      "row": 1,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 상승"
-    },
-    "hit_bear": {
-      "sheet": "sheets/hit.png",
-      "row": 2,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 하락"
-    },
-    "hit_surge": {
-      "sheet": "sheets/hit.png",
-      "row": 3,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 급상승"
-    },
-    "hit_crash": {
-      "sheet": "sheets/hit.png",
-      "row": 4,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 급락"
-    },
-    "hit_burning": {
-      "sheet": "sheets/hit.png",
-      "row": 5,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 버닝"
-    },
-    "hit_invincible": {
-      "sheet": "sheets/hit.png",
-      "row": 6,
-      "frames": 6,
-      "ms": 70,
-      "loop": false,
-      "label": "피격 · 무적"
-    },
-    "knockout_normal": {
-      "sheet": "sheets/knockout.png",
-      "row": 0,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 평소"
-    },
-    "knockout_bull": {
-      "sheet": "sheets/knockout.png",
-      "row": 1,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 상승"
-    },
-    "knockout_bear": {
-      "sheet": "sheets/knockout.png",
-      "row": 2,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 하락"
-    },
-    "knockout_surge": {
-      "sheet": "sheets/knockout.png",
-      "row": 3,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 급상승"
-    },
-    "knockout_crash": {
-      "sheet": "sheets/knockout.png",
-      "row": 4,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 급락"
-    },
-    "knockout_burning": {
-      "sheet": "sheets/knockout.png",
-      "row": 5,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 버닝"
-    },
-    "knockout_invincible": {
-      "sheet": "sheets/knockout.png",
-      "row": 6,
-      "frames": 12,
-      "ms": 90,
-      "loop": false,
-      "label": "쓰러짐 · 무적"
-    },
-    "double_jump_normal": {
-      "sheet": "sheets/double_jump.png",
-      "row": 0,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 평소"
-    },
-    "double_jump_bull": {
-      "sheet": "sheets/double_jump.png",
-      "row": 1,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 상승"
-    },
-    "double_jump_bear": {
-      "sheet": "sheets/double_jump.png",
-      "row": 2,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 하락"
-    },
-    "double_jump_surge": {
-      "sheet": "sheets/double_jump.png",
-      "row": 3,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 급상승"
-    },
-    "double_jump_crash": {
-      "sheet": "sheets/double_jump.png",
-      "row": 4,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 급락"
-    },
-    "double_jump_burning": {
-      "sheet": "sheets/double_jump.png",
-      "row": 5,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 버닝"
-    },
-    "double_jump_invincible": {
-      "sheet": "sheets/double_jump.png",
-      "row": 6,
-      "frames": 12,
-      "ms": 55,
-      "loop": false,
-      "label": "2단 점프 공중제비 · 무적"
-    },
     "idle_normal": {
       "sheet": "sheets/idle.png",
       "row": 0,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 평소"
     },
-    "idle_bull": {
+    "idle_up": {
       "sheet": "sheets/idle.png",
       "row": 1,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 상승"
     },
-    "idle_bear": {
+    "idle_down": {
       "sheet": "sheets/idle.png",
       "row": 2,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 하락"
     },
@@ -540,7 +36,7 @@
       "sheet": "sheets/idle.png",
       "row": 3,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 급상승"
     },
@@ -548,215 +44,759 @@
       "sheet": "sheets/idle.png",
       "row": 4,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 급락"
     },
-    "idle_burning": {
+    "idle_flat": {
       "sheet": "sheets/idle.png",
       "row": 5,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
+      "loop": true,
+      "label": "대기 · 횡보"
+    },
+    "idle_rebound": {
+      "sheet": "sheets/idle.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 125,
+      "loop": true,
+      "label": "대기 · 반등"
+    },
+    "idle_volatile": {
+      "sheet": "sheets/idle.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 125,
+      "loop": true,
+      "label": "대기 · 변동성"
+    },
+    "idle_burning": {
+      "sheet": "sheets/idle.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 버닝"
     },
     "idle_invincible": {
       "sheet": "sheets/idle.png",
-      "row": 6,
+      "row": 9,
       "frames": 8,
-      "ms": 135,
+      "ms": 125,
       "loop": true,
       "label": "대기 · 무적"
     },
-    "jump_normal": {
-      "sheet": "sheets/jump.png",
+    "idle_fear": {
+      "sheet": "sheets/idle.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 125,
+      "loop": true,
+      "label": "대기 · 공포"
+    },
+    "idle_exhausted": {
+      "sheet": "sheets/idle.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 125,
+      "loop": true,
+      "label": "대기 · 탈진"
+    },
+    "run_normal": {
+      "sheet": "sheets/run.png",
+      "row": 0,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 평소"
+    },
+    "run_up": {
+      "sheet": "sheets/run.png",
+      "row": 1,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 상승"
+    },
+    "run_down": {
+      "sheet": "sheets/run.png",
+      "row": 2,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 하락"
+    },
+    "run_surge": {
+      "sheet": "sheets/run.png",
+      "row": 3,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 급상승"
+    },
+    "run_crash": {
+      "sheet": "sheets/run.png",
+      "row": 4,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 급락"
+    },
+    "run_flat": {
+      "sheet": "sheets/run.png",
+      "row": 5,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 횡보"
+    },
+    "run_rebound": {
+      "sheet": "sheets/run.png",
+      "row": 6,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 반등"
+    },
+    "run_volatile": {
+      "sheet": "sheets/run.png",
+      "row": 7,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 변동성"
+    },
+    "run_burning": {
+      "sheet": "sheets/run.png",
+      "row": 8,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 버닝"
+    },
+    "run_invincible": {
+      "sheet": "sheets/run.png",
+      "row": 9,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 무적"
+    },
+    "run_fear": {
+      "sheet": "sheets/run.png",
+      "row": 10,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 공포"
+    },
+    "run_exhausted": {
+      "sheet": "sheets/run.png",
+      "row": 11,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 탈진"
+    },
+    "sprint_normal": {
+      "sheet": "sheets/sprint.png",
+      "row": 0,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 평소"
+    },
+    "sprint_up": {
+      "sheet": "sheets/sprint.png",
+      "row": 1,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 상승"
+    },
+    "sprint_down": {
+      "sheet": "sheets/sprint.png",
+      "row": 2,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 하락"
+    },
+    "sprint_surge": {
+      "sheet": "sheets/sprint.png",
+      "row": 3,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 급상승"
+    },
+    "sprint_crash": {
+      "sheet": "sheets/sprint.png",
+      "row": 4,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 급락"
+    },
+    "sprint_flat": {
+      "sheet": "sheets/sprint.png",
+      "row": 5,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 횡보"
+    },
+    "sprint_rebound": {
+      "sheet": "sheets/sprint.png",
+      "row": 6,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 반등"
+    },
+    "sprint_volatile": {
+      "sheet": "sheets/sprint.png",
+      "row": 7,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 변동성"
+    },
+    "sprint_burning": {
+      "sheet": "sheets/sprint.png",
+      "row": 8,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 버닝"
+    },
+    "sprint_invincible": {
+      "sheet": "sheets/sprint.png",
+      "row": 9,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 무적"
+    },
+    "sprint_fear": {
+      "sheet": "sheets/sprint.png",
+      "row": 10,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 공포"
+    },
+    "sprint_exhausted": {
+      "sheet": "sheets/sprint.png",
+      "row": 11,
+      "frames": 12,
+      "ms": 60,
+      "loop": true,
+      "label": "질주 · 탈진"
+    },
+    "crouch_normal": {
+      "sheet": "sheets/crouch.png",
       "row": 0,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 평소"
+      "label": "점프 준비 · 평소"
     },
-    "jump_bull": {
-      "sheet": "sheets/jump.png",
+    "crouch_up": {
+      "sheet": "sheets/crouch.png",
       "row": 1,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 상승"
+      "label": "점프 준비 · 상승"
     },
-    "jump_bear": {
-      "sheet": "sheets/jump.png",
+    "crouch_down": {
+      "sheet": "sheets/crouch.png",
       "row": 2,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 하락"
+      "label": "점프 준비 · 하락"
     },
-    "jump_surge": {
-      "sheet": "sheets/jump.png",
+    "crouch_surge": {
+      "sheet": "sheets/crouch.png",
       "row": 3,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 급상승"
+      "label": "점프 준비 · 급상승"
     },
-    "jump_crash": {
-      "sheet": "sheets/jump.png",
+    "crouch_crash": {
+      "sheet": "sheets/crouch.png",
       "row": 4,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 급락"
+      "label": "점프 준비 · 급락"
     },
-    "jump_burning": {
-      "sheet": "sheets/jump.png",
+    "crouch_flat": {
+      "sheet": "sheets/crouch.png",
       "row": 5,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 버닝"
+      "label": "점프 준비 · 횡보"
     },
-    "jump_invincible": {
-      "sheet": "sheets/jump.png",
+    "crouch_rebound": {
+      "sheet": "sheets/crouch.png",
       "row": 6,
       "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "1단 점프 · 무적"
+      "label": "점프 준비 · 반등"
     },
-    "flip_normal": {
-      "sheet": "sheets/flip.png",
-      "row": 0,
-      "frames": 12,
+    "crouch_volatile": {
+      "sheet": "sheets/crouch.png",
+      "row": 7,
+      "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "공중 회전 · 평소"
+      "label": "점프 준비 · 변동성"
     },
-    "flip_bull": {
-      "sheet": "sheets/flip.png",
-      "row": 1,
-      "frames": 12,
+    "crouch_burning": {
+      "sheet": "sheets/crouch.png",
+      "row": 8,
+      "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "공중 회전 · 상승"
+      "label": "점프 준비 · 버닝"
     },
-    "flip_bear": {
-      "sheet": "sheets/flip.png",
-      "row": 2,
-      "frames": 12,
+    "crouch_invincible": {
+      "sheet": "sheets/crouch.png",
+      "row": 9,
+      "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "공중 회전 · 하락"
+      "label": "점프 준비 · 무적"
     },
-    "flip_surge": {
-      "sheet": "sheets/flip.png",
-      "row": 3,
-      "frames": 12,
+    "crouch_fear": {
+      "sheet": "sheets/crouch.png",
+      "row": 10,
+      "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "공중 회전 · 급상승"
+      "label": "점프 준비 · 공포"
     },
-    "flip_crash": {
-      "sheet": "sheets/flip.png",
-      "row": 4,
-      "frames": 12,
+    "crouch_exhausted": {
+      "sheet": "sheets/crouch.png",
+      "row": 11,
+      "frames": 8,
       "ms": 65,
       "loop": false,
-      "label": "공중 회전 · 급락"
+      "label": "점프 준비 · 탈진"
     },
-    "flip_burning": {
-      "sheet": "sheets/flip.png",
-      "row": 5,
-      "frames": 12,
-      "ms": 65,
-      "loop": false,
-      "label": "공중 회전 · 버닝"
-    },
-    "flip_invincible": {
-      "sheet": "sheets/flip.png",
-      "row": 6,
-      "frames": 12,
-      "ms": 65,
-      "loop": false,
-      "label": "공중 회전 · 무적"
-    },
-    "duck_normal": {
-      "sheet": "sheets/duck.png",
+    "rise_normal": {
+      "sheet": "sheets/rise.png",
       "row": 0,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 평소"
+      "label": "상승 · 평소"
     },
-    "duck_bull": {
-      "sheet": "sheets/duck.png",
+    "rise_up": {
+      "sheet": "sheets/rise.png",
       "row": 1,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 상승"
+      "label": "상승 · 상승"
     },
-    "duck_bear": {
-      "sheet": "sheets/duck.png",
+    "rise_down": {
+      "sheet": "sheets/rise.png",
       "row": 2,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 하락"
+      "label": "상승 · 하락"
     },
-    "duck_surge": {
-      "sheet": "sheets/duck.png",
+    "rise_surge": {
+      "sheet": "sheets/rise.png",
       "row": 3,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 급상승"
+      "label": "상승 · 급상승"
     },
-    "duck_crash": {
-      "sheet": "sheets/duck.png",
+    "rise_crash": {
+      "sheet": "sheets/rise.png",
       "row": 4,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 급락"
+      "label": "상승 · 급락"
     },
-    "duck_burning": {
-      "sheet": "sheets/duck.png",
+    "rise_flat": {
+      "sheet": "sheets/rise.png",
       "row": 5,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 버닝"
+      "label": "상승 · 횡보"
     },
-    "duck_invincible": {
-      "sheet": "sheets/duck.png",
+    "rise_rebound": {
+      "sheet": "sheets/rise.png",
       "row": 6,
       "frames": 8,
-      "ms": 70,
+      "ms": 65,
       "loop": false,
-      "label": "숙이기 · 무적"
+      "label": "상승 · 반등"
+    },
+    "rise_volatile": {
+      "sheet": "sheets/rise.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "상승 · 변동성"
+    },
+    "rise_burning": {
+      "sheet": "sheets/rise.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "상승 · 버닝"
+    },
+    "rise_invincible": {
+      "sheet": "sheets/rise.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "상승 · 무적"
+    },
+    "rise_fear": {
+      "sheet": "sheets/rise.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "상승 · 공포"
+    },
+    "rise_exhausted": {
+      "sheet": "sheets/rise.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "상승 · 탈진"
+    },
+    "hover_normal": {
+      "sheet": "sheets/hover.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 평소"
+    },
+    "hover_up": {
+      "sheet": "sheets/hover.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 상승"
+    },
+    "hover_down": {
+      "sheet": "sheets/hover.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 하락"
+    },
+    "hover_surge": {
+      "sheet": "sheets/hover.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 급상승"
+    },
+    "hover_crash": {
+      "sheet": "sheets/hover.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 급락"
+    },
+    "hover_flat": {
+      "sheet": "sheets/hover.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 횡보"
+    },
+    "hover_rebound": {
+      "sheet": "sheets/hover.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 반등"
+    },
+    "hover_volatile": {
+      "sheet": "sheets/hover.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 변동성"
+    },
+    "hover_burning": {
+      "sheet": "sheets/hover.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 버닝"
+    },
+    "hover_invincible": {
+      "sheet": "sheets/hover.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 무적"
+    },
+    "hover_fear": {
+      "sheet": "sheets/hover.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 공포"
+    },
+    "hover_exhausted": {
+      "sheet": "sheets/hover.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 85,
+      "loop": true,
+      "label": "체공 · 탈진"
+    },
+    "fall_normal": {
+      "sheet": "sheets/fall.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 평소"
+    },
+    "fall_up": {
+      "sheet": "sheets/fall.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 상승"
+    },
+    "fall_down": {
+      "sheet": "sheets/fall.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 하락"
+    },
+    "fall_surge": {
+      "sheet": "sheets/fall.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 급상승"
+    },
+    "fall_crash": {
+      "sheet": "sheets/fall.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 급락"
+    },
+    "fall_flat": {
+      "sheet": "sheets/fall.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 횡보"
+    },
+    "fall_rebound": {
+      "sheet": "sheets/fall.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 반등"
+    },
+    "fall_volatile": {
+      "sheet": "sheets/fall.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 변동성"
+    },
+    "fall_burning": {
+      "sheet": "sheets/fall.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 버닝"
+    },
+    "fall_invincible": {
+      "sheet": "sheets/fall.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 무적"
+    },
+    "fall_fear": {
+      "sheet": "sheets/fall.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 공포"
+    },
+    "fall_exhausted": {
+      "sheet": "sheets/fall.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "낙하 · 탈진"
+    },
+    "land_normal": {
+      "sheet": "sheets/land.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 평소"
+    },
+    "land_up": {
+      "sheet": "sheets/land.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 상승"
+    },
+    "land_down": {
+      "sheet": "sheets/land.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 하락"
+    },
+    "land_surge": {
+      "sheet": "sheets/land.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 급상승"
+    },
+    "land_crash": {
+      "sheet": "sheets/land.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 급락"
+    },
+    "land_flat": {
+      "sheet": "sheets/land.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 횡보"
+    },
+    "land_rebound": {
+      "sheet": "sheets/land.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 반등"
+    },
+    "land_volatile": {
+      "sheet": "sheets/land.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 변동성"
+    },
+    "land_burning": {
+      "sheet": "sheets/land.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 버닝"
+    },
+    "land_invincible": {
+      "sheet": "sheets/land.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 무적"
+    },
+    "land_fear": {
+      "sheet": "sheets/land.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 공포"
+    },
+    "land_exhausted": {
+      "sheet": "sheets/land.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "착지 · 탈진"
     },
     "slide_normal": {
       "sheet": "sheets/slide.png",
       "row": 0,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 평소"
     },
-    "slide_bull": {
+    "slide_up": {
       "sheet": "sheets/slide.png",
       "row": 1,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 상승"
     },
-    "slide_bear": {
+    "slide_down": {
       "sheet": "sheets/slide.png",
       "row": 2,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 하락"
     },
@@ -764,7 +804,7 @@
       "sheet": "sheets/slide.png",
       "row": 3,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 급상승"
     },
@@ -772,249 +812,353 @@
       "sheet": "sheets/slide.png",
       "row": 4,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 급락"
     },
-    "slide_burning": {
+    "slide_flat": {
       "sheet": "sheets/slide.png",
       "row": 5,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
+      "loop": true,
+      "label": "슬라이딩 · 횡보"
+    },
+    "slide_rebound": {
+      "sheet": "sheets/slide.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": true,
+      "label": "슬라이딩 · 반등"
+    },
+    "slide_volatile": {
+      "sheet": "sheets/slide.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": true,
+      "label": "슬라이딩 · 변동성"
+    },
+    "slide_burning": {
+      "sheet": "sheets/slide.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 버닝"
     },
     "slide_invincible": {
       "sheet": "sheets/slide.png",
-      "row": 6,
+      "row": 9,
       "frames": 8,
-      "ms": 75,
+      "ms": 65,
       "loop": true,
       "label": "슬라이딩 · 무적"
     },
-    "thrust_normal": {
-      "sheet": "sheets/thrust.png",
+    "slide_fear": {
+      "sheet": "sheets/slide.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": true,
+      "label": "슬라이딩 · 공포"
+    },
+    "slide_exhausted": {
+      "sheet": "sheets/slide.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": true,
+      "label": "슬라이딩 · 탈진"
+    },
+    "hit_normal": {
+      "sheet": "sheets/hit.png",
       "row": 0,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 평소"
+      "label": "피격 · 평소"
     },
-    "thrust_bull": {
-      "sheet": "sheets/thrust.png",
+    "hit_up": {
+      "sheet": "sheets/hit.png",
       "row": 1,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 상승"
+      "label": "피격 · 상승"
     },
-    "thrust_bear": {
-      "sheet": "sheets/thrust.png",
+    "hit_down": {
+      "sheet": "sheets/hit.png",
       "row": 2,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 하락"
+      "label": "피격 · 하락"
     },
-    "thrust_surge": {
-      "sheet": "sheets/thrust.png",
+    "hit_surge": {
+      "sheet": "sheets/hit.png",
       "row": 3,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 급상승"
+      "label": "피격 · 급상승"
     },
-    "thrust_crash": {
-      "sheet": "sheets/thrust.png",
+    "hit_crash": {
+      "sheet": "sheets/hit.png",
       "row": 4,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 급락"
+      "label": "피격 · 급락"
     },
-    "thrust_burning": {
-      "sheet": "sheets/thrust.png",
+    "hit_flat": {
+      "sheet": "sheets/hit.png",
       "row": 5,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 버닝"
+      "label": "피격 · 횡보"
     },
-    "thrust_invincible": {
-      "sheet": "sheets/thrust.png",
+    "hit_rebound": {
+      "sheet": "sheets/hit.png",
       "row": 6,
       "frames": 8,
-      "ms": 55,
+      "ms": 70,
       "loop": false,
-      "label": "죽창 찌르기 · 무적"
+      "label": "피격 · 반등"
     },
-    "guard_normal": {
-      "sheet": "sheets/guard.png",
+    "hit_volatile": {
+      "sheet": "sheets/hit.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "피격 · 변동성"
+    },
+    "hit_burning": {
+      "sheet": "sheets/hit.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "피격 · 버닝"
+    },
+    "hit_invincible": {
+      "sheet": "sheets/hit.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "피격 · 무적"
+    },
+    "hit_fear": {
+      "sheet": "sheets/hit.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "피격 · 공포"
+    },
+    "hit_exhausted": {
+      "sheet": "sheets/hit.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "피격 · 탈진"
+    },
+    "knockdown_normal": {
+      "sheet": "sheets/knockdown.png",
+      "row": 0,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 평소"
+    },
+    "knockdown_up": {
+      "sheet": "sheets/knockdown.png",
+      "row": 1,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 상승"
+    },
+    "knockdown_down": {
+      "sheet": "sheets/knockdown.png",
+      "row": 2,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 하락"
+    },
+    "knockdown_surge": {
+      "sheet": "sheets/knockdown.png",
+      "row": 3,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 급상승"
+    },
+    "knockdown_crash": {
+      "sheet": "sheets/knockdown.png",
+      "row": 4,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 급락"
+    },
+    "knockdown_flat": {
+      "sheet": "sheets/knockdown.png",
+      "row": 5,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 횡보"
+    },
+    "knockdown_rebound": {
+      "sheet": "sheets/knockdown.png",
+      "row": 6,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 반등"
+    },
+    "knockdown_volatile": {
+      "sheet": "sheets/knockdown.png",
+      "row": 7,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 변동성"
+    },
+    "knockdown_burning": {
+      "sheet": "sheets/knockdown.png",
+      "row": 8,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 버닝"
+    },
+    "knockdown_invincible": {
+      "sheet": "sheets/knockdown.png",
+      "row": 9,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 무적"
+    },
+    "knockdown_fear": {
+      "sheet": "sheets/knockdown.png",
+      "row": 10,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 공포"
+    },
+    "knockdown_exhausted": {
+      "sheet": "sheets/knockdown.png",
+      "row": 11,
+      "frames": 12,
+      "ms": 85,
+      "loop": false,
+      "label": "넘어짐 · 탈진"
+    },
+    "get_up_normal": {
+      "sheet": "sheets/get_up.png",
       "row": 0,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 평소"
+      "label": "일어나기 · 평소"
     },
-    "guard_bull": {
-      "sheet": "sheets/guard.png",
+    "get_up_up": {
+      "sheet": "sheets/get_up.png",
       "row": 1,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 상승"
+      "label": "일어나기 · 상승"
     },
-    "guard_bear": {
-      "sheet": "sheets/guard.png",
+    "get_up_down": {
+      "sheet": "sheets/get_up.png",
       "row": 2,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 하락"
+      "label": "일어나기 · 하락"
     },
-    "guard_surge": {
-      "sheet": "sheets/guard.png",
+    "get_up_surge": {
+      "sheet": "sheets/get_up.png",
       "row": 3,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 급상승"
+      "label": "일어나기 · 급상승"
     },
-    "guard_crash": {
-      "sheet": "sheets/guard.png",
+    "get_up_crash": {
+      "sheet": "sheets/get_up.png",
       "row": 4,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 급락"
+      "label": "일어나기 · 급락"
     },
-    "guard_burning": {
-      "sheet": "sheets/guard.png",
+    "get_up_flat": {
+      "sheet": "sheets/get_up.png",
       "row": 5,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 버닝"
+      "label": "일어나기 · 횡보"
     },
-    "guard_invincible": {
-      "sheet": "sheets/guard.png",
+    "get_up_rebound": {
+      "sheet": "sheets/get_up.png",
       "row": 6,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "방어 · 무적"
+      "label": "일어나기 · 반등"
     },
-    "brake_normal": {
-      "sheet": "sheets/brake.png",
-      "row": 0,
+    "get_up_volatile": {
+      "sheet": "sheets/get_up.png",
+      "row": 7,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "급제동 · 평소"
+      "label": "일어나기 · 변동성"
     },
-    "brake_bull": {
-      "sheet": "sheets/brake.png",
-      "row": 1,
+    "get_up_burning": {
+      "sheet": "sheets/get_up.png",
+      "row": 8,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "급제동 · 상승"
+      "label": "일어나기 · 버닝"
     },
-    "brake_bear": {
-      "sheet": "sheets/brake.png",
-      "row": 2,
+    "get_up_invincible": {
+      "sheet": "sheets/get_up.png",
+      "row": 9,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "급제동 · 하락"
+      "label": "일어나기 · 무적"
     },
-    "brake_surge": {
-      "sheet": "sheets/brake.png",
-      "row": 3,
+    "get_up_fear": {
+      "sheet": "sheets/get_up.png",
+      "row": 10,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "급제동 · 급상승"
+      "label": "일어나기 · 공포"
     },
-    "brake_crash": {
-      "sheet": "sheets/brake.png",
-      "row": 4,
+    "get_up_exhausted": {
+      "sheet": "sheets/get_up.png",
+      "row": 11,
       "frames": 8,
       "ms": 75,
       "loop": false,
-      "label": "급제동 · 급락"
-    },
-    "brake_burning": {
-      "sheet": "sheets/brake.png",
-      "row": 5,
-      "frames": 8,
-      "ms": 75,
-      "loop": false,
-      "label": "급제동 · 버닝"
-    },
-    "brake_invincible": {
-      "sheet": "sheets/brake.png",
-      "row": 6,
-      "frames": 8,
-      "ms": 75,
-      "loop": false,
-      "label": "급제동 · 무적"
-    },
-    "ride_normal": {
-      "sheet": "sheets/ride.png",
-      "row": 0,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 평소"
-    },
-    "ride_bull": {
-      "sheet": "sheets/ride.png",
-      "row": 1,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 상승"
-    },
-    "ride_bear": {
-      "sheet": "sheets/ride.png",
-      "row": 2,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 하락"
-    },
-    "ride_surge": {
-      "sheet": "sheets/ride.png",
-      "row": 3,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 급상승"
-    },
-    "ride_crash": {
-      "sheet": "sheets/ride.png",
-      "row": 4,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 급락"
-    },
-    "ride_burning": {
-      "sheet": "sheets/ride.png",
-      "row": 5,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 버닝"
-    },
-    "ride_invincible": {
-      "sheet": "sheets/ride.png",
-      "row": 6,
-      "frames": 8,
-      "ms": 110,
-      "loop": true,
-      "label": "탑승 · 무적"
+      "label": "일어나기 · 탈진"
     },
     "cheer_normal": {
       "sheet": "sheets/cheer.png",
@@ -1024,7 +1168,7 @@
       "loop": true,
       "label": "환호 · 평소"
     },
-    "cheer_bull": {
+    "cheer_up": {
       "sheet": "sheets/cheer.png",
       "row": 1,
       "frames": 8,
@@ -1032,7 +1176,7 @@
       "loop": true,
       "label": "환호 · 상승"
     },
-    "cheer_bear": {
+    "cheer_down": {
       "sheet": "sheets/cheer.png",
       "row": 2,
       "frames": 8,
@@ -1056,9 +1200,33 @@
       "loop": true,
       "label": "환호 · 급락"
     },
-    "cheer_burning": {
+    "cheer_flat": {
       "sheet": "sheets/cheer.png",
       "row": 5,
+      "frames": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 횡보"
+    },
+    "cheer_rebound": {
+      "sheet": "sheets/cheer.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 반등"
+    },
+    "cheer_volatile": {
+      "sheet": "sheets/cheer.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 변동성"
+    },
+    "cheer_burning": {
+      "sheet": "sheets/cheer.png",
+      "row": 8,
       "frames": 8,
       "ms": 95,
       "loop": true,
@@ -1066,11 +1234,987 @@
     },
     "cheer_invincible": {
       "sheet": "sheets/cheer.png",
-      "row": 6,
+      "row": 9,
       "frames": 8,
       "ms": 95,
       "loop": true,
       "label": "환호 · 무적"
+    },
+    "cheer_fear": {
+      "sheet": "sheets/cheer.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 공포"
+    },
+    "cheer_exhausted": {
+      "sheet": "sheets/cheer.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 탈진"
+    },
+    "despair_normal": {
+      "sheet": "sheets/despair.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 평소"
+    },
+    "despair_up": {
+      "sheet": "sheets/despair.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 상승"
+    },
+    "despair_down": {
+      "sheet": "sheets/despair.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 하락"
+    },
+    "despair_surge": {
+      "sheet": "sheets/despair.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 급상승"
+    },
+    "despair_crash": {
+      "sheet": "sheets/despair.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 급락"
+    },
+    "despair_flat": {
+      "sheet": "sheets/despair.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 횡보"
+    },
+    "despair_rebound": {
+      "sheet": "sheets/despair.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 반등"
+    },
+    "despair_volatile": {
+      "sheet": "sheets/despair.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 변동성"
+    },
+    "despair_burning": {
+      "sheet": "sheets/despair.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 버닝"
+    },
+    "despair_invincible": {
+      "sheet": "sheets/despair.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 무적"
+    },
+    "despair_fear": {
+      "sheet": "sheets/despair.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 공포"
+    },
+    "despair_exhausted": {
+      "sheet": "sheets/despair.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "label": "좌절 · 탈진"
+    },
+    "game_over_normal": {
+      "sheet": "sheets/game_over.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 평소"
+    },
+    "game_over_up": {
+      "sheet": "sheets/game_over.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 상승"
+    },
+    "game_over_down": {
+      "sheet": "sheets/game_over.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 하락"
+    },
+    "game_over_surge": {
+      "sheet": "sheets/game_over.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 급상승"
+    },
+    "game_over_crash": {
+      "sheet": "sheets/game_over.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 급락"
+    },
+    "game_over_flat": {
+      "sheet": "sheets/game_over.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 횡보"
+    },
+    "game_over_rebound": {
+      "sheet": "sheets/game_over.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 반등"
+    },
+    "game_over_volatile": {
+      "sheet": "sheets/game_over.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 변동성"
+    },
+    "game_over_burning": {
+      "sheet": "sheets/game_over.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 버닝"
+    },
+    "game_over_invincible": {
+      "sheet": "sheets/game_over.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 무적"
+    },
+    "game_over_fear": {
+      "sheet": "sheets/game_over.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 공포"
+    },
+    "game_over_exhausted": {
+      "sheet": "sheets/game_over.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 120,
+      "loop": false,
+      "label": "게임오버 · 탈진"
+    },
+    "double_jump_normal": {
+      "sheet": "sheets/double_jump.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 평소"
+    },
+    "double_jump_up": {
+      "sheet": "sheets/double_jump.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 상승"
+    },
+    "double_jump_down": {
+      "sheet": "sheets/double_jump.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 하락"
+    },
+    "double_jump_surge": {
+      "sheet": "sheets/double_jump.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 급상승"
+    },
+    "double_jump_crash": {
+      "sheet": "sheets/double_jump.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 급락"
+    },
+    "double_jump_flat": {
+      "sheet": "sheets/double_jump.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 횡보"
+    },
+    "double_jump_rebound": {
+      "sheet": "sheets/double_jump.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 반등"
+    },
+    "double_jump_volatile": {
+      "sheet": "sheets/double_jump.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 변동성"
+    },
+    "double_jump_burning": {
+      "sheet": "sheets/double_jump.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 버닝"
+    },
+    "double_jump_invincible": {
+      "sheet": "sheets/double_jump.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 무적"
+    },
+    "double_jump_fear": {
+      "sheet": "sheets/double_jump.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 공포"
+    },
+    "double_jump_exhausted": {
+      "sheet": "sheets/double_jump.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "2단 점프 공중제비 · 탈진"
+    },
+    "jump_normal": {
+      "sheet": "sheets/jump.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 평소"
+    },
+    "jump_up": {
+      "sheet": "sheets/jump.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 상승"
+    },
+    "jump_down": {
+      "sheet": "sheets/jump.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 하락"
+    },
+    "jump_surge": {
+      "sheet": "sheets/jump.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 급상승"
+    },
+    "jump_crash": {
+      "sheet": "sheets/jump.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 급락"
+    },
+    "jump_flat": {
+      "sheet": "sheets/jump.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 횡보"
+    },
+    "jump_rebound": {
+      "sheet": "sheets/jump.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 반등"
+    },
+    "jump_volatile": {
+      "sheet": "sheets/jump.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 변동성"
+    },
+    "jump_burning": {
+      "sheet": "sheets/jump.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 버닝"
+    },
+    "jump_invincible": {
+      "sheet": "sheets/jump.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 무적"
+    },
+    "jump_fear": {
+      "sheet": "sheets/jump.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 공포"
+    },
+    "jump_exhausted": {
+      "sheet": "sheets/jump.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "1단 점프 · 탈진"
+    },
+    "flip_normal": {
+      "sheet": "sheets/flip.png",
+      "row": 0,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 평소"
+    },
+    "flip_up": {
+      "sheet": "sheets/flip.png",
+      "row": 1,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 상승"
+    },
+    "flip_down": {
+      "sheet": "sheets/flip.png",
+      "row": 2,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 하락"
+    },
+    "flip_surge": {
+      "sheet": "sheets/flip.png",
+      "row": 3,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 급상승"
+    },
+    "flip_crash": {
+      "sheet": "sheets/flip.png",
+      "row": 4,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 급락"
+    },
+    "flip_flat": {
+      "sheet": "sheets/flip.png",
+      "row": 5,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 횡보"
+    },
+    "flip_rebound": {
+      "sheet": "sheets/flip.png",
+      "row": 6,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 반등"
+    },
+    "flip_volatile": {
+      "sheet": "sheets/flip.png",
+      "row": 7,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 변동성"
+    },
+    "flip_burning": {
+      "sheet": "sheets/flip.png",
+      "row": 8,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 버닝"
+    },
+    "flip_invincible": {
+      "sheet": "sheets/flip.png",
+      "row": 9,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 무적"
+    },
+    "flip_fear": {
+      "sheet": "sheets/flip.png",
+      "row": 10,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 공포"
+    },
+    "flip_exhausted": {
+      "sheet": "sheets/flip.png",
+      "row": 11,
+      "frames": 12,
+      "ms": 65,
+      "loop": false,
+      "label": "공중 회전 · 탈진"
+    },
+    "duck_normal": {
+      "sheet": "sheets/duck.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 평소"
+    },
+    "duck_up": {
+      "sheet": "sheets/duck.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 상승"
+    },
+    "duck_down": {
+      "sheet": "sheets/duck.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 하락"
+    },
+    "duck_surge": {
+      "sheet": "sheets/duck.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 급상승"
+    },
+    "duck_crash": {
+      "sheet": "sheets/duck.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 급락"
+    },
+    "duck_flat": {
+      "sheet": "sheets/duck.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 횡보"
+    },
+    "duck_rebound": {
+      "sheet": "sheets/duck.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 반등"
+    },
+    "duck_volatile": {
+      "sheet": "sheets/duck.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 변동성"
+    },
+    "duck_burning": {
+      "sheet": "sheets/duck.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 버닝"
+    },
+    "duck_invincible": {
+      "sheet": "sheets/duck.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 무적"
+    },
+    "duck_fear": {
+      "sheet": "sheets/duck.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 공포"
+    },
+    "duck_exhausted": {
+      "sheet": "sheets/duck.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 탈진"
+    },
+    "thrust_normal": {
+      "sheet": "sheets/thrust.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 평소"
+    },
+    "thrust_up": {
+      "sheet": "sheets/thrust.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 상승"
+    },
+    "thrust_down": {
+      "sheet": "sheets/thrust.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 하락"
+    },
+    "thrust_surge": {
+      "sheet": "sheets/thrust.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 급상승"
+    },
+    "thrust_crash": {
+      "sheet": "sheets/thrust.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 급락"
+    },
+    "thrust_flat": {
+      "sheet": "sheets/thrust.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 횡보"
+    },
+    "thrust_rebound": {
+      "sheet": "sheets/thrust.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 반등"
+    },
+    "thrust_volatile": {
+      "sheet": "sheets/thrust.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 변동성"
+    },
+    "thrust_burning": {
+      "sheet": "sheets/thrust.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 버닝"
+    },
+    "thrust_invincible": {
+      "sheet": "sheets/thrust.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 무적"
+    },
+    "thrust_fear": {
+      "sheet": "sheets/thrust.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 공포"
+    },
+    "thrust_exhausted": {
+      "sheet": "sheets/thrust.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창 찌르기 · 탈진"
+    },
+    "guard_normal": {
+      "sheet": "sheets/guard.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 평소"
+    },
+    "guard_up": {
+      "sheet": "sheets/guard.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 상승"
+    },
+    "guard_down": {
+      "sheet": "sheets/guard.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 하락"
+    },
+    "guard_surge": {
+      "sheet": "sheets/guard.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 급상승"
+    },
+    "guard_crash": {
+      "sheet": "sheets/guard.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 급락"
+    },
+    "guard_flat": {
+      "sheet": "sheets/guard.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 횡보"
+    },
+    "guard_rebound": {
+      "sheet": "sheets/guard.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 반등"
+    },
+    "guard_volatile": {
+      "sheet": "sheets/guard.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 변동성"
+    },
+    "guard_burning": {
+      "sheet": "sheets/guard.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 버닝"
+    },
+    "guard_invincible": {
+      "sheet": "sheets/guard.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 무적"
+    },
+    "guard_fear": {
+      "sheet": "sheets/guard.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 공포"
+    },
+    "guard_exhausted": {
+      "sheet": "sheets/guard.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 탈진"
+    },
+    "brake_normal": {
+      "sheet": "sheets/brake.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 평소"
+    },
+    "brake_up": {
+      "sheet": "sheets/brake.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 상승"
+    },
+    "brake_down": {
+      "sheet": "sheets/brake.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 하락"
+    },
+    "brake_surge": {
+      "sheet": "sheets/brake.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 급상승"
+    },
+    "brake_crash": {
+      "sheet": "sheets/brake.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 급락"
+    },
+    "brake_flat": {
+      "sheet": "sheets/brake.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 횡보"
+    },
+    "brake_rebound": {
+      "sheet": "sheets/brake.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 반등"
+    },
+    "brake_volatile": {
+      "sheet": "sheets/brake.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 변동성"
+    },
+    "brake_burning": {
+      "sheet": "sheets/brake.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 버닝"
+    },
+    "brake_invincible": {
+      "sheet": "sheets/brake.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 무적"
+    },
+    "brake_fear": {
+      "sheet": "sheets/brake.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 공포"
+    },
+    "brake_exhausted": {
+      "sheet": "sheets/brake.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 탈진"
+    },
+    "ride_normal": {
+      "sheet": "sheets/ride.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 평소"
+    },
+    "ride_up": {
+      "sheet": "sheets/ride.png",
+      "row": 1,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 상승"
+    },
+    "ride_down": {
+      "sheet": "sheets/ride.png",
+      "row": 2,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 하락"
+    },
+    "ride_surge": {
+      "sheet": "sheets/ride.png",
+      "row": 3,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 급상승"
+    },
+    "ride_crash": {
+      "sheet": "sheets/ride.png",
+      "row": 4,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 급락"
+    },
+    "ride_flat": {
+      "sheet": "sheets/ride.png",
+      "row": 5,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 횡보"
+    },
+    "ride_rebound": {
+      "sheet": "sheets/ride.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 반등"
+    },
+    "ride_volatile": {
+      "sheet": "sheets/ride.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 변동성"
+    },
+    "ride_burning": {
+      "sheet": "sheets/ride.png",
+      "row": 8,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 버닝"
+    },
+    "ride_invincible": {
+      "sheet": "sheets/ride.png",
+      "row": 9,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 무적"
+    },
+    "ride_fear": {
+      "sheet": "sheets/ride.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 공포"
+    },
+    "ride_exhausted": {
+      "sheet": "sheets/ride.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 탈진"
     },
     "turnaround_normal": {
       "sheet": "sheets/turnaround.png",
@@ -1080,7 +2224,7 @@
       "loop": false,
       "label": "뒤돌기 · 평소"
     },
-    "turnaround_bull": {
+    "turnaround_up": {
       "sheet": "sheets/turnaround.png",
       "row": 1,
       "frames": 8,
@@ -1088,7 +2232,7 @@
       "loop": false,
       "label": "뒤돌기 · 상승"
     },
-    "turnaround_bear": {
+    "turnaround_down": {
       "sheet": "sheets/turnaround.png",
       "row": 2,
       "frames": 8,
@@ -1112,9 +2256,33 @@
       "loop": false,
       "label": "뒤돌기 · 급락"
     },
-    "turnaround_burning": {
+    "turnaround_flat": {
       "sheet": "sheets/turnaround.png",
       "row": 5,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "뒤돌기 · 횡보"
+    },
+    "turnaround_rebound": {
+      "sheet": "sheets/turnaround.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "뒤돌기 · 반등"
+    },
+    "turnaround_volatile": {
+      "sheet": "sheets/turnaround.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "뒤돌기 · 변동성"
+    },
+    "turnaround_burning": {
+      "sheet": "sheets/turnaround.png",
+      "row": 8,
       "frames": 8,
       "ms": 65,
       "loop": false,
@@ -1122,11 +2290,27 @@
     },
     "turnaround_invincible": {
       "sheet": "sheets/turnaround.png",
-      "row": 6,
+      "row": 9,
       "frames": 8,
       "ms": 65,
       "loop": false,
       "label": "뒤돌기 · 무적"
+    },
+    "turnaround_fear": {
+      "sheet": "sheets/turnaround.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "뒤돌기 · 공포"
+    },
+    "turnaround_exhausted": {
+      "sheet": "sheets/turnaround.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "뒤돌기 · 탈진"
     },
     "reverse_run_normal": {
       "sheet": "sheets/reverse_run.png",
@@ -1136,7 +2320,7 @@
       "loop": true,
       "label": "반대 방향 달리기 · 평소"
     },
-    "reverse_run_bull": {
+    "reverse_run_up": {
       "sheet": "sheets/reverse_run.png",
       "row": 1,
       "frames": 12,
@@ -1144,7 +2328,7 @@
       "loop": true,
       "label": "반대 방향 달리기 · 상승"
     },
-    "reverse_run_bear": {
+    "reverse_run_down": {
       "sheet": "sheets/reverse_run.png",
       "row": 2,
       "frames": 12,
@@ -1168,9 +2352,33 @@
       "loop": true,
       "label": "반대 방향 달리기 · 급락"
     },
-    "reverse_run_burning": {
+    "reverse_run_flat": {
       "sheet": "sheets/reverse_run.png",
       "row": 5,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "반대 방향 달리기 · 횡보"
+    },
+    "reverse_run_rebound": {
+      "sheet": "sheets/reverse_run.png",
+      "row": 6,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "반대 방향 달리기 · 반등"
+    },
+    "reverse_run_volatile": {
+      "sheet": "sheets/reverse_run.png",
+      "row": 7,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "반대 방향 달리기 · 변동성"
+    },
+    "reverse_run_burning": {
+      "sheet": "sheets/reverse_run.png",
+      "row": 8,
       "frames": 12,
       "ms": 80,
       "loop": true,
@@ -1178,11 +2386,27 @@
     },
     "reverse_run_invincible": {
       "sheet": "sheets/reverse_run.png",
-      "row": 6,
+      "row": 9,
       "frames": 12,
       "ms": 80,
       "loop": true,
       "label": "반대 방향 달리기 · 무적"
+    },
+    "reverse_run_fear": {
+      "sheet": "sheets/reverse_run.png",
+      "row": 10,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "반대 방향 달리기 · 공포"
+    },
+    "reverse_run_exhausted": {
+      "sheet": "sheets/reverse_run.png",
+      "row": 11,
+      "frames": 12,
+      "ms": 80,
+      "loop": true,
+      "label": "반대 방향 달리기 · 탈진"
     },
     "air_dash_normal": {
       "sheet": "sheets/air_dash.png",
@@ -1192,7 +2416,7 @@
       "loop": false,
       "label": "공중 돌진 · 평소"
     },
-    "air_dash_bull": {
+    "air_dash_up": {
       "sheet": "sheets/air_dash.png",
       "row": 1,
       "frames": 8,
@@ -1200,7 +2424,7 @@
       "loop": false,
       "label": "공중 돌진 · 상승"
     },
-    "air_dash_bear": {
+    "air_dash_down": {
       "sheet": "sheets/air_dash.png",
       "row": 2,
       "frames": 8,
@@ -1224,9 +2448,33 @@
       "loop": false,
       "label": "공중 돌진 · 급락"
     },
-    "air_dash_burning": {
+    "air_dash_flat": {
       "sheet": "sheets/air_dash.png",
       "row": 5,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "공중 돌진 · 횡보"
+    },
+    "air_dash_rebound": {
+      "sheet": "sheets/air_dash.png",
+      "row": 6,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "공중 돌진 · 반등"
+    },
+    "air_dash_volatile": {
+      "sheet": "sheets/air_dash.png",
+      "row": 7,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "공중 돌진 · 변동성"
+    },
+    "air_dash_burning": {
+      "sheet": "sheets/air_dash.png",
+      "row": 8,
       "frames": 8,
       "ms": 55,
       "loop": false,
@@ -1234,11 +2482,27 @@
     },
     "air_dash_invincible": {
       "sheet": "sheets/air_dash.png",
-      "row": 6,
+      "row": 9,
       "frames": 8,
       "ms": 55,
       "loop": false,
       "label": "공중 돌진 · 무적"
+    },
+    "air_dash_fear": {
+      "sheet": "sheets/air_dash.png",
+      "row": 10,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "공중 돌진 · 공포"
+    },
+    "air_dash_exhausted": {
+      "sheet": "sheets/air_dash.png",
+      "row": 11,
+      "frames": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "공중 돌진 · 탈진"
     }
   }
 }
