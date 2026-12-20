@@ -1,5 +1,10 @@
 // Use project-relative PNG, animated GIF or WebP paths. Rebuild MAGA.html after edits.
 const assets={
+  bullMove:'assets/mounts/animations-v1/bull/move.png',
+  carpetMove:'assets/mounts/animations-v1/carpet/move.png',
+  rocketMove:'assets/mounts/animations-v1/rocket/move.png',
+  limoMove:'assets/mounts/animations-v1/limousine/move.png',
+  limoFront:'assets/mounts/animations-v1/limousine/foreground.png',
   bull:'assets/mounts/황소/황소.png',
   limo:'assets/mounts/리무진/리무진.png',
   rocket:'assets/mounts/로켓/로켓.png',

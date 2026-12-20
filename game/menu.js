@@ -89,8 +89,8 @@ function tickerWalk(t){
   const jump=hopping?clamp((phase-.14)/.86,0,1):0;
   const f=hopping?jump:clamp((phase-.79)*5,0,1);
   const feet=top(step)+(top(step+1)-top(step))*f-4*jump*(1-jump)*32;
-  const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'jump_prepare':'run';
-  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='jump_prepare'?phase*2.25:(jump%0.5)*.64},97);
+  const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'crouch':'run';
+  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},97);
 }
 function title(t,best){
   const phase=t%28;

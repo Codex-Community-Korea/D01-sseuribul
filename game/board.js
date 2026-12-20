@@ -153,7 +153,7 @@ function drawBoss(r){
   if(!final&&(t<110||t>=228))return;
   const now=r.dangers.find(d=>d.boss&&!d.echo&&d.age<d.delay+.41);
   const hurt=r.t-r.counterAt;
-  const bottom=surface(r,r.at(r.p.x));
+  const bottom=enemyFoot(r,final?58:52);
   function part(actor,x,y,delay){
     const hot=now?.boss===actor;
     const age=hot?now.age-now.delay+(now.melee?.38:.4):-1;
@@ -161,6 +161,7 @@ function drawBoss(r){
     if(fly>=1)return;
     const arrive=final?clamp((t-delay)/1.4,0,1):clamp((t-110)/1.4,0,1);
     x+=hot?9:0;x-=(1-arrive)*150+fly*210;
+    y+=enemyFoot(r,x)-bottom;
     if(hurt<.24)x-=Math.sin(hurt*13)*9;
     c.save();c.globalAlpha=now&&!hot?.65:1;
     villain(actor,age>=0?(now.melee?'melee':'throw'):'chase',age>=0?age:r.t,x,y);

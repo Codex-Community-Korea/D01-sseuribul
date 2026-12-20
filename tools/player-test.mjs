@@ -45,7 +45,7 @@ r.mount=null;
 r.hit('chaser');
 assert.equal(playerFrame(r).pose,'hit');
 r.finish('out');
-assert.equal(playerFrame(r).pose,'knockout');
+assert.equal(playerFrame(r).pose,'knockdown');
 const clear=new Run(()=>.5);
 clear.finish('clear');
 assert.equal(playerFrame(clear).pose,'cheer');

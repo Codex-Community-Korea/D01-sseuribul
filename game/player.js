@@ -1,21 +1,21 @@
 'use strict';
 // Team atlas metadata from 죽창페페_스크린샷/animations.json.
-const expressions={normal:0,bull:1,bear:2,surge:3,crash:4,burning:5,invincible:6};
+const expressions={normal:0,up:1,down:2,surge:3,crash:4,burning:8,invincible:9};
 const motions={
-  run:{src:'assets/characters/죽창페페_스크린샷/sheets/run.png',frames:12,ms:75,loop:true},
-  sprint:{src:'assets/characters/죽창페페_스크린샷/sheets/sprint.png',frames:12,ms:55,loop:true},
-  jump_prepare:{src:'assets/characters/죽창페페_스크린샷/sheets/jump_prepare.png',frames:5,ms:65,loop:false},
-  rise:{src:'assets/characters/죽창페페_스크린샷/sheets/rise.png',frames:6,ms:65,loop:false},
-  fall:{src:'assets/characters/죽창페페_스크린샷/sheets/fall.png',frames:5,ms:65,loop:false},
-  land:{src:'assets/characters/죽창페페_스크린샷/sheets/land.png',frames:5,ms:65,loop:false},
-  hit:{src:'assets/characters/죽창페페_스크린샷/sheets/hit.png',frames:6,ms:70,loop:false},
-  knockout:{src:'assets/characters/죽창페페_스크린샷/sheets/knockout.png',frames:12,ms:90,loop:false},
-  double_jump:{src:'assets/characters/죽창페페_스크린샷/sheets/double_jump.png',frames:12,ms:55,loop:false},
-  idle:{src:'assets/characters/죽창페페_스크린샷/sheets/idle.png',frames:8,ms:135,loop:true},
+  run:{src:'assets/characters/죽창페페_스크린샷/sheets/run.png',frames:12,ms:80,loop:true},
+  sprint:{src:'assets/characters/죽창페페_스크린샷/sheets/sprint.png',frames:12,ms:60,loop:true},
+  crouch:{src:'assets/characters/죽창페페_스크린샷/sheets/crouch.png',frames:8,ms:65,loop:false},
+  rise:{src:'assets/characters/죽창페페_스크린샷/sheets/rise.png',frames:8,ms:65,loop:false},
+  fall:{src:'assets/characters/죽창페페_스크린샷/sheets/fall.png',frames:8,ms:65,loop:false},
+  land:{src:'assets/characters/죽창페페_스크린샷/sheets/land.png',frames:8,ms:65,loop:false},
+  hit:{src:'assets/characters/죽창페페_스크린샷/sheets/hit.png',frames:8,ms:70,loop:false},
+  knockdown:{src:'assets/characters/죽창페페_스크린샷/sheets/knockdown.png',frames:12,ms:85,loop:false},
+  double_jump:{src:'assets/characters/죽창페페_스크린샷/sheets/double_jump.png',frames:8,ms:65,loop:false},
+  idle:{src:'assets/characters/죽창페페_스크린샷/sheets/idle.png',frames:8,ms:125,loop:true},
   jump:{src:'assets/characters/죽창페페_스크린샷/sheets/jump.png',frames:8,ms:65,loop:false},
   flip:{src:'assets/characters/죽창페페_스크린샷/sheets/flip.png',frames:12,ms:65,loop:false},
   duck:{src:'assets/characters/죽창페페_스크린샷/sheets/duck.png',frames:8,ms:70,loop:false},
-  slide:{src:'assets/characters/죽창페페_스크린샷/sheets/slide.png',frames:8,ms:75,loop:true},
+  slide:{src:'assets/characters/죽창페페_스크린샷/sheets/slide.png',frames:8,ms:65,loop:true},
   thrust:{src:'assets/characters/죽창페페_스크린샷/sheets/thrust.png',frames:8,ms:55,loop:false},
   guard:{src:'assets/characters/죽창페페_스크린샷/sheets/guard.png',frames:8,ms:75,loop:false},
   brake:{src:'assets/characters/죽창페페_스크린샷/sheets/brake.png',frames:8,ms:75,loop:false},
@@ -27,7 +27,7 @@ const motions={
 };
 // Retain only used columns and decode the large sheets one at a time.
 async function loadPlayer(){
-  const order=['run','rise','fall','jump_prepare','double_jump','ride','jump','land','reverse_run','turnaround'];
+  const order=['run','rise','fall','crouch','double_jump','ride','jump','land','reverse_run','turnaround'];
   for(const pose of new Set([...order,...Object.keys(motions)])){
     const clip=motions[pose],img=new Image();
     img.src=clip.src;
@@ -38,7 +38,10 @@ async function loadPlayer(){
       sheet.width=clip.frames*288*scale;sheet.height=7*256*scale;
       const ctx=sheet.getContext('2d');
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(img,0,0,clip.frames*288,7*256,0,0,sheet.width,sheet.height);
+      // Pack only the seven expressions used by the game from the 12-row atlas.
+      Object.values(expressions).forEach((row,index)=>{
+        ctx.drawImage(img,0,row*256,clip.frames*288,256,0,index*256*scale,sheet.width,256*scale);
+      });
       clip.sheet=sheet;
       img.removeAttribute('src');
       await new Promise(resolve=>setTimeout(resolve,0));
@@ -52,14 +55,14 @@ function paintPlayer(x,y,{pose,face,age},size=71){
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);
   const col=clip.loop?frame%clip.frames:Math.min(clip.frames-1,frame);
   const sw=clip.sheet.width/clip.frames,sh=clip.sheet.height/7,unit=size/256;
-  c.drawImage(clip.sheet,col*sw,expressions[face]*sh,sw,sh,
+  c.drawImage(clip.sheet,col*sw,Object.keys(expressions).indexOf(face)*sh,sw,sh,
     Math.round(x-116*unit),Math.round(y-(pose==='ride'?178:224)*unit),288*unit,size);
 }
 function playerFrame(r,endAge=0){
   const {p,t,axis}=r;
   const reverse=axis<0&&p.ground;
   let pose='idle';
-  if(r.end)return {pose:r.end==='out'?'knockout':'cheer',face:r.end==='out'?'crash':'surge',age:endAge};
+  if(r.end)return {pose:r.end==='out'?'knockdown':'cheer',face:r.end==='out'?'crash':'surge',age:endAge};
   if(r.mount)pose='ride';
   else if(t-(r.shock?.t??-10)<.35)pose='hit';
   else if(t-(r.counterAt??-10)<.32)pose='thrust';
@@ -78,7 +81,7 @@ function playerFrame(r,endAge=0){
   else if(r.lastPose==='brake'&&t-r.poseStart<.16)pose='brake';
   const move=r.at(p.x).move;
   const face=r.mount||p.safe>0?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
-    move>0?'bull':move<0?'bear':'normal';
+    move>0?'up':move<0?'down':'normal';
   if(r.lastPose!==pose){r.lastPose=pose;r.poseStart=t}
   let age=t-r.poseStart;
   if(pose==='guard'||pose==='duck')age=Math.min(.22,age);

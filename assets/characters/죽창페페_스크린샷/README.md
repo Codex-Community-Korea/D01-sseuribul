@@ -1,55 +1,45 @@
-# 기본 죽창 페페 · 스크린샷 버전
+# 기본 죽창 페페 · 공통 동작과 표정
 
-파란 상의의 죽창 페페 스프라이트입니다. 첨부 스크린샷에서 보이는 프레임 순서를 따라 시장 상태 7종과 기존 동작 8종을 복원했습니다. 기존 죽창 페페의 동작 목록과 비교해 빠진 13종을 첨부 이미지의 자세를 바탕으로 재구성했습니다. **2단 점프 공중제비**를 포함해 동작 22종과 시장 상태 7종이 들어 있습니다.
+기본 죽창 페페와 삼성 개미 페페의 동작·시장 상태 합집합입니다. **동작 26개 × 상태 12종 = 312개 조합**을 지원합니다.
 
-![달리기, 피격, 공중제비 미리보기](preview.gif)
+- [index.html](index.html)에서 동작별 표정 12종을 비교합니다.
+- 두 캐릭터의 [animations.json](animations.json)은 동일합니다. 288×256 px 셀과 피벗 (116, 224)을 쓰고, 12열 × 12행의 투명 PNG에서 `frames`만큼 재생합니다.
+- 같은 의미의 “점프준비”와 “점프 준비”를 `crouch`로, “쓰러짐”과 “넘어짐”을 `knockdown`으로 통일했습니다. 게임오버는 별도 동작입니다.
+- 삼성 개미 페페의 2단 점프 8프레임 순서와 회전 타이밍을 기준으로 사용합니다. 죽창 버전은 같은 순서로 재구성했습니다.
+- 원래 없는 동작과 상태는 각 캐릭터의 스프라이트 자세에서 재구성했습니다. 두 버전의 재생 정보가 같도록 일부 짧은 시퀀스에서 프레임을 반복합니다.
+- [공통 시안 미리보기](comparison.gif)
 
-[index.html](index.html)을 브라우저에서 열면 각 동작의 시장 상태 7종을 함께 볼 수 있습니다.
+## 동작
 
-![사진에 없던 동작 미리보기](added_motions.gif)
-
-## 동작별 에셋
-
-| 시트 | 동작 | 프레임 | 시간 |
+| 키 | 동작 | 프레임 수 | 프레임당 시간 |
 |---|---|---:|---:|
-| [run.png](sheets/run.png) | 달리기 | 12 | 75 ms |
-| [sprint.png](sheets/sprint.png) | 질주 | 12 | 55 ms |
-| [jump_prepare.png](sheets/jump_prepare.png) | 점프 준비 | 5 | 65 ms |
-| [rise.png](sheets/rise.png) | 상승 | 6 | 65 ms |
-| [fall.png](sheets/fall.png) | 낙하 | 5 | 65 ms |
-| [land.png](sheets/land.png) | 착지 | 5 | 65 ms |
-| [hit.png](sheets/hit.png) | 피격 | 6 | 70 ms |
-| [knockout.png](sheets/knockout.png) | 쓰러짐 | 12 | 90 ms |
-| [double_jump.png](sheets/double_jump.png) | 2단 점프 공중제비 | 12 | 55 ms |
-| [idle.png](sheets/idle.png) | 대기 | 8 | 135 ms |
-| [jump.png](sheets/jump.png) | 1단 점프 | 8 | 65 ms |
-| [flip.png](sheets/flip.png) | 공중 회전 | 12 | 65 ms |
-| [duck.png](sheets/duck.png) | 숙이기 | 8 | 70 ms |
-| [slide.png](sheets/slide.png) | 슬라이딩 | 8 | 75 ms |
-| [thrust.png](sheets/thrust.png) | 죽창 찌르기 | 8 | 55 ms |
-| [guard.png](sheets/guard.png) | 방어 | 8 | 75 ms |
-| [brake.png](sheets/brake.png) | 급제동 | 8 | 75 ms |
-| [ride.png](sheets/ride.png) | 탑승 | 8 | 110 ms |
-| [cheer.png](sheets/cheer.png) | 환호 | 8 | 95 ms |
-| [turnaround.png](sheets/turnaround.png) | 뒤돌기 | 8 | 65 ms |
-| [reverse_run.png](sheets/reverse_run.png) | 반대 방향 달리기 | 12 | 80 ms |
-| [air_dash.png](sheets/air_dash.png) | 공중 돌진 | 8 | 55 ms |
+| [idle](sheets/idle.png) | 대기 | 8 | 125 ms |
+| [run](sheets/run.png) | 달리기 | 12 | 80 ms |
+| [sprint](sheets/sprint.png) | 질주 | 12 | 60 ms |
+| [crouch](sheets/crouch.png) | 점프 준비 | 8 | 65 ms |
+| [rise](sheets/rise.png) | 상승 | 8 | 65 ms |
+| [hover](sheets/hover.png) | 체공 | 8 | 85 ms |
+| [fall](sheets/fall.png) | 낙하 | 8 | 65 ms |
+| [land](sheets/land.png) | 착지 | 8 | 65 ms |
+| [slide](sheets/slide.png) | 슬라이딩 | 8 | 65 ms |
+| [hit](sheets/hit.png) | 피격 | 8 | 70 ms |
+| [knockdown](sheets/knockdown.png) | 넘어짐 | 12 | 85 ms |
+| [get_up](sheets/get_up.png) | 일어나기 | 8 | 75 ms |
+| [cheer](sheets/cheer.png) | 환호 | 8 | 95 ms |
+| [despair](sheets/despair.png) | 좌절 | 8 | 115 ms |
+| [game_over](sheets/game_over.png) | 게임오버 | 8 | 120 ms |
+| [double_jump](sheets/double_jump.png) | 2단 점프 공중제비 | 8 | 65 ms |
+| [jump](sheets/jump.png) | 1단 점프 | 8 | 65 ms |
+| [flip](sheets/flip.png) | 공중 회전 | 12 | 65 ms |
+| [duck](sheets/duck.png) | 숙이기 | 8 | 70 ms |
+| [thrust](sheets/thrust.png) | 죽창 찌르기 | 8 | 55 ms |
+| [guard](sheets/guard.png) | 방어 | 8 | 75 ms |
+| [brake](sheets/brake.png) | 급제동 | 8 | 75 ms |
+| [ride](sheets/ride.png) | 탑승 | 8 | 110 ms |
+| [turnaround](sheets/turnaround.png) | 뒤돌기 | 8 | 65 ms |
+| [reverse_run](sheets/reverse_run.png) | 반대 방향 달리기 | 12 | 80 ms |
+| [air_dash](sheets/air_dash.png) | 공중 돌진 | 8 | 55 ms |
 
-## 사용 방법
+## 상태 행 순서
 
-- 투명 PNG를 가로 12칸, 세로 7행으로 자릅니다. 한 칸은 288×256 px이며 기본 피벗은 (116, 224)입니다.
-- [animations.json](animations.json)의 `row`, `frames`, `ms`, `loop`로 재생 범위를 정합니다. 짧은 동작의 오른쪽 여분 칸은 투명합니다.
-- 공중에서 두 번째 점프를 입력하면 `double_jump`를 한 번 재생합니다. 실제 상승 높이와 충돌 판정은 게임에서 계산합니다.
-- 스크린샷의 표시 배율에서 프레임을 추출했으므로 원본 PNG 수준의 해상도와 투명도는 복원할 수 없습니다. 이름이 표시되지 않은 동작 행은 자세와 순서에 맞춰 이름을 붙였습니다.
-
-## 시장 상태 행 순서
-
-| 행 | 키 | 시장 상태 |
-|---:|---|---|
-| 0 | `normal` | 평소 |
-| 1 | `bull` | 상승 |
-| 2 | `bear` | 하락 |
-| 3 | `surge` | 급상승 |
-| 4 | `crash` | 급락 |
-| 5 | `burning` | 버닝 |
-| 6 | `invincible` | 무적 |
+0 평소, 1 상승, 2 하락, 3 급상승, 4 급락, 5 횡보, 6 반등, 7 변동성, 8 버닝, 9 무적, 10 공포, 11 탈진

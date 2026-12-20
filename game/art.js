@@ -168,6 +168,12 @@ function coin(x,y,t,s=1,cash=false,slot=0){
 function heart(x,y,s=1,on=true){
   sprite(['.ooo.ooo.','orrrorrro','owrrrrrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],{o:ink,r:on?'#ff3e59':'#4e5074',w:on?'#fff5da':'#4e5074'},x,y,s);
 }
+// Opaque contact rows in each 576px cell, excluding soft shadows.
+const footRows={
+  bear:{chase:440,throw:470,melee:460},
+  pig:{chase:500,throw:505,melee:492},
+  reaper:{chase:485,throw:470,melee:495}
+};
 function villain(actor,action,age,x,y){
   const img=images[actor+'_'+action];
   if(!img?.naturalWidth)return;
@@ -177,7 +183,7 @@ function villain(actor,action,age,x,y){
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
   const px=size*3;
   c.drawImage(scaledImage(img,px*3,px*2),frame%3*px,Math.floor(frame/3)*px,px,px,
-    Math.round(x-size/2),Math.round(y-size*492/576),size,size);
+    Math.round(x-size/2),Math.round(y-size*footRows[actor][action]/576),size,size);
   c.restore();
 }
 const letters={
@@ -367,6 +373,14 @@ function drawRun(r,t,endAge){
 
 // Edge cues track the pursuer's actual hitbox. The bear stays hidden during
 // the first warning, then climbs toward the player for the final lunge.
+// Step up before a candle edge and drop after crossing it, in chart coordinates.
+function enemyFoot(r,x){
+  const center=(r.scroll+x)/TILE-.5;
+  const u=center-Math.floor(center);
+  const a=surface(r,r.at(x-u*TILE)),b=surface(r,r.at(x+(1-u)*TILE));
+  const t=clamp((u-(b>a ? .5 : 0))*2,0,1);
+  return a+(b-a)*t*t*(3-2*t)-Math.min(5,Math.abs(b-a)*.18)*4*t*(1-t);
+}
 function drawPursuit(r,py){
   const h=r.chase;
   if(!h.active&&h.x<=-36)return;
@@ -384,9 +398,7 @@ function drawPursuit(r,py){
   }
   c.globalAlpha=1;
   if(h.x>-30){
-    const floor=screenY(r,r.at(Math.max(0,h.x)).y);
-    const lunge=clamp((85-(r.p.x-h.x))/52,0,1);
-    const foot=floor+(py-floor)*lunge;
+    const foot=enemyFoot(r,h.x);
     const attack=r.t-h.meleeAt;
     if(attack<.78&&(h.active||r.p.safe>0))villain(h.actor,'melee',attack,h.x,foot);
     else villain(h.actor,'chase',r.t,h.x,foot);
@@ -420,6 +432,13 @@ function ridePickup(id,x,y,t){
   rideImage(id,x,y+8+bob,16);
   star(x+17,y-12+bob,3);
 }
+// Team move sheets: eight 512x320 frames, ground at 288, seat anchors per frame.
+const mountSeats={
+  bull:[228,[120,124,128,124,124,124,124,124],60],
+  rocket:[280,[156,156,156,156,156,156,156,156],72],
+  carpet:[256,[208,208,204,208,208,208,208,208],56],
+  limo:[208,[108,120,124,120,120,112,112,112],66]
+};
 function rider(r,py,frame){
   const {p,t,mount}=r;
   const id=mount.ride,meta=rides[id];
@@ -444,9 +463,20 @@ function rider(r,py,frame){
     rect(p.x-30-length,y-14,length+3,3,gold);
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
-  if(id!=='limo')rideImage(id,p.x,y,meta.height);
-  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,77);
-  if(id==='limo')rideImage(id,p.x,y,meta.height);
+  const sheet=images[id+'Move'];
+  if(sheet?.naturalWidth&&(id!=='limo'||images.limoFront.naturalWidth)){
+    const [seatX,seatY,h]=mountSeats[id],scale=h/320;
+    const col=Math.floor(frame.age/.11)%8;
+    const draw=img=>c.drawImage(img,col*512,0,512,320,Math.round(p.x-256*scale),
+      Math.round(y-288*scale),Math.round(512*scale),h);
+    draw(sheet);
+    paintPlayer(p.x+(seatX-256)*scale,y+(seatY[col]-288)*scale,frame,77);
+    if(id==='limo')draw(images.limoFront);
+  }else{
+    if(id!=='limo')rideImage(id,p.x,y,meta.height);
+    paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,77);
+    if(id==='limo')rideImage(id,p.x,y,meta.height);
+  }
   c.restore();
 }
 
@@ -502,7 +532,7 @@ function incoming(d,r){
     const age=d.age-d.delay+.4;
     if(age<.8){
       const x=age<0?30+age*145:30-Math.max(0,age-.55)*270;
-      villain(d.thrower,age<0?'chase':'throw',age<0?r.t:age,x,y+30);
+      villain(d.thrower,age<0?'chase':'throw',age<0?r.t:age,x,enemyFoot(r,x));
     }
   }
   const f=clamp(d.age/d.delay,0,1);
@@ -532,7 +562,14 @@ function incoming(d,r){
     }
     return;
   }
-  projectile(d.object,d.x,y,d.dir,d.object==='hammer'?d.age*10:0);
+  let flightY=y;
+  if(d.thrower||d.boss){
+    // Ease from the throwing hand to the attack lane before the collision zone.
+    const t=clamp((d.age-d.delay)/.28,0,1);
+    const blend=Math.min(1,Math.max(0,(r.p.x-d.x-40)/32))*(1-t)*(1-t);
+    flightY+=(enemyFoot(r,d.boss?61:30)-32-y)*blend;
+  }
+  projectile(d.object,d.x,flightY,d.dir,d.object==='hammer'?d.age*10:0);
 }
 function rebound(r){
   const shot=r.returnShot;
