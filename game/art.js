@@ -756,7 +756,18 @@ function rider(r,py,frame){
     }
   }
   if(layerAt(images[id+'_move'])){
-    paintPlayer(p.x+(seatX-256)*k,y+(seatY[index]-288)*k,frame,90);
+    const seated=id==='bull'||id==='rocket';
+    const dx=(seated?-14:0)-(skin===1&&id==='bull'?37:0);
+    const dy=id==='limo'?(skin===1?-14:8):id==='rocket'?7:id==='bull'?2:0;
+    const ax=p.x+(seatX-256+dx)*k,ay=y+(seatY[index]-288+dy)*k;
+    c.save();
+    if(seated){
+      c.translate(ax,ay);
+      c.rotate(id==='rocket'?.18:.08);
+      c.translate(-ax,-ay);
+    }
+    paintPlayer(ax,ay,frame,90);
+    c.restore();
     if(id==='limo')layerAt(images.limo_front);
   }else{
     rideImage(id,p.x,y,meta.height);paintPlayer(p.x,y-meta.seat,frame,90);
