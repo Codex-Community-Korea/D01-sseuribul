@@ -284,27 +284,54 @@ for(const high of [true,false]){
     assert.equal(r.hp,avoid?3:2);
   }
 }
+// The special coin is optional, even with a magnet. A miss grants nothing.
+{
+  const miss=make();
+  miss.nextBlessing=0;miss.hp=2;miss.pursue=()=>{};
+  miss.magnetUntil=10;
+  frames(miss,135);
+  assert.ok(miss.gift.coin&&Number.isFinite(miss.gift.coin.x));
+  assert.ok(!miss.gift.coins);
+  frames(miss,400);
+  assert.ok(!miss.gift&&!miss.ascension);
+  assert.equal(miss.hp,2);
+  assert.equal(miss.blessedUntil,0);
+  assert.ok(!miss.loot.some(o=>o.heavenGold));
+}
 {
   const r=make();
   for(const item of ['chip','wafer','card'])r.fire(item,false);
   assert.equal(r.dangers.length,0);
   r.nextBlessing=0;r.hp=2;r.pursue=()=>{};
-  frames(r,135);assert.ok(r.gift.coins.length>=2);
+  frames(r,135);assert.ok(r.gift.coin);
   r.tiles[0].wired=80;r.fire('bag',true,null,false);
-  for(let i=0;i<340&&!r.ascension;i++)r.step(STEP);
+  for(let i=0;i<160&&!r.ascension;i++)r.step(STEP,{right:true});
   assert.ok(r.ascension);assert.equal(r.dangers.length,0);assert.equal(r.tiles[0].wired,0);
-  const start=r.t;
+  const start=r.t,balance=r.total;
   r.hit('shot');frames(r,600,{right:true});
   assert.equal(r.hp,2);assert.equal(r.t,start);
-  while(r.ascension)r.step(STEP);
+  assert.equal(r.blessedUntil,0);
+  assert.ok(!r.loot.some(o=>o.heavenGold));
+  for(let i=0;i<70&&r.ascension;i++)r.step(STEP);
+  assert.ok(!r.ascension&&!r.gift&&r.p.ground);
+  assert.equal(r.total,balance);
   assert.equal(r.hp,3);assert.equal(r.phase,'rally');assert.equal(r.mult,10);
   assert.equal(r.shieldUntil,start+8);assert.equal(r.blessedUntil,start+12);
   assert.equal(r.magnetUntil,r.blessedUntil);assert.equal(r.p.y,r.at(r.p.x).y);
   assert.ok(r.at(r.p.x).move>=70);
   r.hit('shot');assert.equal(r.hp,3);
-  const before=r.total;r.loot=[{x:r.scroll+r.p.x+65,y:r.p.y-20,type:'coin'}];
+  const rain=new Set(r.loot.filter(o=>o.heavenGold));
+  assert.equal(rain.size,5);
+  for(let i=0;i<360;i++){
+    r.step(STEP);
+    for(const o of r.loot)if(o.heavenGold)rain.add(o);
+  }
+  assert.equal(rain.size,25);
+  for(const o of rain)assert.ok(o.type==='coin'&&o.fallAt>=start&&Number.isFinite(o.fromY));
+  const before=r.total;
+  r.loot=[{...[...rain][0],x:r.scroll+r.p.x+65,y:r.p.y-20}];
   frames(r,1);assert.equal(r.total-before,1000000);
-  frames(r,965);r.hit('shot');assert.equal(r.hp,2);
+  frames(r,605);r.hit('shot');assert.equal(r.hp,2);
   r.changeMarket('crash',7,true);assert.equal(r.phase,'rally');assert.equal(r.mult,10);
   frames(r,478);assert.equal(r.mult,1);
 }

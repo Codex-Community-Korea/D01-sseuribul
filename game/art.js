@@ -673,10 +673,10 @@ function drawRun(r,t,endAge){
     const x=o.x-r.scroll,tile=r.at(x),ground=tile.y;
     if(o.fallAt==null&&o.type!=='cash'&&o.type!=='iceCream'&&reveal(tile,t)<.35)continue;
     const y=(reveal(tile,t)?surface(r,tile):HORIZON)+(o.y-ground)+Math.sin(t*6+x*.02)*2;
-    if(o.fallAt!=null&&t-o.fallAt<.32){
-      const q=(t-o.fallAt)/.32;
+    if(o.fallAt!=null&&t-o.fallAt<(o.fallDuration??.32)){
+      const q=(t-o.fallAt)/(o.fallDuration??.32);
       const yy=o.fromY+(y-o.fromY)*q*q;
-      if(yy>65)coin(x,yy,t,1.2,o.type==='cash');
+      if(yy>65)coin(x,yy,t,1.2,o.type==='cash',Math.floor(o.x/TILE));
       continue;
     }
     if(o.type==='ride'){ridePickup(o.ride,x,y,t);continue}

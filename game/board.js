@@ -156,8 +156,8 @@ function hud(r){
   label(signed(change.toFixed(2)+'%',change),464,29,9,light,'right',0,40);
   const next=r.walk?Math.min(r.nextEvent,r.nextVillain):r.chapter&&!r.news.length?Infinity:r.nextEvent;
   const seconds=next-r.t,wait=Math.ceil(seconds);
-  const status=r.gift?'CODEX 강림':r.t<r.shieldUntil?'무적 '+Math.ceil(r.shieldUntil-r.t)+'초':r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
-  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,90);
+  const status=r.gift?'CODEX 코인 잡기':r.t<r.shieldUntil?'무적 '+Math.ceil(r.shieldUntil-r.t)+'초':r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
+  label(status,562,29,9,r.gift||r.dangers.length?gold:dim,'right',0,90);
   for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
   const ride=r.mount?.ride;
   if(r.hp===1&&Math.sin(r.t*6)>0)rect(3,59,13,1,'#ff506a');

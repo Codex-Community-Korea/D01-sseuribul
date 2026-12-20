@@ -421,7 +421,7 @@ class Run {
     this.highY=this.lowY=254;this.recordAt=-10;
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.marketCycle=0;
-    this.gift=this.ascension=null;this.blessedUntil=0;
+    this.gift=this.ascension=this.heavenRain=null;this.blessedUntil=0;
     this.nextBlessing=this.walk?85+this.r()*25:this.chapter&&this.stage===0?110:Infinity;
   }
   // Independent clock: cinematics never add survival time or skip a boss cue.
@@ -430,7 +430,7 @@ class Run {
       if(this.t<this.nextBlessing||this.event||this.mount||this.fighting||this.dangers.length)return;
       if(this.chapter&&this.local>114){this.nextBlessing=Infinity;return}
       this.nextBlessing=this.walk?this.t+215+this.r()*55:Infinity;
-      this.gift={age:0,coins:[]};
+      this.gift={age:0,coin:null};
       if(this.walk){
         this.nextEvent=Math.max(this.nextEvent,this.t+4.5);
         this.nextVillain=Math.max(this.nextVillain,this.t+4.5);
@@ -438,26 +438,27 @@ class Run {
       this.sound('blessing');
     }
     const gift=this.gift,p=this.p;
-    gift.age+=dt;gift.coins=[];
-    const foot=p.ground?screenY(this,p.y):jumpY(this,Math.min(p.y-this.cam,screenY(this,this.at(p.x).y)));
-    let taken=false;
-    for(let i=0;i<8;i++){
-      const a=gift.age-.58-Math.floor(i/2)*.46;
-      if(a<0||a>2.05)continue;
-      const start=i%2?557:289,finish=[266,354,302,375,260,332,291,360][i];
-      const u=Math.min(1,a/.87);
-      const x=start+(finish-start)*u-224*Math.max(0,a-.87);
-      const y=211+([-10,-53,-86,-2][i%4])*u-58*Math.sin(Math.PI*u)+Math.sin(a*9+i)*3;
-      gift.coins.push({x,y});
-      if(Math.abs(x-p.x)<23&&Math.abs(y-foot+19)<30)taken=true;
+    gift.age+=dt;
+    if(gift.age<.26)return;
+    // The offer is a single physical pickup. Lock its candle on release,
+    // so slowing down or turning around can actually miss it.
+    const coin=gift.coin??={x:304,y:156};
+    if(gift.age<.64)return;
+    if(coin.world==null){
+      coin.world=this.scroll+p.x+128+Math.max(0,p.vx)*.5;
+      this.sound('throw');
     }
-    if(taken)this.ascend();
-    else if(gift.age>4.1)this.gift=null;
+    const x=coin.world-this.scroll,f=clamp((gift.age-.64)/.84,0,1);
+    const y=clamp(screenY(this,this.at(x).y)-43,108,249)+Math.sin(gift.age*6)*3;
+    coin.x=304+(x-304)*f;
+    coin.y=156+(y-156)*f-Math.min(220,4*(Math.min(y,156)-88))*f*(1-f);
+    if(f>.55&&Math.abs(coin.x-p.x)<31&&contactHeight(this,coin.y,23))this.ascend();
+    else if(gift.age>4.1||x< -27)this.gift=null;
   }
   ascend(){
     const actors=new Set(this.dangers.map(d=>d.thrower||d.boss).filter(Boolean));
     if(this.chase.active)actors.add(this.chase.actor);
-    this.ascension={age:0,variant:Math.floor(Math.random()*3),coins:this.gift.coins,actors:[...actors]};
+    this.ascension={age:0,variant:Math.floor(Math.random()*3),coin:this.gift.coin,actors:[...actors]};
     this.gift=null;this.event=this.mount=this.returnShot=this.dove=null;
     this.shock=this.smashFX=this.landingFX=this.jumpRing=null;
     this.extraJump=false;this.freeze=this.flash=this.shake=0;
@@ -495,6 +496,9 @@ class Run {
     if(this.walk)this.nextVillain=Math.max(this.nextVillain,this.blessedUntil);
     this.changeMarket('rally',12,true);
     this.updateLifts(1);
+    this.heavenRain={wave:0,next:this.t};
+    this.rainGold();
+    this.landingFX={x:this.scroll+p.x,y:top,t:this.t,hard:true};
     this.shake=7;this.flash=.19;this.sound('glory');
     this.burst(p.x,p.y,'#ffdc56',36,185);
   }
@@ -940,6 +944,24 @@ class Run {
     this.fill(Math.floor((this.scroll+x)/TILE));
     this.loot.push({x:this.scroll+x,y:this.at(x).y-25,type,fromY,fallAt:this.t});
   }
+  rainGold(){
+    const rain=this.heavenRain;
+    if(!rain||this.t<rain.next)return;
+    // Scatter the showers ahead of the runner. Coins enter the normal
+    // pickup/magnet path only after the fall has visibly finished.
+    // Interleave high and low rows if the player stops under the shower.
+    const row=rain.wave*3%5;
+    for(let i=0;i<5;i++){
+      const x=this.p.x+69+i*70+row*14;
+      this.dropGold(x,50-(rain.wave*13+i*31)%62);
+      const item=this.loot.at(-1);
+      item.heavenGold=true;
+      if((row+i)%2)item.y-=20;
+      item.fallDuration=.54+(rain.wave*3+i*5)%7*.04;
+    }
+    if(++rain.wave>=5)this.heavenRain=null;
+    else rain.next+=.53;
+  }
   releaseDove(){
     this.dove={age:0,x:-30,y:116,dropped:0};
     this.sound('boost');
@@ -1312,6 +1334,7 @@ class Run {
     this.events(dt);
     if(this.end)return;
     const p=this.p;
+    this.rainGold();
     this.pull=this.pull.filter(f=>{
       if(this.t-f.t<.245)return true;
       this.pickupAt=this.t;
@@ -1320,7 +1343,7 @@ class Run {
     this.loot=this.loot.filter(o=>{
       const x=o.x-this.scroll;
       if(!input&&!keys.hold&&!keys.down&&this.stalled>0&&this.t>=this.magnetUntil)return x>-24;
-      if(o.fallAt!=null&&this.t-o.fallAt<.32)return true;
+      if(o.fallAt!=null&&this.t-o.fallAt<(o.fallDuration??.32))return true;
       if(o.launch&&this.t<o.launch+(o.flight??.32))return true;
       const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);

@@ -106,6 +106,7 @@ class RandomWalk extends Run{
         if(d.targetX!=null)d.targetX-=dx;
       }
       if(this.event?.liftX!=null)this.event.liftX-=dx;
+      if(this.gift?.coin?.world!=null)this.gift.coin.world-=dx;
       for(const d of this.passedShots)if(d.landed)d.world-=dx;
       if(this.event?.stampX!=null)this.event.stampX-=dx;
       if(this.event?.firstCut!=null)this.event.firstCut-=dx;
