@@ -9,6 +9,7 @@
 #boot small{font:600 15px sans-serif;color:#f5f5ff}
 #boot i{display:block;width:min(62vw,310px);height:10px;border:2px solid #47587b;padding:3px;box-sizing:content-box}
 #boot i:before{content:'';display:block;height:100%;background:repeating-linear-gradient(90deg,#34deac 0 12px,transparent 12px 15px);width:var(--loaded,6%);transition:width .24s}
+#boot button{position:static;padding:10px 22px;background:#35deb4;color:#080e26;font:bold 16px sans-serif}
 #boot b{height:40px;display:flex;align-items:center;gap:6px}
 #boot b span{width:12px;height:24px;background:currentColor;color:#ff526f;animation:ticks 1s steps(6) infinite alternate}
 #boot b span:nth-child(even){height:15px;color:#4797ff;animation-delay:-.6s}
@@ -24,6 +25,7 @@
  </svg>
  <b aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></b>
  <small>개장 준비 중…</small><i></i>
+ <button type="button" hidden id="retry">다시 시도</button>
 </div>
 <!-- Galmuri
 Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
@@ -152,7 +154,7 @@ button:hover{box-shadow:inset 0 -3px #fff9}
  #pad button:active{background:#12659b}
 }
 </style>
-<main aria-label="MAGA 주식시장 러너">
+<main id="game" inert aria-label="MAGA 주식시장 러너">
 <canvas id="scene" width="640" height="360"></canvas>
 <canvas id="world" width="1920" height="1080" aria-label="좌우 방향키로 이동, 스페이스로 2단 점프, 아래 방향키로 급강하, P로 일시정지"></canvas>
 <img hidden id="portrait" alt="">
@@ -2025,21 +2027,20 @@ const scaledArt=new Map();
 async function warmArt(){
   for(const [key,img] of Object.entries(images)){
     if(!key.includes('_')&&!rides[key])continue;
-    try{
-      await img.decode();
-      if(key.endsWith("_move")||key==="limo_front")continue;
-      const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
-      for(const size of sizes){
-        const h=size*3*(rides[key]?1:2);
-        const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
-        if(img.naturalWidth===w&&img.naturalHeight===h)continue;
-        const id=key+'_'+w+'_'+h;
-        if(scaledArt.has(id))continue;
+    if(key.endsWith("_move")||key==="limo_front")continue;
+    const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
+    for(const size of sizes){
+      const h=size*3*(rides[key]?1:2);
+      const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
+      if(img.naturalWidth===w&&img.naturalHeight===h)continue;
+      try{
         const sprite=await createImageBitmap(img,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
-        if(scaledArt.has(id))sprite.close();
-        else scaledArt.set(id,sprite);
+        scaledArt.set(key+'_'+w+'_'+h,sprite);
+      }catch{
+        // Older browsers also finish resampling before the first frame.
+        scaledImage(img,w,h);
       }
-    }catch{ /* older browsers use the synchronous draw path */ }
+    }
   }
 }
 function scaledImage(img,width,height){
@@ -2057,11 +2058,7 @@ function scaledImage(img,width,height){
 }
 const strips={};
 const images={};
-for(const [name,path] of Object.entries(assets)){
-  if(!path)continue;
-  const img=new Image();img.dataset.asset=name;img.src=path;images[name]=img;
-}
-warmArt();
+
 function paintAsset(name,x,base,height,time){
   const img=images[name];
   if(!img?.naturalWidth)return false;
@@ -2120,19 +2117,6 @@ const riderAnchors={
   ride_stand:[119,223]
 };
 const faceOrder=Object.keys(expressions);
-async function loadPlayer(){
-  const order=['run','idle','jump','fall','crouch','rise','double_jump',...Object.keys(riderAnchors)];
-  for(const pose of new Set([...order,...Object.keys(motions)])){
-    const clip=motions[pose],img=new Image();
-    img.src=clip.src;
-    try{
-      await img.decode();
-      clip.sheet=img;
-    }
-    catch(error){clip.failed=true;console.warn('페페 모션 로드 실패',pose,error)}
-  }
-}
-loadPlayer();
 function paintPlayer(x,y,{pose,face,age},size=87){
   if(!motions[pose]?.sheet)pose='run';
   const clip=motions[pose];
@@ -2178,7 +2162,7 @@ function playerFrame(r,endAge=0){
 }
 
 </script>
-<script>bootStep(93,'차트 여는 중…')</script>
+<script>bootStep(64,'차트 여는 중…')</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -4322,11 +4306,7 @@ function mountain(imgs){
     }
   });
 }
-let monument=mountain([]);
-Promise.all(summits.map(async ([id])=>{
-  const img=new Image();img.src=EVENTS[id].portrait;
-  try{await img.decode();return img}catch{return null}
-})).then(imgs=>{monument=mountain(imgs)});
+let monument;
 
 </script>
 <script>
@@ -4729,11 +4709,12 @@ function castPose(e,r){
 function showPortrait(e,x,y,size,left=false,previewTime=0,opacity=1){
   if(!e?.portrait){portrait.hidden=true;return}
   const sheet=e.afterThrow&&e.age>=.48&&!e.replyAt?EVENTS[e.afterThrow]:e;
-  if(portrait.dataset.id!==e.id||portrait.dataset.sheet!==sheet.id){
-    portrait.dataset.id=e.id;
-    portrait.dataset.sheet=sheet.id;
-    portrait.src=sheet.portrait;portrait.alt='';
+  const ready=portraitImages.get(sheet.id);
+  if(portrait!==ready){
+    portrait.replaceWith(ready);
+    portrait=ready;
   }
+  portrait.dataset.id=e.id;
   const frame=newsFrame(e,previewTime);
   if(sheet.hat){portrait.hidden=true;drawStudio(sheet,frame,x,y,size,left,opacity);return}
   if(portrait.style.opacity!==String(opacity))portrait.style.opacity=String(opacity);
@@ -5256,11 +5237,62 @@ function drawHeaven(r){
 </script>
 <script>
 'use strict';
+// Keep the decoded nodes alive. Showing an event must never assign a new src.
+const portraitImages=new Map();
+async function prepareGame(){
+  const jobs=[];
+  for(const [name,path] of Object.entries(assets)){
+    if(path)jobs.push([name,path,img=>{img.dataset.asset=name;images[name]=img}]);
+  }
+  for(const [name,clip] of Object.entries(motions)){
+    jobs.push([name,clip.src,img=>{clip.sheet=img}]);
+  }
+  for(const event of [...Object.values(EVENTS),herald]){
+    jobs.push([event.id,event.portrait,img=>{
+      img.id='portrait';img.alt='';img.hidden=true;
+      portraitImages.set(event.id,img);
+      if(event.hat)studioSheets.set(event.hat,studioSheet(event.hat,img));
+    }]);
+  }
+  let completed=0,next=0;
+  async function worker(){
+    while(next<jobs.length){
+      const [name,path,save]=jobs[next++];
+      const img=new Image();
+      img.src=path;
+      try{
+        await img.decode();
+        if(!img.naturalWidth||!img.naturalHeight)throw Error('Empty image');
+      }catch(error){throw new Error('이미지 준비 실패 · '+name,{cause:error})}
+      save(img);
+      completed++;
+      bootStep(65+30*completed/jobs.length,'이미지 준비 중  '+completed+' / '+jobs.length);
+    }
+  }
+  // Limit concurrent atlas decodes to avoid a spike in memory use.
+  const checks=await Promise.allSettled([
+    ...Array.from({length:4},worker),
+    ...[400,700].map(async weight=>{
+      const faces=await document.fonts.load(weight+' 16px Galmuri','개장');
+      if(!faces.length)throw Error('Galmuri '+weight);
+    })
+  ]);
+  const failed=checks.find(check=>check.status==='rejected');
+  if(failed)throw failed.reason;
+  bootStep(97,'차트 여는 중…');
+  await warmArt();
+  monument=mountain(summits.map(([id])=>portraitImages.get(id)));
+  bootStep(100,'개장 준비 완료');
+}
+
+</script>
+<script>
+'use strict';
 const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n)).toLocaleString('ko-KR');
 const shortWon=n=>Math.abs(n)<10000?n.toLocaleString('ko-KR')+'원':Math.abs(n)>=1e8?(n/1e8).toFixed(2)+'억':Math.trunc(n/10000).toLocaleString('ko-KR')+'만';
 const signed=(v,n)=>(n>0?'+':'')+v;
 const pct=r=>signed(r.roi.toFixed(1)+'%',r.roi);
-const portrait=$('portrait');
+let portrait=$('portrait');
 let state='notice',run,clock=0,best=0,acc=0,keys={},high=false;
 const pressed=new Set(),touches=new Map();
 function clearControls(){
@@ -5379,6 +5411,7 @@ for(const [id,action] of Object.entries({play,rank:rankings,skin:()=>changeSkin(
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
 window.addEventListener('keydown',e=>{
+  if($('game').inert)return;
   if(e.target===nickname||e.target===register||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.code;
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(k))return;
@@ -5510,13 +5543,18 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 enter('notice');
-function startWhenReady(){
-  if(!motions.run.sheet){
-    if(!motions.run.failed){requestAnimationFrame(startWhenReady);return}
-    $('boot').textContent='캐릭터를 불러오지 못했어요. 새로고침해 주세요.';
+async function startWhenReady(){
+  try{
+    await prepareGame();
+  }catch(error){
+    console.error('게임 준비 실패',error);
+    $('boot').querySelector('small').textContent='게임을 불러오지 못했어요.';
+    $('retry').hidden=false;
+    $('retry').onclick=()=>location.reload();
     return;
   }
   $('boot').remove();
+  $('game').inert=false;
   last=performance.now();
   requestAnimationFrame(frame);
 }

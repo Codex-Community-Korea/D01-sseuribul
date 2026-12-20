@@ -34,21 +34,20 @@ const scaledArt=new Map();
 async function warmArt(){
   for(const [key,img] of Object.entries(images)){
     if(!key.includes('_')&&!rides[key])continue;
-    try{
-      await img.decode();
-      if(key.endsWith("_move")||key==="limo_front")continue;
-      const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
-      for(const size of sizes){
-        const h=size*3*(rides[key]?1:2);
-        const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
-        if(img.naturalWidth===w&&img.naturalHeight===h)continue;
-        const id=key+'_'+w+'_'+h;
-        if(scaledArt.has(id))continue;
+    if(key.endsWith("_move")||key==="limo_front")continue;
+    const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
+    for(const size of sizes){
+      const h=size*3*(rides[key]?1:2);
+      const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
+      if(img.naturalWidth===w&&img.naturalHeight===h)continue;
+      try{
         const sprite=await createImageBitmap(img,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
-        if(scaledArt.has(id))sprite.close();
-        else scaledArt.set(id,sprite);
+        scaledArt.set(key+'_'+w+'_'+h,sprite);
+      }catch{
+        // Older browsers also finish resampling before the first frame.
+        scaledImage(img,w,h);
       }
-    }catch{ /* older browsers use the synchronous draw path */ }
+    }
   }
 }
 function scaledImage(img,width,height){
@@ -66,11 +65,7 @@ function scaledImage(img,width,height){
 }
 const strips={};
 const images={};
-for(const [name,path] of Object.entries(assets)){
-  if(!path)continue;
-  const img=new Image();img.dataset.asset=name;img.src=path;images[name]=img;
-}
-warmArt();
+
 function paintAsset(name,x,base,height,time){
   const img=images[name];
   if(!img?.naturalWidth)return false;

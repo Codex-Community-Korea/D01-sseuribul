@@ -48,11 +48,12 @@ function castPose(e,r){
 function showPortrait(e,x,y,size,left=false,previewTime=0,opacity=1){
   if(!e?.portrait){portrait.hidden=true;return}
   const sheet=e.afterThrow&&e.age>=.48&&!e.replyAt?EVENTS[e.afterThrow]:e;
-  if(portrait.dataset.id!==e.id||portrait.dataset.sheet!==sheet.id){
-    portrait.dataset.id=e.id;
-    portrait.dataset.sheet=sheet.id;
-    portrait.src=sheet.portrait;portrait.alt='';
+  const ready=portraitImages.get(sheet.id);
+  if(portrait!==ready){
+    portrait.replaceWith(ready);
+    portrait=ready;
   }
+  portrait.dataset.id=e.id;
   const frame=newsFrame(e,previewTime);
   if(sheet.hat){portrait.hidden=true;drawStudio(sheet,frame,x,y,size,left,opacity);return}
   if(portrait.style.opacity!==String(opacity))portrait.style.opacity=String(opacity);

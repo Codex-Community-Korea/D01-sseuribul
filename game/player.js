@@ -35,19 +35,6 @@ const riderAnchors={
   ride_stand:[119,223]
 };
 const faceOrder=Object.keys(expressions);
-async function loadPlayer(){
-  const order=['run','idle','jump','fall','crouch','rise','double_jump',...Object.keys(riderAnchors)];
-  for(const pose of new Set([...order,...Object.keys(motions)])){
-    const clip=motions[pose],img=new Image();
-    img.src=clip.src;
-    try{
-      await img.decode();
-      clip.sheet=img;
-    }
-    catch(error){clip.failed=true;console.warn('페페 모션 로드 실패',pose,error)}
-  }
-}
-loadPlayer();
 function paintPlayer(x,y,{pose,face,age},size=87){
   if(!motions[pose]?.sheet)pose='run';
   const clip=motions[pose];

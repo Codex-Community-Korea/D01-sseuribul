@@ -3,7 +3,7 @@ const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n)).toLocaleString('ko-KR'
 const shortWon=n=>Math.abs(n)<10000?n.toLocaleString('ko-KR')+'원':Math.abs(n)>=1e8?(n/1e8).toFixed(2)+'억':Math.trunc(n/10000).toLocaleString('ko-KR')+'만';
 const signed=(v,n)=>(n>0?'+':'')+v;
 const pct=r=>signed(r.roi.toFixed(1)+'%',r.roi);
-const portrait=$('portrait');
+let portrait=$('portrait');
 let state='notice',run,clock=0,best=0,acc=0,keys={},high=false;
 const pressed=new Set(),touches=new Map();
 function clearControls(){
@@ -122,6 +122,7 @@ for(const [id,action] of Object.entries({play,rank:rankings,skin:()=>changeSkin(
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
 window.addEventListener('keydown',e=>{
+  if($('game').inert)return;
   if(e.target===nickname||e.target===register||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.code;
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(k))return;
@@ -253,13 +254,18 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 enter('notice');
-function startWhenReady(){
-  if(!motions.run.sheet){
-    if(!motions.run.failed){requestAnimationFrame(startWhenReady);return}
-    $('boot').textContent='캐릭터를 불러오지 못했어요. 새로고침해 주세요.';
+async function startWhenReady(){
+  try{
+    await prepareGame();
+  }catch(error){
+    console.error('게임 준비 실패',error);
+    $('boot').querySelector('small').textContent='게임을 불러오지 못했어요.';
+    $('retry').hidden=false;
+    $('retry').onclick=()=>location.reload();
     return;
   }
   $('boot').remove();
+  $('game').inert=false;
   last=performance.now();
   requestAnimationFrame(frame);
 }

@@ -102,8 +102,4 @@ function mountain(imgs){
     }
   });
 }
-let monument=mountain([]);
-Promise.all(summits.map(async ([id])=>{
-  const img=new Image();img.src=EVENTS[id].portrait;
-  try{await img.decode();return img}catch{return null}
-})).then(imgs=>{monument=mountain(imgs)});
+let monument;

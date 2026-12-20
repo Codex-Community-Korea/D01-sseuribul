@@ -9,6 +9,7 @@
 #boot small{font:600 15px sans-serif;color:#f5f5ff}
 #boot i{display:block;width:min(62vw,310px);height:10px;border:2px solid #47587b;padding:3px;box-sizing:content-box}
 #boot i:before{content:'';display:block;height:100%;background:repeating-linear-gradient(90deg,#34deac 0 12px,transparent 12px 15px);width:var(--loaded,6%);transition:width .24s}
+#boot button{position:static;padding:10px 22px;background:#35deb4;color:#080e26;font:bold 16px sans-serif}
 #boot b{height:40px;display:flex;align-items:center;gap:6px}
 #boot b span{width:12px;height:24px;background:currentColor;color:#ff526f;animation:ticks 1s steps(6) infinite alternate}
 #boot b span:nth-child(even){height:15px;color:#4797ff;animation-delay:-.6s}
@@ -24,6 +25,7 @@
  </svg>
  <b aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></b>
  <small>개장 준비 중…</small><i></i>
+ <button type="button" hidden id="retry">다시 시도</button>
 </div>
 <style>
 @font-face{font-family:Galmuri;src:url("assets/fonts/Galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
@@ -56,7 +58,7 @@ button:hover{box-shadow:inset 0 -3px #fff9}
  #pad button:active{background:#12659b}
 }
 </style>
-<main aria-label="MAGA 주식시장 러너">
+<main id="game" inert aria-label="MAGA 주식시장 러너">
 <canvas id="scene" width="640" height="360"></canvas>
 <canvas id="world" width="1920" height="1080" aria-label="좌우 방향키로 이동, 스페이스로 2단 점프, 아래 방향키로 급강하, P로 일시정지"></canvas>
 <img hidden id="portrait" alt="">
@@ -91,7 +93,7 @@ bootStep(10,'속보 불러오는 중…');
 <script src="game/assets.js"></script>
 <script>bootStep(46,'페페 출발 준비 중…')</script>
 <script src="game/player.js"></script>
-<script>bootStep(93,'차트 여는 중…')</script>
+<script>bootStep(64,'차트 여는 중…')</script>
 <script src="game/art.js"></script>
 <script src="game/hats.js"></script>
 <script src="game/effects.js"></script>
@@ -105,5 +107,6 @@ bootStep(10,'속보 불러오는 중…');
 <script src="game/menu.js"></script>
 <script src="game/vortex.js"></script>
 <script src="game/heaven.js"></script>
+<script src="game/boot.js"></script>
 <script src="game/main.js"></script>
 </html>
