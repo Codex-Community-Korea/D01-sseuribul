@@ -4,7 +4,7 @@ const shortWon=n=>Math.abs(n)<10000?n.toLocaleString('ko-KR')+'원':Math.abs(n)>
 const signed=(v,n)=>(n>0?'+':'')+v;
 const pct=r=>signed(r.roi.toFixed(1)+'%',r.roi);
 const portrait=$('portrait');
-let state='title',run,clock=0,best=0,acc=0,keys={},high=false;
+let state='notice',run,clock=0,best=0,acc=0,keys={},high=false;
 const pressed=new Set(),jumpPointers=new Set();
 function clearControls(){
   pressed.clear();jumpPointers.clear();keys={};
@@ -23,10 +23,15 @@ function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
   $('play').hidden=$('pause').hidden=$('home').hidden=true;
+  if(state==='notice'){
+    place('play',239,266,162,32);
+    $('play').ariaLabel='허구 및 풍자 안내, 타이틀로 계속';
+    return;
+  }
   if(state==='knockout')return;
   if(state==='playing')place('pause',543,11,25,25);
   else{
-    const y=state==='title'?171:state==='paused'?196:251;
+    const y=state==='title'?255:state==='paused'?196:251;
     place('play',239,y,162,37);
     $('play').ariaLabel=state==='title'?'매수 시작':state==='paused'?'계속하기':'다시 도전';
     if(state!=='title')place('home',260,y+41,120,23);
@@ -34,6 +39,7 @@ function enter(next){
   }
 }
 function play(){
+  if(state==='notice'){enter('title');return}
   audio.unlock();
   if(state==='playing'||state==='knockout')return;
   if(state!=='paused'){run=new Run(Math.random,audio.sfx);audio.sfx('start')}
@@ -69,6 +75,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
+  if(state==='notice'){enter('title');return}
   if(state==='playing'){
     jumpPointers.add(e.pointerId);readControls();run.jump();
     e.target.setPointerCapture(e.pointerId);
@@ -122,7 +129,8 @@ function frame(now){
     if(knockout<=0)enter('over');
   }
   front.clearRect(0,0,W,H);type.clearRect(0,0,W,H);
-  if(state==='title'){clock+=dt;title(clock,best)}
+  if(state==='notice')notice();
+  else if(state==='title'){clock+=dt;title(clock,best)}
   else {
     const src=run.event?.portrait;
     if(src&&portrait.dataset.id!==run.event.id){portrait.src=src;portrait.dataset.id=run.event.id}
@@ -134,4 +142,4 @@ function frame(now){
   controls(state==='playing');
   requestAnimationFrame(frame);
 }
-enter('title');requestAnimationFrame(frame);
+enter('notice');requestAnimationFrame(frame);

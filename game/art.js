@@ -34,7 +34,7 @@ function star(x,y,s,color=white){
 }
 function layer(w,h,paint){
   const old=c,cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  c=cv.getContext('2d');paint();c=old;return cv;
+  c=cv.getContext('2d');try{paint()}finally{c=old}return cv;
 }
 let seed=1245;
 const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -159,29 +159,27 @@ function trophy(x,y){
   sprite(['.yyyyyyyyy.','yoayyyyyboy','yoayyyyyboy','.yoyyyyyoy.','..ybyyaby..','....yyy....','.....b.....','....yyy....','...yyyyy...'],{y:gold,b:'#f48b1c',a:'#fff6ba'},x,y,1.5);
 }
 function title(t,best){
-  city(t*13,t,8);
-  const ys=[276,251,235,254,266,277,258,247,262,282,266,249,233,251,238,219,196,181,205,183,158];
-  const shade=c.createLinearGradient(0,166,0,314);
-  shade.addColorStop(0,'#06102a00');shade.addColorStop(1,'#060c20ed');
-  rect(0,166,W,148,shade);
+  c.imageSmoothingEnabled=false;
+  c.drawImage(monument,0,0);
+  c.drawImage(logo,169,5,302,86);
+  star(184,28,4+Math.round(Math.sin(t*3)));star(453,71,4);
+  label('MAKE ANT GREAT AGAIN',320,93,13,white,'center',3);
+  const ys=[287,277,286,279,265,272,286,295,288,298,288,279,287,276,289,277,263,270,246,236,211];
   for(let i=0;i<ys.length;i++){
     const change=(ys[i-1]??300)-ys[i];
-    candle(i*TILE-10,ys[i],TILE,Math.abs(change)+7,change>=0);
+    if(i<7||i>13)candle(i*TILE-10,ys[i],TILE,Math.abs(change)+6,change>=0);
   }
-  for(let i=0;i<5;i++)coin(228+i*46,222+[0,15,27,19,5][i]+2*Math.sin(t*4+i),t,1.17);
-  coin(475,214,t,1.35);coin(516,164,t,1.35);coin(560,143,t,1.35);
-  paintPlayer(154,277,{pose:'run',face:'classic',age:t},120);
-  coin(44,202,t,1.12);coin(76,189,t,1.12);
-  c.drawImage(logo,140,22);
-  star(161,49,5+Math.round(2*Math.sin(t*3)));star(456,109,5);
-  star(476,38,3);star(127,134,3);
-  label('MAKE ANT GREAT AGAIN',320,135,15,white,'center',3);
-  label('100만 원으로 시작해 120초 동안 불려 보세요',320,155,10,'#ffe4a3','center',3);
+  for(const [x,y] of [[111,259],[151,271],[187,259],[464,254],[554,229],[588,202]])
+    coin(x,y+2*Math.sin(t*4+x),t,1.12);
+  paintPlayer(57,286,{pose:'run',face:'classic',age:t},96);
+  label('100만 원으로 시작해 120초 동안 불려 보세요',320,243,10,'#ffe4a3','center',3);
+  c.save();type.save();c.translate(0,84);type.translate(0,84);
   box(236,168,168,42,'#050d1c',4);box(239,171,162,36,'#c88321',2);
   rect(240,171,160,32,'#ffe18a');rect(242,173,156,28,'#077451');
   rect(243,174,154,24,'#11ad74');rect(243,174,154,10,'#21c88d');rect(243,174,154,2,'#9affce');
   for(let j=0;j<6;j++)rect(275+j,180+j,2,12-2*j,white);
   label('매수 시작',327,186,16,white,'center',3);
+  c.restore();type.restore();
   panel(13,12,144,25,'#182650');trophy(21,17);
   label('BEST',43,25,9,gold,'left');label(won(best),148,25,best>=1e9?8:10,white,'right');
   rect(0,314,W,46,'#080f20');rect(0,314,W,1,'#435575');
