@@ -397,7 +397,7 @@ function rider(r,py,frame){
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
   if(id!=='limo')rideImage(id,p.x,y,meta.height);
-  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,56);
+  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,70);
   if(id==='limo')rideImage(id,p.x,y,meta.height);
   c.restore();
 }

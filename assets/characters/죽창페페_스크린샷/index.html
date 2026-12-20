@@ -21,7 +21,7 @@
 <div class="controls"><button id="pause">일시정지</button><button id="step">다음 프레임</button></div>
 <main aria-label="표정 및 시장 상태"></main>
 <script>
-const motions=[["run", "달리기", 75, true, 12], ["sprint", "질주", 55, true, 12], ["jump_prepare", "점프 준비", 65, false, 5], ["rise", "상승", 65, false, 6], ["fall", "낙하", 65, false, 5], ["land", "착지", 65, false, 5], ["hit", "피격", 70, false, 6], ["knockout", "쓰러짐", 90, false, 12], ["double_jump", "2단 점프 공중제비", 55, false, 12]];
+const motions=[["run", "달리기", 75, true, 12], ["sprint", "질주", 55, true, 12], ["jump_prepare", "점프 준비", 65, false, 5], ["rise", "상승", 65, false, 6], ["fall", "낙하", 65, false, 5], ["land", "착지", 65, false, 5], ["hit", "피격", 70, false, 6], ["knockout", "쓰러짐", 90, false, 12], ["double_jump", "2단 점프 공중제비", 55, false, 12], ["idle", "대기", 135, true, 8], ["jump", "1단 점프", 65, false, 8], ["flip", "공중 회전", 65, false, 12], ["duck", "숙이기", 70, false, 8], ["slide", "슬라이딩", 75, true, 8], ["thrust", "죽창 찌르기", 55, false, 8], ["guard", "방어", 75, false, 8], ["brake", "급제동", 75, false, 8], ["ride", "탑승", 110, true, 8], ["cheer", "환호", 95, true, 8], ["turnaround", "뒤돌기", 65, false, 8], ["reverse_run", "반대 방향 달리기", 80, true, 12], ["air_dash", "공중 돌진", 55, false, 8]];
 const moods=[["normal", "평소"], ["bull", "상승"], ["bear", "하락"], ["surge", "급상승"], ["crash", "급락"], ["burning", "버닝"], ["invincible", "무적"]];
 const nav=document.querySelector('nav');
 const main=document.querySelector('main');

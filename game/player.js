@@ -1,121 +1,89 @@
 'use strict';
-// Team sheet layout and timings from 죽창페페/animations.json.
-const expressions={classic:0,focus:1,glance:2,up:3,down:4,shock:5,grit:6,tears:7,laugh:8,dizzy:9,profit:10,love:11};
+// Team atlas metadata from 죽창페페_스크린샷/animations.json.
+const expressions={normal:0,bull:1,bear:2,surge:3,crash:4,burning:5,invincible:6};
 const motions={
-  idle:{src:'assets/characters/죽창페페/sheets/idle.png',ms:140,loop:true},
-  run:{src:'assets/characters/죽창페페/sheets/run.png',ms:80,loop:true},
-  sprint:{src:'assets/characters/죽창페페/sheets/sprint.png',ms:55,loop:true},
-  jump:{src:'assets/characters/죽창페페/sheets/jump.png',ms:65,loop:false},
-  fall:{src:'assets/characters/죽창페페/sheets/fall.png',ms:80,loop:false},
-  flip:{src:'assets/characters/죽창페페/sheets/flip.png',ms:65,loop:false},
-  land:{src:'assets/characters/죽창페페/sheets/land.png',ms:60,loop:false},
-  duck:{src:'assets/characters/죽창페페/sheets/duck.png',ms:70,loop:false},
-  slide:{src:'assets/characters/죽창페페/sheets/slide.png',ms:75,loop:true},
-  thrust:{src:'assets/characters/죽창페페/sheets/thrust.png',ms:55,loop:false},
-  guard:{src:'assets/characters/죽창페페/sheets/guard.png',ms:75,loop:false},
-  hit:{src:'assets/characters/죽창페페/sheets/hit.png',ms:65,loop:false},
-  brake:{src:'assets/characters/죽창페페/sheets/brake.png',ms:75,loop:false},
-  ride:{src:'assets/characters/죽창페페/sheets/ride.png',ms:110,loop:true},
-  cheer:{src:'assets/characters/죽창페페/sheets/cheer.png',ms:95,loop:true},
-  knockout:{src:'assets/characters/죽창페페/sheets/knockout.png',ms:100,loop:false}
+  run:{src:'assets/characters/죽창페페_스크린샷/sheets/run.png',frames:12,ms:75,loop:true},
+  sprint:{src:'assets/characters/죽창페페_스크린샷/sheets/sprint.png',frames:12,ms:55,loop:true},
+  jump_prepare:{src:'assets/characters/죽창페페_스크린샷/sheets/jump_prepare.png',frames:5,ms:65,loop:false},
+  rise:{src:'assets/characters/죽창페페_스크린샷/sheets/rise.png',frames:6,ms:65,loop:false},
+  fall:{src:'assets/characters/죽창페페_스크린샷/sheets/fall.png',frames:5,ms:65,loop:false},
+  land:{src:'assets/characters/죽창페페_스크린샷/sheets/land.png',frames:5,ms:65,loop:false},
+  hit:{src:'assets/characters/죽창페페_스크린샷/sheets/hit.png',frames:6,ms:70,loop:false},
+  knockout:{src:'assets/characters/죽창페페_스크린샷/sheets/knockout.png',frames:12,ms:90,loop:false},
+  double_jump:{src:'assets/characters/죽창페페_스크린샷/sheets/double_jump.png',frames:12,ms:55,loop:false},
+  idle:{src:'assets/characters/죽창페페_스크린샷/sheets/idle.png',frames:8,ms:135,loop:true},
+  jump:{src:'assets/characters/죽창페페_스크린샷/sheets/jump.png',frames:8,ms:65,loop:false},
+  flip:{src:'assets/characters/죽창페페_스크린샷/sheets/flip.png',frames:12,ms:65,loop:false},
+  duck:{src:'assets/characters/죽창페페_스크린샷/sheets/duck.png',frames:8,ms:70,loop:false},
+  slide:{src:'assets/characters/죽창페페_스크린샷/sheets/slide.png',frames:8,ms:75,loop:true},
+  thrust:{src:'assets/characters/죽창페페_스크린샷/sheets/thrust.png',frames:8,ms:55,loop:false},
+  guard:{src:'assets/characters/죽창페페_스크린샷/sheets/guard.png',frames:8,ms:75,loop:false},
+  brake:{src:'assets/characters/죽창페페_스크린샷/sheets/brake.png',frames:8,ms:75,loop:false},
+  ride:{src:'assets/characters/죽창페페_스크린샷/sheets/ride.png',frames:8,ms:110,loop:true},
+  cheer:{src:'assets/characters/죽창페페_스크린샷/sheets/cheer.png',frames:8,ms:95,loop:true},
+  turnaround:{src:'assets/characters/죽창페페_스크린샷/sheets/turnaround.png',frames:8,ms:65,loop:false},
+  reverse_run:{src:'assets/characters/죽창페페_스크린샷/sheets/reverse_run.png',frames:12,ms:80,loop:true},
+  air_dash:{src:'assets/characters/죽창페페_스크린샷/sheets/air_dash.png',frames:8,ms:55,loop:false},
 };
-// Bounds of all 96 source cells for each motion, including a transparent margin.
-// Corners are aligned to the downsample ratio. Restore the margin on draw so
-// the 288 x 256 rig, pivots and display dimensions never change.
-const trim={
-  idle:[52,44,248,228],sprint:[40,44,260,228],jump:[40,40,256,228],
-  fall:[44,32,256,228],flip:[32,16,256,240],land:[52,48,268,228],
-  duck:[56,52,272,228],slide:[56,80,260,228],thrust:[32,48,284,228],
-  guard:[20,32,224,228],hit:[16,12,248,228],brake:[28,36,236,228],
-  ride:[32,32,256,224],cheer:[48,4,240,228],knockout:[40,24,248,228]
-};
+// Retain only used columns and decode the large sheets one at a time.
 async function loadPlayer(){
-  const order=['run','idle','jump','ride','fall','flip','land','sprint',...Object.keys(motions)];
-  for(const key of new Set(order)){
-    const clip=motions[key],img=new Image();
+  const order=['run','rise','fall','jump_prepare','double_jump','ride','jump','land','reverse_run','turnaround'];
+  for(const pose of new Set([...order,...Object.keys(motions)])){
+    const clip=motions[pose],img=new Image();
     img.src=clip.src;
     try{
       await img.decode();
-      if(key==='run'){clip.sheet=img;continue}
+      const scale=pose==='run'?1:pose==='ride'?21/32:3/4;
       const sheet=document.createElement('canvas');
-      const ratio=key==='ride'?21/32:3/4;
-      const [l,t,r,b]=trim[key],w=r-l,h=b-t,sw=w*ratio,sh=h*ratio;
-      sheet.width=sw*8;sheet.height=sh*12;
-      // Always sample at the same origin. Fractional texel rounding on a
-      // large atlas can otherwise shift the outline between animation frames.
-      const cell=document.createElement('canvas');
-      cell.width=288*ratio;cell.height=256*ratio;
-      const sample=cell.getContext('2d',{willReadFrequently:true});
-      sample.imageSmoothingEnabled=false;
+      sheet.width=clip.frames*288*scale;sheet.height=7*256*scale;
       const ctx=sheet.getContext('2d');
-      let since=performance.now();
-      for(let row=0;row<12;row++){
-        for(let col=0;col<8;col++){
-          sample.clearRect(0,0,cell.width,cell.height);
-          sample.drawImage(img,col*288,row*256,288,256,0,0,cell.width,cell.height);
-          ctx.drawImage(cell,l*ratio,t*ratio,sw,sh,col*sw,row*sh,sw,sh);
-        }
-        if(performance.now()-since>6){
-          await new Promise(resolve=>setTimeout(resolve,0));
-          since=performance.now();
-        }
-      }
-      clip.bounds=[l,t,w,h];
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(img,0,0,clip.frames*288,7*256,0,0,sheet.width,sheet.height);
       clip.sheet=sheet;
       img.removeAttribute('src');
-    }catch(error){console.warn('페페 모션 로드 실패',key,error)}
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }catch(error){console.warn('페페 모션 로드 실패',pose,error)}
   }
 }
 loadPlayer();
-
-function paintPlayer(x,y,{pose,face,age,reverse},size=64){
+function paintPlayer(x,y,{pose,face,age},size=64){
   const clip=motions[pose].sheet?motions[pose]:motions.run;
-  const sheet=clip.sheet;
-  if(!sheet)return;
+  if(!clip.sheet)return;
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);
-  const col=reverse?7-frame%8:clip.loop?frame%8:Math.min(7,frame);
-  const sw=sheet.width/8,sh=sheet.height/12;
-  const [ax,ay]=pose==='ride'?[98,182]:[116,224];
-  const [l,t,w,h]=clip.bounds??[0,0,288,256],unit=size/256;
-  c.drawImage(sheet,col*sw,expressions[face]*sh,sw,sh,
-    Math.round(x-ax*unit)+l*unit,Math.round(y-ay*unit)+t*unit,w*unit,h*unit);
+  const col=clip.loop?frame%clip.frames:Math.min(clip.frames-1,frame);
+  const sw=clip.sheet.width/clip.frames,sh=clip.sheet.height/7,unit=size/256;
+  c.drawImage(clip.sheet,col*sw,expressions[face]*sh,sw,sh,
+    Math.round(x-116*unit),Math.round(y-(pose==='ride'?178:224)*unit),288*unit,size);
 }
-
 function playerFrame(r,endAge=0){
   const {p,t,axis}=r;
-  const sinceHit=t-(r.shock?.t??-10);
   const reverse=axis<0&&p.ground;
-  const danger=r.dangers.some(d=>!d.done&&Math.abs(p.x-d.x)<85);
-  let pose='idle',face='classic';
-  if(r.end)return {pose:r.end==='out'?'knockout':'cheer',face:r.end==='out'?'dizzy':'laugh',age:endAge};
+  let pose='idle';
+  if(r.end)return {pose:r.end==='out'?'knockout':'cheer',face:r.end==='out'?'crash':'surge',age:endAge};
   if(r.mount)pose='ride';
-  else if(sinceHit<.35)pose='hit';
+  else if(t-(r.shock?.t??-10)<.35)pose='hit';
   else if(t-r.guardedAt<.32)pose='guard';
   else if(t-(r.counterAt??-10)<.32)pose='thrust';
   else if(!p.ground){
-    if(!p.air&&r.jumpRing&&t-r.jumpRing.t<.46)pose='flip';
+    if(!p.air&&r.jumpRing&&t-r.jumpRing.t<.56)pose='double_jump';
+    else if(p.bounce>0)pose='flip';
+    else if(r.down)pose='air_dash';
     else pose=p.vy<0?'jump':'fall';
-  }else if(reverse&&t-r.backAt<.16)pose='brake';
+  }else if(reverse&&t-r.backAt<.15)pose='turnaround';
   else if(p.blocked)pose='guard';
   else if(p.squash>0)pose='land';
   else if(r.down)pose=r.speed>10?'slide':'duck';
   else if(t-r.perfectAt<.32)pose='thrust';
-  else if(r.speed>1)pose=r.mult>=3&&!reverse?'sprint':'run';
-
-  if(sinceHit<.46)face=r.hp===1?'grit':'shock';
-  else if(r.chase.active||axis<0)face='glance';
-  else if(danger)face='shock';
-  else if(p.blocked)face='focus';
-  else if(t-r.healedAt<.55)face='love';
-  else if(r.fever>0)face='laugh';
-  else if(r.coinPulse>0)face='profit';
-  else if(r.roi< -5)face='tears';
-  else if(!p.ground)face=p.vy<0?'up':'down';
+  else if(r.speed>1)pose=reverse?'reverse_run':r.mult>=3?'sprint':'run';
+  else if(['run','sprint','reverse_run'].includes(r.lastPose))pose='brake';
+  else if(r.lastPose==='brake'&&t-r.poseStart<.16)pose='brake';
+  const move=r.at(p.x).move;
+  const face=p.safe>0?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
+    move>0?'bull':move<0?'bear':'normal';
   if(r.lastPose!==pose){r.lastPose=pose;r.poseStart=t}
   let age=t-r.poseStart;
   if(pose==='guard'||pose==='duck')age=Math.min(.22,age);
-  if(pose==='land')age*=4;
-  if(pose==='brake')age*=2;
-  if(pose==='flip')age=(t-r.jumpRing.t)*1.15;
-  return {pose,face,age,reverse:reverse&&pose==='run'};
+  if(['turnaround','brake','land'].includes(pose))age*=3.5;
+  if(pose==='double_jump')age=(t-r.jumpRing.t)*1.5;
+  return {pose,face,age};
 }
