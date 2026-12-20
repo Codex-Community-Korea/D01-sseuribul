@@ -60,9 +60,13 @@ const headlines=[
 ];
 function stageNews(stage){
   if(stage===3)return [];
-  const tags=[/이재몽|이재룡|슈캐/,/트럼펫|파워|저금버그/,/머쓱|존슨황|리사 슈/][stage];
+  const tags=[
+    ['hammer','fab','studio','partners','friends'],
+    ['tariff','rates','social','truce','debate'],
+    ['mars','gpu','family','friends','truce']
+  ][stage];
   const reserved=[...headlines.flat(),'reunion','우린 깐부잖아'];
-  const pool=Object.keys(EVENTS).filter(id=>tags.test(EVENTS[id].cast)&&!reserved.includes(id)&&id!=='자 여기서 중요한 건 딱 하나예요');
+  const pool=Object.keys(EVENTS).filter(id=>tags.includes(EVENTS[id].cast)&&!reserved.includes(id)&&id!=='자 여기서 중요한 건 딱 하나예요');
   const ids=headlines[stage];
   const featured=[
     {1:'차트가 왜 제 멘탈을 따라가죠',2:'오함마 들기',4:'예의가 없어. 매도 버튼 당장 뽑아'},
@@ -95,6 +99,7 @@ class ChapterRun extends Run{
     this.market=5;this.revealed=-1;this.tiles=[];this.lifts=[];this.loot=[];this.dangers=[];this.passedShots=[];
     this.chase.active=false;this.chase.x=-36;this.chase.cooldown=0;this.chase.meleeAt=-10;
     this.mount=this.event=this.returnShot=this.jumpRing=null;this.extraJump=false;
+    this.shock=this.smashFX=this.landingFX=null;this.pickupAt=-10;
     this.fx=[];this.regime=0;this.streak=0;this.resetCombo();
     this.nextBurst=0;this.lastAid=this.t-10;this.counterAt=-20;this.counterNo=0;this.lastHit=-1;
     this.stride=0;this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;

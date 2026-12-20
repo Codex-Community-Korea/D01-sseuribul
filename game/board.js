@@ -35,15 +35,14 @@ function news(e,r){
   const good=reply||bonus||(e.good??(e.kind==='bull'||e.kind==='cash'));
   const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
   const color=good?'#13b781':'#ff4168';
-  const pose=castPose(e,r),w=pose.left?168:186;
+  const pose=castPose(e,r),w=pose.left?168:194;
   const x=pose.left?6:587-w;
-  const y=pose.lower?pose.y-43:pose.y+pose.size+6;
+  const y=67;
   const prev=c;c=type;c.save();
   box(x-2,y-2,w+4,41,'#070d1d',2);
   rect(x,y,w,37,'#fffef4');rect(x,y,w,13,color);
-  for(let i=0;i<6;i++)rect(x+w/2-6+i,pose.lower?y+37+i:y-1-i,12-i*2,1,pose.lower?'#fffef4':color);
-  label(e.cast,x+5,y+7,9,'#fff','left',1,w-42);
-  label(reply?'반격':bonus?'회피':good?'호재':'악재',x+w-5,y+7,8,'#fff','right',1);
+  for(let i=0;i<6;i++)rect(x+w/2-6+i,y+37+i,12-i*2,1,'#fffef4');
+  label(reply?'반격':bonus?'회피':good?'호재':'악재',x+w/2,y+7,9,'#fff','center',1);
   label(str,x+w/2,y+25,11,'#10182a','center',0,w-10);
   c.restore();c=prev;
 }
@@ -152,7 +151,7 @@ function chapterHud(r){
     else if(final&&t<12)label('최종 결전까지  '+Math.ceil(12-t),320,137,13,white,'center',3);
   }else if(t<3.6||t>=175&&t<180||t>=228){
     const title=t<3.6?'0'+(r.stage+1)+'   '+stage.name:t>=228?'배당 시간   하트 +1':'잠시 후   '+stage.boss;
-    label(title,320,88,16,stage.tint,'center',4);
+    label(title,r.event?244:320,88,16,stage.tint,'center',4,r.event?254:640);
   }
 }
 function drawBoss(r){

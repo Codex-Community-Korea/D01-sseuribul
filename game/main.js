@@ -27,6 +27,8 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
+  // During a run, all candles and projectiles pass in front of the portrait.
+  portrait.style.zIndex=state==='playing'?'-1':'auto';
   for(const id of ['play','home','pause','extra','portrait','skin'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);

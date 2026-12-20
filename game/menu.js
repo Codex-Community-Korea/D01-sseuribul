@@ -2,11 +2,11 @@
 // One GIF element shared by the attract screen and the live news overlay.
 function castPose(e,r){
   const left=e.left&&r.p.x>195&&!r.chase.active;
-  const laser=e.skill==='laser',size=laser?143:e.cast.includes('&')?160:149;
+  const laser=e.skill==='laser',size=laser?143:e.duo?160:149;
   const lower=laser||e.lower||left;
   const slide=Math.round(42*(1-clamp(e.age/.22,0,1))**3);
   const y=laser?Math.round(139+29*Math.cos(e.age*Math.PI/1.03)):
-    lower?309-size:66;
+    lower?309-size:109;
   const x=left?8-slide:584-size+slide;
   return {x,y,size,left,lower};
 }
@@ -14,7 +14,7 @@ function showPortrait(e,x,y,size,left=false){
   if(!e?.portrait){portrait.hidden=true;return}
   if(portrait.dataset.id!==e.id){
     portrait.dataset.id=e.id;
-    portrait.src=e.portrait;portrait.alt=e.cast;
+    portrait.src=e.portrait;portrait.alt='';
   }
   const pose=[x,y,size,left].join('/');
   if(portrait.dataset.pose!==pose){
@@ -52,20 +52,19 @@ const titleLetters=[...'MAGA'].map(ch=>layer(96,106,()=>{
   c.globalCompositeOperation='source-atop';
   for(let i=0;i<4;i++)rect(0,48+i*8,96,2,'#ff651a29');
 }));
-function speech(name,str,tag,sub,good,x,y,w){
-  const accent=good?'#db2948':'#175ed0',paper='#fffae4';
+function speech(str,x,y,w){
+  const accent='#db2948',paper='#fffae4';
   box(x-1,y+2,w+2,59,'#080e2b99',6);
   box(x,y,w,58,ink,5);box(x+2,y+2,w-4,54,paper,4);
   for(let j=0;j<6;j++){
     rect(x-2*j-2,y+30+j*2,4,20-2*j,ink);
     rect(x-2*j,y+32+j*2,4,16-2*j,paper);
   }
-  box(x+7,y+6,46,13,accent,2);
-  label(tag,x+30,y+12.5,9,'#fff');
-  label(name,x+58,y+12,9,ink,'left',0,w-64);
-  label(str,x+8,y+29,12,ink,'left',0,w-17);
-  rect(x+8,y+38,w-16,1,'#ded5ba');
-  label(sub,x+8,y+46,9,accent,'left');
+  box(x+7,y+6,46,14,accent,2);
+  label('속보',x+30,y+13,9,'#fff');
+  label('장 시작 전  ·  미리보기',x+w-9,y+13,9,ink,'right',0,w-68);
+  rect(x+8,y+24,w-16,1,'#ded5ba');
+  label(str,x+w/2,y+39,13,ink,'center',0,w-17);
 }
 // Keep the button targets still while the chart moves behind them.
 const logoLight=layer(96,106,()=>{});
@@ -126,7 +125,7 @@ function title(t,best){
     const reel=['kospi','call','family','steps','rates','mars','우린 깐부잖아','reunion'];
     const e=EVENTS[reel[(Math.floor(t/18)*2+Number(phase>12))%reel.length]];
     showPortrait(e,165,112,114);
-    speech(e.cast,e.title,'속보','장 시작 전  ·  미리보기',true,290,143,205);
+    speech(e.title,290,143,205);
   }else showPortrait(null);
   tickerWalk(t);
   panel(10,283,133,26,'#152449');

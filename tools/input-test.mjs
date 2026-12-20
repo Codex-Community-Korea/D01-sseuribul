@@ -8,15 +8,16 @@ const $=id=>{
   return elements.get(id);
 };
 const window={addEventListener:(name,fn)=>handlers[name]=fn};
-const context={window,document:{},$,HTMLButtonElement:class{},performance,
+const context={window,document:{},$,Image:class{async decode(){}},HTMLButtonElement:class{},performance,
   requestAnimationFrame(){},audio:{unlock(){},sfx(){}}};
-const code=['roster','run','chapter','walk','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
+const code=['roster','run','chapter','walk','player','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
 const game=vm.runInNewContext(code+';({get keys(){return keys},get run(){return run},get state(){return state}})',context);
 const down=(code,repeat=false)=>handlers.keydown({code,repeat,preventDefault(){}});
 const up=code=>handlers.keyup({code});
 assert.equal(game.state,'notice');
 down('Enter');up('Enter');
 assert.equal(game.state,'title');
+assert.equal($('portrait').style.zIndex,'auto');
 down('Enter');up('Enter');
 assert.equal(game.state,'chapters');
 down('Escape');up('Escape');
@@ -41,6 +42,7 @@ down('KeyP');up('KeyP');$('home').onclick({currentTarget:{blur(){}}});
 down('Enter');up('Enter');down('Enter');up('Enter');
 assert.ok(game.run.chapter);manual(game.run);
 assert.equal(game.state,'playing');
+assert.equal($('portrait').style.zIndex,'-1');
 const r=game.run;
 const step=()=>r.step(1/120,game.keys);
 down('ArrowRight');down('KeyD');up('KeyD');

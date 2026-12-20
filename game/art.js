@@ -382,12 +382,17 @@ function planted(d,r){
   if(a<0){star(69,ground-50,5,gold);return}
   const q=clamp(a/d.travel,0,1),floor=surface(r,r.at(d.x));
   const x=65+(d.x-65)*q,y=ground-45+(floor-ground+29)*q-272*q*(1-q);
-  if(q<1)rect(d.x-17,floor-3,34,3,'#ff3157');
+  if(q<1){
+    const marker=q>.65?images.targetHot:images.targetDim;
+    if(marker.naturalWidth)c.drawImage(marker,Math.round(d.x)-18,Math.round(floor)-11);
+    else rect(d.x-17,floor-3,34,3,'#ff3157');
+  }
   else{
     rect(x-18,floor-3,36,3,'#fb2547');
     for(let j=0;j<3;j++)rect(x-15+j*13,floor-5-4*Math.sin(r.t*10+j),3,3,'#ff985b');
   }
-  projectile(d.object,x,y,1,q*6.28);
+  const angle=Math.atan2(floor-ground+29-272*(1-2*q),d.x-65);
+  if(!enemyShot(d.thrower,x,y,1,q<1,angle))projectile(d.object,x,y,1,q*6.28);
 }
 function aimEffect(d,r,a){
   const x=d.x,y=surface(r,r.at(x)),locked=d.age>=d.lock;
@@ -568,11 +573,11 @@ function drawRun(r,t,endAge){
   else paintPlayer(p.x,py,frame);
   c.restore();
   drawAttraction(r,py);
-  impactStar(r);
+  contactEffects(r,py,endAge);
   for(const d of r.passedShots){
     const y=surface(r,d.floor)-d.offset;
     if(d.object==='talon')drawFalcon(d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85),.36+(d.x-r.p.x)/d.speed);
-    else projectile(d.object,d.x,y,d.dir,d.angle);
+    else if(!enemyShot(d.actor,d.x,y,d.dir))projectile(d.object,d.x,y,d.dir,d.angle);
   }
   r.dangers.forEach(d=>hazard(d,r));
   rebound(r);
@@ -621,21 +626,6 @@ function drawPursuit(r,py){
     if(attack<.78&&(h.active||r.p.safe>0))villain(h.actor,'melee',attack,h.x,foot);
     else villain(h.actor,'chase',r.t,h.x,foot);
   }
-  c.restore();
-}
-function impactStar(r){
-  const effect=r.smashFX&&(!r.shock||r.smashFX.t>r.shock.t)?r.smashFX:r.shock;
-  if(!effect)return;
-  const a=(r.t-effect.t)/.24;
-  if(a<0||a>=1)return;
-  const x=effect.x,y=effect.y-r.cam;
-  c.save();c.globalAlpha=1-a;
-  for(let j=0;j<12;j++){
-    const theta=j*Math.PI/6+.18,dirX=Math.cos(theta),dirY=Math.sin(theta);
-    const inner=8+32*a,outer=inner+(1-a)*(j%3?11:28);
-    line(x+inner*dirX,y+inner*dirY,x+outer*dirX,y+outer*dirY,j%2?'#fffbe5':'#ffb127',2);
-  }
-  if(a<.25)star(x,y,14,white);
   c.restore();
 }
 function rideImage(id,x,y,height){
@@ -803,6 +793,7 @@ function incoming(d,r){
     const blend=clamp((r.p.x-d.x-40)/32,0,1)*(1-t)*(1-t);
     yy+=(enemyFoot(r,d.boss?61:30)-32-y)*blend;
   }
+  if(enemyShot(actor,d.x,yy,d.dir))return;
   if(actor==='reaper'){
     for(let j=1;j<=4;j++)rect(d.x-d.dir*(12+j*6),yy+(j%2)*4,6-j,3,'#bc82fa');
   }

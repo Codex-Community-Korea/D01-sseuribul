@@ -15,7 +15,7 @@ class Run {
     this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
     this.nextShot=2.4;this.shotCount=0;this.throwCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
     this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
-    this.motionCue=0;this.coinPulse=0;this.shock=null;
+    this.motionCue=0;this.coinPulse=0;this.shock=null;this.pickupAt=-10;
     this.hp=3; this.principal=this.total=1000000; this.paid=0;
     this.combo=0; this.peak=0; this.fever=0; this.mult=1;
     this.p={x:182,y:254,vx:0,vy:0,ground:true,coyote:.09,air:true,buffer:0,
@@ -144,7 +144,7 @@ class Run {
       if(this.t-this.guardedAt<.24)return;
       this.guardedAt=this.t;
       this.pop(p.x,p.y-82,'무적!','#71efff');
-      this.sound('dodge');this.burst(p.x,p.y-16,'#47f4ff',18,130);
+      this.sound('guard');this.burst(p.x,p.y-16,'#47f4ff',7,105);
       return;
     }
     if(this.event?.skill==='salvo')this.event.failed=true;
@@ -153,7 +153,7 @@ class Run {
     if(kind!=='beam')this.hp--;
     p.safe=1.5; this.resetCombo(); this.flash=.2; this.shake=9; this.freeze=.08;
     this.shock={t:this.t,x:p.x,y:p.y-19,kind};
-    this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',22,148);
+    this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',10,138);
     this.pop(p.x,p.y-52,loss?'-'+Math.round(loss*100)+'%':'하트 −1','#ff748e');
     if(kind==='chaser'){
       // Launch from contact. Keep wall collision and steering during recovery.
@@ -251,7 +251,7 @@ class Run {
         p.squash=hard?.12:.085;
         this.sound(hard?'slam':'land');
         if(hard)this.shake=Math.max(this.shake,1.8);
-        this.burst(p.x,base.y,'#fff4ca',hard?13:6,hard?84:48);
+        this.landingFX={x:this.scroll+p.x,y:base.y,t:this.t,hard};
         if(!base.bonus&&base.move>8){base.bonus=true;this.chain()}
       }
       p.y=base.y;p.vy=0;p.ground=true;p.air=true;
@@ -534,7 +534,7 @@ class Run {
     if(bonus){this.addCash(150000);this.coinPulse=.15}
     this.shake=Math.max(5,this.shake);this.freeze=.042;
     this.smashFX={x,y,t:this.t};
-    this.burst(x,y,'#ffe851',16,154);this.burst(x,y,'#91faff',10,125);
+    this.burst(x,y,'#ffe851',8,154);this.burst(x,y,'#91faff',5,125);
     this.pop(p.x,p.y-72,bonus?'격파! +15만':'격파!','#ffda40');this.sound('smash');
     if(d.source&&this.event===d.source){
       d.source.bonus=bonus;
@@ -617,7 +617,7 @@ class Run {
     // Keep only the visual flight. A dodge must not delay the next attack.
     const phone=d.kind==='phone';
     const spin=phone?6:d.object==='earbuds'?7:d.source?0:d.slide?4:8;
-    this.passedShots.push({object:d.object,x:d.x,dir:d.dir??-1,speed:d.speed,
+    this.passedShots.push({actor:d.boss||d.thrower,object:d.object,x:d.x,dir:d.dir??-1,speed:d.speed,
       floor:this.at(phone?d.x:this.p.x),offset:phone?18:d.slide?38:d.high?70:17,
       angle:spin*(phone?d.age-d.delay:d.age),spin});
   }
@@ -837,7 +837,7 @@ class Run {
     const p=this.p;
     this.pull=this.pull.filter(f=>{
       if(this.t-f.t<.245)return true;
-      this.burst(p.x,p.y-19,'#ffe643',6,48);
+      this.pickupAt=this.t;
       return false;
     });
     this.loot=this.loot.filter(o=>{

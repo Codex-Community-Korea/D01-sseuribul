@@ -25,6 +25,9 @@ const audio=(()=>{
   }
   function sfx(name,k=0){
     switch(name){
+      case 'guard':
+        tone(210,58,.14,.29,'sine');tone(940,1568,.105,.13,'triangle');
+        tone(1568,1568,.19,.065,'square',.038);break;
       case 'laserWarn':
         for(const d of [0,.28,.55,.76])tone(840,1160,.086,.105,'square',d);
         tone(132,720,.91,.13,'triangle');break;

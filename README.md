@@ -42,7 +42,7 @@
 | 이름 | 출처 | 제작 및 사용 범위 |
 |---|---|---|
 | 잠깐만 여자친구한테 전화가 왔네.gif | [쓰리불 팀 원본](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/164f522/assets/characters) | 팀 확인 기준 행사 당일 10:30 이후 OpenAI 도구로 팀이 제작. 전화·배당 이벤트의 배경 연출에 사용 |
-| 캐릭터 GIF 47개(위 전화 GIF 포함) | [팀 캐릭터 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/57216a9/assets/characters) | 팀 제공. [이벤트 목록](game/roster.js)에 따라 게임 내 대사와 공격·보상에 사용 |
+| 캐릭터 GIF 58개(위 전화 GIF 포함) | [팀 캐릭터 폴더](assets/characters) | 팀 제공. [이벤트 목록](game/roster.js)에 따라 게임 내 대사와 공격·보상에 사용 |
 | 탈것 PNG 4개 | [팀 탈것 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/232c059/assets/mounts) | 팀 제작. 아이템 미리보기와 탑승 연출에 사용 |
 | 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페_스크린샷/README.md), [동작과 표정](game/player.js) | 기본 캐릭터. 개미 페페와 턱시도 페페도 같은 동작과 표정, 탈것별 자세를 사용 |
 | 매와 비둘기 | [도트 애니메이션](game/birds.js) | 매는 급강하하고 비둘기는 금화와 배당 코인을 떨어뜨립니다. |
@@ -70,6 +70,10 @@
 | [지폐 양탄자](assets/mounts/지폐양탄자/지폐양탄자.md) | 초록색 가상 지폐를 타고 떠다니는 탈것 |
 
 각 탈것 폴더에 투명 PNG와 개별 설명을 함께 저장했습니다.
+
+### 속보 도트 GIF 갱신
+
+팀 원본과 게임용 파일의 대응은 [원본 목록](tools/portrait-sources.json)에 있습니다. 원본을 바꿀 때만 `gifuct-js@2`와 `gifenc@1`이 있는 환경에서 `node tools/pack-portraits.cjs`를 실행하세요. 한 명은 최대 96픽셀, 두 명은 최대 122픽셀로 줄이고 프레임 간 색상표를 공유합니다. 이후 `node tools/build.mjs`로 실행본을 갱신합니다.
 
 ### 캐릭터 시트 갱신
 
