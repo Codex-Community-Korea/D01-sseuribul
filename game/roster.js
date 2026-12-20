@@ -2,6 +2,12 @@
 // One local file per event. Files stay separate during development and are
 // embedded once by the offline builder. Load an image only when it is needed.
 const roster=[
+  ['reunion','도널드 트럼프 & 일론 머스크','우리 다시 친해진 거지','heart','assets/characters/도널드 트럼프 & 일론 머스크/우리 다시 친해진 거지.gif'],
+  ['rates','도널드 트럼프 & 제롬 파월','내려. 싫어요','swing','assets/characters/도널드 트럼프 & 제롬 파월/내려. 싫어요.gif'],
+  ['kospi','이재용 & 최태원','오늘은 누가 코스피 올릴래','bull','assets/characters/이재용 & 최태원/오늘은 누가 코스피 올릴래.gif'],
+  ['steps','이재용','쉿! 세력전용 계단 열어줄게','bull','assets/characters/이재용/쉿! 세력전용 계단 열어줄게.gif'],
+  ['mars','일론 머스크','화성갈끄니까!!!!!!!','bull','assets/characters/일론 머스크/화성갈끄니까!!!!!!!.gif'],
+  ['family','젠슨 황 & 리사 수','가족끼리 왜 이래','gpu','assets/characters/젠슨 황 & 리사 수/가족끼리 왜 이래.gif'],
   ['관세는 제가 정합니다','도널드 트럼프','관세는 제가 정합니다','tax','assets/characters/도널드 트럼프/관세는 제가 정합니다.gif'],
   ['다시 위대하게','도널드 트럼프','다시 위대하게','bull','assets/characters/도널드 트럼프/다시 위대하게.gif'],
   ['dividend','도널드 트럼프','이 거래는 아주 훌륭합니다','cash','assets/characters/도널드 트럼프/이 거래는 아주 훌륭합니다.gif'],
@@ -56,10 +62,27 @@ const patterns={
   swing:['급등락 · 엇갈리는 발판 주의',0],
   heart:['긴급 지원 · 하트와 배당금 수집',0]
 };
+// The same kinds of news can send different objects back across the chart.
+const signatures={
+  '도널드 트럼프 & 일론 머스크':['rocket','협상은 다시 합시다!'],
+  '도널드 트럼프 & 제롬 파월':['rate','금리도 튕겨 나가네요!'],
+  '이재용 & 최태원':['chip','이건 공동 투자입니다!'],
+  '젠슨 황 & 리사 수':['chip','반품은 누구한테 하려고요?'],
+  '도널드 트럼프':['tariff','관세 고지서가 반송됐습니다!'],
+  '마크 저커버그':['sell','이건 알고리즘에 없는데요?'],
+  '슈카':['sell','자, 이게 바로 반등입니다!'],
+  '이재명':['hammer','이걸 받아친다고요?'],
+  '이재용 & 젠슨 황':['chip','역시 깐부네요!'],
+  '이재용':['chip','이 칩, 수율이 좋네요.'],
+  '일론 머스크':['rocket','로켓이 왜 돌아오죠?'],
+  '제롬 파월':['rate','금리는 그대로 두겠습니다.'],
+  '젠슨 황':['chip','그래픽카드는 살살 다뤄 주세요!']
+};
 const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
   const [caption,trend]=patterns[pattern];
   const kind=({heart:'cash',dip:'cash',swing:'cash',gpu:'phone',hammer:'tax'})[pattern]||pattern;
-  return [id,{cast,title,pattern,portrait,caption,trend,kind,duration:kind==='phone'?4.6:4.2}];
+  const [object,reply]=pattern==='phone'?['phone','전화가 다시 왔잖아!']:signatures[cast];
+  return [id,{cast,title,pattern,portrait,caption,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
 }));
 const rides={
   bull:{name:'황소',ability:'높은 단차 돌파',height:43,seat:32},

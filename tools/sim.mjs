@@ -11,11 +11,12 @@ function simulate(seed,mode){
   let blocked=0,hit=0,fever=0,n=0;
   for(;n<16000&&!r.end;n++){
     const p=r.p;
-    const wall=r.at(p.x+24).y<p.y-8||p.blocked;
+    const wall=r.at(p.x+36).y<p.y-8||p.blocked;
     const phone=r.dangers.some(d=>d.kind==='phone'&&d.x>p.x&&d.x-p.x<85);
-    const beam=r.dangers.find(d=>d.kind!=='phone'&&Math.abs(p.x-d.x)<38);
+    const shot=r.dangers.some(d=>d.kind==='shot'&&!d.high&&d.speed>0&&(p.x-d.x)*d.dir>0&&(p.x-d.x)*d.dir<d.speed*.21);
+    const beam=r.dangers.find(d=>['beam','tax'].includes(d.kind)&&Math.abs(p.x-d.x)<38);
     const smart=mode==='smart';
-    if(smart&&((p.ground&&(wall||phone))||(!p.ground&&p.air&&wall&&p.vy>-80)))r.jump();
+    if(smart&&((p.ground&&(wall||phone||shot))||(!p.ground&&p.air&&wall&&p.vy>-80)))r.jump();
     if(mode==='tap'&&n%65===0)r.jump();
     const hp=r.hp,market=r.market;
     r.step(STEP,{hold:mode!=='idle',right:mode!=='idle'&&!(smart&&beam?.x>p.x+10),left:smart&&beam?.x>p.x+10});
@@ -127,7 +128,7 @@ console.table({backward,idle,forward});
 const cueLog=[];
 const retreat=create();retreat.sound=name=>cueLog.push(name);
 assert.ok(!retreat.chase.active&&retreat.chase.x<=-36);
-for(let i=0;i<48;i++)retreat.step(STEP,{left:true});
+while(retreat.p.x>=130&&retreat.t<1)retreat.step(STEP,{left:true});
 assert.ok(retreat.chase.active&&retreat.chase.x===-36);
 for(let i=0;i<55;i++)retreat.step(STEP,{right:true});
 assert.ok(!retreat.chase.active&&retreat.hp===3);
@@ -158,14 +159,14 @@ assert.equal(manual.p.x,stop);assert.equal(manual.scroll,pan);
 for(let i=0;i<12;i++)manual.step(STEP,{right:true});
 assert.equal(manual.market,reached);assert.equal(manual.profit,earned);
 console.log('Manual stop, return trip and single settlement passed');
-assert.equal(Object.keys(EVENTS).length,41);
+assert.equal(Object.keys(EVENTS).length,47);
 const cycle=create();
 const seen=new Set();
-for(let i=0;i<41;i++){
+for(let i=0;i<47;i++){
   cycle.nextEvent=0;cycle.event=null;cycle.events(STEP);
   seen.add(cycle.event.id);
 }
-assert.equal(seen.size,41);
+assert.equal(seen.size,47);
 for(const ride of Object.keys(rides)){
   const r=create();
   r.board(ride);
@@ -173,14 +174,87 @@ for(const ride of Object.keys(rides)){
   if(ride==='limo'){
     r.hit('tax');assert.equal(r.hp,3);assert.equal(r.total,1000000);assert.equal(r.mount,null);
   }else if(ride==='carpet'){
-    r.loot=[{x:r.p.x+70,y:r.p.y-42,type:'coin'}];r.step(STEP);
+    r.loot=[{x:r.p.x+70,y:r.p.y-42,type:'coin'}];r.step(STEP,{right:true});
     assert.equal(r.loot.length,0);assert.ok(r.total>=1100000);
   }else if(ride==='rocket'){
     for(let i=0;i<3;i++){r.jump();r.step(STEP,{hold:true});assert.ok(r.p.vy<0)}
     assert.equal(r.extraJump,false);
   }else{
-    for(let i=0;i<200;i++)r.step(STEP,{right:true});
+    while(r.t<2.2)r.step(STEP,{right:true});
     assert.ok(r.scroll+r.p.x>18*TILE);
   }
 }
 console.log('Full event rotation and all four ride checks passed');
+
+// Idle, bounce and repeating old candles must not fund the account.
+const still=create();
+let sawBear=false;
+while(!still.end&&still.t<20){
+  still.step(STEP);
+  if(still.chase.x>0)sawBear=true;
+  assert.equal(still.total,1000000);assert.equal(still.principal,1000000);
+}
+assert.ok(sawBear&&still.end==='out');
+const escape=create();
+while(escape.chase.x<25&&escape.t<3)escape.step(STEP);
+assert.ok(escape.chase.active);
+for(let j=0;j<40;j++)escape.step(STEP,{right:true});
+assert.ok(!escape.chase.active&&escape.hp===3&&escape.paid>0);
+const loop=create();
+for(let j=0;j<60;j++)loop.step(STEP,{right:true});
+const salary=loop.paid;
+for(let j=0;j<36;j++)loop.step(STEP,{left:true});
+for(let j=0;j<18;j++)loop.step(STEP,{right:true});
+assert.equal(loop.paid,salary);
+const stuck=create();
+stuck.tiles[6].y=stuck.p.y-50;
+while(stuck.hp===3&&stuck.t<4)stuck.step(STEP,{right:true});
+assert.equal(stuck.shock?.kind,'chaser');
+assert.ok(stuck.paid<3000);
+console.log('Idle elimination, no passive income, escape and blocked-wall pursuit passed');
+function intercept(rear,high,jump,ride){
+  const r=create();r.nextShot=Infinity;r.nextEvent=Infinity;
+  if(ride)r.board(ride);
+  r.fire('sell',rear,null,high);
+  let jumped=false;
+  while(r.dangers.length&&r.t<2.5){
+    const d=r.dangers[0];
+    if(jump&&!jumped&&d.speed&&Math.abs(d.x-r.p.x)<d.speed*.23){r.jump();jumped=true}
+    r.step(STEP,{hold:jump,right:!!ride});
+  }
+  assert.equal(r.dangers.length,0);
+  return r;
+}
+for(const rear of [true,false]){
+  assert.equal(intercept(rear,false,false).hp,2);
+  assert.equal(intercept(rear,false,true).hp,3);
+  assert.equal(intercept(rear,true,false).hp,3);
+  assert.equal(intercept(rear,true,true).hp,2);
+  for(const ride of Object.keys(rides)){
+    const r=intercept(rear,false,false,ride);
+    assert.equal(r.breaks,1);assert.equal(r.hp,3);
+    assert.ok(r.cruise>215&&r.cruise<=285);
+  }
+}
+console.log('Front/rear attack height, timed jumps, ride acceleration and smash checks passed');
+const afterRun=create();
+for(let i=0;i<68;i++)afterRun.step(STEP,{right:true});
+const balance=afterRun.total;
+for(let i=0;i<380;i++)afterRun.step(STEP);
+assert.equal(afterRun.total,balance);
+assert.equal(afterRun.shock?.kind,'chaser');
+const heights=[];
+for(const held of [false,true]){
+  const r=create(),start=r.p.y;
+  let height=0;
+  r.jump();
+  do{r.step(STEP,{hold:held});height=Math.max(height,start-r.p.y)}while(!r.p.ground&&r.t<1);
+  heights.push(Math.round(height));
+}
+assert.ok(heights[0]<36&&heights[1]>48&&heights[1]<55);
+const counter=create();
+counter.board('bull');counter.beginEvent('call');
+while(counter.t<3&& !counter.event?.replyUntil)counter.step(STEP,{right:true});
+assert.ok(counter.breaks>0&&counter.event.replyUntil>counter.event.age);
+assert.ok(counter.event.reply.includes('전화'));
+console.log('Post-run stop, jump heights and portrait response passed',heights);

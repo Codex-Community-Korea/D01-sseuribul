@@ -1,0 +1,1047 @@
+{
+  "version": 1,
+  "frameSize": [
+    576,
+    576
+  ],
+  "columns": 3,
+  "rows": 2,
+  "direction": "right",
+  "animations": [
+    {
+      "id": "bear_chase",
+      "character": "곰",
+      "action": "추격",
+      "sheet": "bear/chase_sheet.png",
+      "gif": "bear/chase.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        }
+      ],
+      "loopInGame": true,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          54,
+          146,
+          531,
+          440
+        ],
+        [
+          97,
+          158,
+          509,
+          440
+        ],
+        [
+          101,
+          158,
+          509,
+          433
+        ],
+        [
+          63,
+          147,
+          511,
+          438
+        ],
+        [
+          48,
+          140,
+          525,
+          401
+        ],
+        [
+          72,
+          144,
+          512,
+          431
+        ]
+      ],
+      "eventFrame": null,
+      "event": "none",
+      "description": "네 발을 모았다 펴면서 앞으로 질주합니다. 평소 추격 상태에 반복 재생합니다.",
+      "frameDescriptions": [
+        "앞발을 앞으로 뻗기",
+        "앞발 착지와 압축",
+        "네 다리 모으기",
+        "뒷발로 지면 밀기",
+        "공중에서 몸 뻗기",
+        "다음 착지 준비"
+      ],
+      "concept": "bear/concept.png",
+      "frameFiles": [
+        "bear/chase_frames/00.png",
+        "bear/chase_frames/01.png",
+        "bear/chase_frames/02.png",
+        "bear/chase_frames/03.png",
+        "bear/chase_frames/04.png",
+        "bear/chase_frames/05.png"
+      ]
+    },
+    {
+      "id": "bear_throw",
+      "character": "곰",
+      "action": "투사체",
+      "sheet": "bear/throw_sheet.png",
+      "gif": "bear/throw.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 120
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          68,
+          163,
+          499,
+          468
+        ],
+        [
+          103,
+          76,
+          477,
+          469
+        ],
+        [
+          71,
+          79,
+          478,
+          471
+        ],
+        [
+          73,
+          67,
+          547,
+          471
+        ],
+        [
+          78,
+          86,
+          477,
+          471
+        ],
+        [
+          68,
+          164,
+          502,
+          470
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "spawn_projectile",
+      "description": "몸을 일으켜 캔들을 뒤로 당겼다가 앞으로 던지고 네 발 자세로 돌아옵니다.",
+      "frameDescriptions": [
+        "네 발 준비 자세",
+        "일어나 캔들 들기",
+        "캔들을 뒤로 당기기",
+        "오른쪽으로 캔들 방출",
+        "앞발을 내리며 후속 동작",
+        "네 발 추격 자세로 복귀"
+      ],
+      "concept": "bear/concept.png",
+      "frameFiles": [
+        "bear/throw_frames/00.png",
+        "bear/throw_frames/01.png",
+        "bear/throw_frames/02.png",
+        "bear/throw_frames/03.png",
+        "bear/throw_frames/04.png",
+        "bear/throw_frames/05.png"
+      ]
+    },
+    {
+      "id": "bear_melee",
+      "character": "곰",
+      "action": "기본 공격",
+      "sheet": "bear/melee_sheet.png",
+      "gif": "bear/melee.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          51,
+          165,
+          499,
+          458
+        ],
+        [
+          63,
+          130,
+          488,
+          460
+        ],
+        [
+          72,
+          102,
+          521,
+          460
+        ],
+        [
+          57,
+          132,
+          531,
+          458
+        ],
+        [
+          58,
+          169,
+          501,
+          450
+        ],
+        [
+          51,
+          165,
+          499,
+          458
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "melee_hit",
+      "description": "가까이 온 페페를 향해 앞발을 들어 앞쪽 아래로 후려칩니다.",
+      "frameDescriptions": [
+        "준비 자세",
+        "뒷다리로 무게 이동",
+        "앞발 들어 올리기",
+        "발톱으로 후려치기",
+        "낮게 이어지는 후속 동작",
+        "앞발을 디디고 복귀"
+      ],
+      "concept": "bear/concept.png",
+      "frameFiles": [
+        "bear/melee_frames/00.png",
+        "bear/melee_frames/01.png",
+        "bear/melee_frames/02.png",
+        "bear/melee_frames/03.png",
+        "bear/melee_frames/04.png",
+        "bear/melee_frames/05.png"
+      ]
+    },
+    {
+      "id": "reaper_chase",
+      "character": "사신",
+      "action": "추격",
+      "sheet": "reaper/chase_sheet.png",
+      "gif": "reaper/chase.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        }
+      ],
+      "loopInGame": true,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          59,
+          129,
+          516,
+          479
+        ],
+        [
+          79,
+          111,
+          517,
+          455
+        ],
+        [
+          67,
+          88,
+          518,
+          416
+        ],
+        [
+          63,
+          97,
+          518,
+          438
+        ],
+        [
+          51,
+          129,
+          518,
+          485
+        ],
+        [
+          67,
+          118,
+          519,
+          456
+        ]
+      ],
+      "eventFrame": null,
+      "event": "none",
+      "description": "낫을 비스듬히 잡고 떠서 따라옵니다. 몸의 높이와 망토 끝이 주기적으로 변합니다.",
+      "frameDescriptions": [
+        "망토를 뒤로 펼치기",
+        "떠오르기",
+        "상단 부유 자세",
+        "아래로 내려오기",
+        "하단 부유 자세",
+        "다시 떠오르기"
+      ],
+      "concept": "reaper/concept.png",
+      "frameFiles": [
+        "reaper/chase_frames/00.png",
+        "reaper/chase_frames/01.png",
+        "reaper/chase_frames/02.png",
+        "reaper/chase_frames/03.png",
+        "reaper/chase_frames/04.png",
+        "reaper/chase_frames/05.png"
+      ]
+    },
+    {
+      "id": "reaper_throw",
+      "character": "사신",
+      "action": "투사체",
+      "sheet": "reaper/throw_sheet.png",
+      "gif": "reaper/throw.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 120
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          68,
+          91,
+          515,
+          466
+        ],
+        [
+          71,
+          91,
+          515,
+          470
+        ],
+        [
+          76,
+          91,
+          515,
+          470
+        ],
+        [
+          67,
+          92,
+          515,
+          470
+        ],
+        [
+          66,
+          92,
+          515,
+          467
+        ],
+        [
+          68,
+          92,
+          515,
+          470
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "spawn_projectile",
+      "description": "한 손으로 낫을 유지하고 다른 손에 만든 작은 해골을 앞으로 던집니다.",
+      "frameDescriptions": [
+        "부유 준비 자세",
+        "손바닥에 작은 해골 생성",
+        "해골을 뒤로 당기기",
+        "오른쪽으로 해골 방출",
+        "뻗은 손의 후속 동작",
+        "낫을 잡는 자세로 복귀"
+      ],
+      "concept": "reaper/concept.png",
+      "frameFiles": [
+        "reaper/throw_frames/00.png",
+        "reaper/throw_frames/01.png",
+        "reaper/throw_frames/02.png",
+        "reaper/throw_frames/03.png",
+        "reaper/throw_frames/04.png",
+        "reaper/throw_frames/05.png"
+      ]
+    },
+    {
+      "id": "reaper_melee",
+      "character": "사신",
+      "action": "기본 공격",
+      "sheet": "reaper/melee_sheet.png",
+      "gif": "reaper/melee.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          63,
+          126,
+          516,
+          489
+        ],
+        [
+          44,
+          142,
+          443,
+          494
+        ],
+        [
+          90,
+          66,
+          437,
+          493
+        ],
+        [
+          54,
+          127,
+          521,
+          513
+        ],
+        [
+          47,
+          147,
+          525,
+          506
+        ],
+        [
+          61,
+          121,
+          523,
+          483
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "melee_hit",
+      "description": "낫을 뒤로 당겨 머리 위로 올린 뒤 전방 아래로 크게 벱니다.",
+      "frameDescriptions": [
+        "낫을 잡은 준비 자세",
+        "상체를 비틀며 낫 당기기",
+        "낫을 머리 위로 올리기",
+        "전방으로 낫 베기",
+        "낮게 이어지는 후속 동작",
+        "기본 낫 자세로 복귀"
+      ],
+      "concept": "reaper/concept.png",
+      "frameFiles": [
+        "reaper/melee_frames/00.png",
+        "reaper/melee_frames/01.png",
+        "reaper/melee_frames/02.png",
+        "reaper/melee_frames/03.png",
+        "reaper/melee_frames/04.png",
+        "reaper/melee_frames/05.png"
+      ]
+    },
+    {
+      "id": "pig_chase",
+      "character": "돼지 은행장",
+      "action": "추격",
+      "sheet": "pig/chase_sheet.png",
+      "gif": "pig/chase.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        }
+      ],
+      "loopInGame": true,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          74,
+          62,
+          513,
+          489
+        ],
+        [
+          88,
+          84,
+          486,
+          502
+        ],
+        [
+          89,
+          76,
+          473,
+          501
+        ],
+        [
+          78,
+          67,
+          514,
+          491
+        ],
+        [
+          81,
+          83,
+          489,
+          499
+        ],
+        [
+          87,
+          76,
+          487,
+          499
+        ]
+      ],
+      "eventFrame": null,
+      "event": "none",
+      "description": "돈주머니를 어깨에 메고 달립니다. 짧은 다리의 보폭과 배, 넥타이, 주머니의 흔들림을 함께 표현했습니다.",
+      "frameDescriptions": [
+        "한쪽 다리를 앞으로 뻗기",
+        "앞발 착지",
+        "다리가 몸 아래로 통과",
+        "반대 다리를 앞으로 뻗기",
+        "반대쪽 발 착지",
+        "다리가 다시 몸 아래로 통과"
+      ],
+      "concept": "pig/concept.png",
+      "frameFiles": [
+        "pig/chase_frames/00.png",
+        "pig/chase_frames/01.png",
+        "pig/chase_frames/02.png",
+        "pig/chase_frames/03.png",
+        "pig/chase_frames/04.png",
+        "pig/chase_frames/05.png"
+      ]
+    },
+    {
+      "id": "pig_throw",
+      "character": "돼지 은행장",
+      "action": "투사체",
+      "sheet": "pig/throw_sheet.png",
+      "gif": "pig/throw.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 120
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          56,
+          78,
+          503,
+          505
+        ],
+        [
+          64,
+          78,
+          478,
+          505
+        ],
+        [
+          68,
+          78,
+          509,
+          504
+        ],
+        [
+          59,
+          79,
+          537,
+          504
+        ],
+        [
+          61,
+          79,
+          529,
+          504
+        ],
+        [
+          56,
+          79,
+          503,
+          504
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "spawn_projectile",
+      "description": "돈주머니에 손을 넣어 금화를 꺼낸 뒤 전방으로 세 개를 뿌립니다.",
+      "frameDescriptions": [
+        "주머니를 멘 준비 자세",
+        "주머니 안에 손 넣기",
+        "금화를 꺼내 들기",
+        "오른쪽으로 금화 3개 방출",
+        "손을 뻗는 후속 동작",
+        "달리기 준비 자세로 복귀"
+      ],
+      "concept": "pig/concept.png",
+      "frameFiles": [
+        "pig/throw_frames/00.png",
+        "pig/throw_frames/01.png",
+        "pig/throw_frames/02.png",
+        "pig/throw_frames/03.png",
+        "pig/throw_frames/04.png",
+        "pig/throw_frames/05.png"
+      ]
+    },
+    {
+      "id": "pig_melee",
+      "character": "돼지 은행장",
+      "action": "기본 공격",
+      "sheet": "pig/melee_sheet.png",
+      "gif": "pig/melee.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        492
+      ],
+      "visibleBounds": [
+        [
+          77,
+          77,
+          506,
+          484
+        ],
+        [
+          93,
+          92,
+          455,
+          476
+        ],
+        [
+          51,
+          71,
+          486,
+          480
+        ],
+        [
+          55,
+          80,
+          541,
+          491
+        ],
+        [
+          40,
+          115,
+          534,
+          495
+        ],
+        [
+          82,
+          85,
+          516,
+          495
+        ]
+      ],
+      "eventFrame": 3,
+      "event": "melee_hit",
+      "description": "주머니 입구를 양손으로 잡고 몸을 비틀어 전방으로 휘두릅니다.",
+      "frameDescriptions": [
+        "주머니를 멘 준비 자세",
+        "양손으로 주머니 잡기",
+        "몸을 비틀어 뒤로 당기기",
+        "전방으로 주머니 휘두르기",
+        "주머니가 낮게 내려오는 후속 동작",
+        "주머니를 다시 메고 복귀"
+      ],
+      "concept": "pig/concept.png",
+      "frameFiles": [
+        "pig/melee_frames/00.png",
+        "pig/melee_frames/01.png",
+        "pig/melee_frames/02.png",
+        "pig/melee_frames/03.png",
+        "pig/melee_frames/04.png",
+        "pig/melee_frames/05.png"
+      ]
+    }
+  ]
+}

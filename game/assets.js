@@ -4,9 +4,18 @@ const assets={
   limo:'assets/mounts/리무진/리무진.png',
   rocket:'assets/mounts/로켓/로켓.png',
   carpet:'assets/mounts/지폐양탄자/지폐양탄자.png',
+  bear_chase:'assets/villains/bear/chase_sheet.png',
+  bear_throw:'assets/villains/bear/throw_sheet.png',
+  bear_melee:'assets/villains/bear/melee_sheet.png',
+  reaper_chase:'assets/villains/reaper/chase_sheet.png',
+  reaper_throw:'assets/villains/reaper/throw_sheet.png',
+  reaper_melee:'assets/villains/reaper/melee_sheet.png',
+  pig_chase:'assets/villains/pig/chase_sheet.png',
+  pig_throw:'assets/villains/pig/throw_sheet.png',
+  pig_melee:'assets/villains/pig/melee_sheet.png',
   sky:'', far:'', near:'',
   seoulSky:'', seoulFar:'', seoulNear:'',
-  nySky:'', nyFar:'', nyNear:'', chaser:''
+  nySky:'', nyFar:'', nyNear:''
 };
 const strips={};
 const images={};

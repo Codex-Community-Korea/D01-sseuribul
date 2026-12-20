@@ -25,6 +25,14 @@ const audio=(()=>{
   }
   function sfx(name,k=0){
     switch(name){
+      case 'rear':
+        for(const at of [0,.16,.32])tone(290,680,.10,.12,'square',at);
+        break;
+      case 'incoming':tone(760,450,.14,.13);tone(720,390,.15,.11,'square',.15);break;
+      case 'throw':tone(490,92,.21,.13,'triangle');tone(1,1,.22,.09,'noise');break;
+      case 'smash':
+        tone(206,35,.26,.49,'sawtooth');tone(1,1,.18,.32,'noise');
+        tone(660,1320,.12,.14,'square',.055);tone(1760,1760,.18,.1,'square',.135);break;
       case 'pursuit':
         for(const wait of [0,.15]){
           tone(261,146,.16,.17,'square',wait);
@@ -66,8 +74,7 @@ const audio=(()=>{
     const n=[0,7,12,7,16,0,12,19,16,12,7,0,12,7,19,12][b%16];
     if(fever||b%4!==1)tone(root*2*2**(n/12),root*2*2**(n/12),.15,fever?.054:.033,'square',delay);
     if(run.hp===1&&b%8===0)sfx('pulse');
-    if(run.speedFX>.6&&b%2===0)tone(1,1,.03,.028,'noise',delay+.04);
-    next+=fever?.084:.122-.014*run.speedFX;
+    next+=fever?.104:.134-.008*Math.min(1,run.speed/200);
   }
   function toggle(){
     muted=!muted;

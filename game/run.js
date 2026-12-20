@@ -1,20 +1,22 @@
 'use strict';
 const HORIZON=224;
-const W=640,H=360,TILE=32,START_SPEED=300,DURATION=120, STEP=1/120;
+const W=640,H=360,TILE=32,START_SPEED=195,DURATION=120, STEP=1/120;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const range=(a,b)=>a+Math.random()*(b-a);
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
     this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
-    this.chase={x:-36,age:0,active:false,cooldown:0};
+    this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
+    this.nextShot=2.4;this.shotCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
     this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
-    this.motionCue=0;this.coinPulse=0;this.speedFX=0;this.shock=null;
+    this.motionCue=0;this.coinPulse=0;this.shock=null;
     this.hp=3; this.principal=this.total=1000000; this.paid=0;
     this.combo=0; this.peak=0; this.fever=0; this.mult=1;
     this.p={x:182,y:254,vx:0,vy:0,ground:true,coyote:.09,air:true,buffer:0,
       safe:0,bounce:0,squash:0,blocked:false};
-    this.shake=0; this.flash=0; this.freeze=0; this.fx=[]; this.trail=[];
+    this.frontier=this.p.x;this.earnedDistance=0;this.stalled=0;
+    this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
     this.bag=[];this.mount=null;this.rideNo=0;this.extraJump=false;
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
@@ -22,7 +24,7 @@ class Run {
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
-  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.72+18,177,332)}
+  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,304)}
   fill(force=-1){
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
@@ -45,14 +47,14 @@ class Run {
         if(i<18)move=positive?4+Math.floor(roll*5):-12;
         if(i===18)move=30+Math.floor(roll*14);
         if(i<52&&move>8&&this.tiles.slice(-6).some(b=>b.move>8))move=5;
-        if(i>54&&i%33===0&&trend>0)move=102;
+        if(i>54&&i%33===0&&trend>0)move=72;
         // Leave room for a landing after a major step, especially at fever speed.
-        const landingTiles=Math.ceil(this.cruise*.41/TILE);
+        const landingTiles=Math.ceil(this.cruise*.55/TILE);
         if(move>8&&this.tiles.slice(-landingTiles).some(b=>b.move>=30))move=7;
         // Bound local slopes so a jump is never followed by an unreachable wall.
         const earlier=this.tiles[i-5].y;
         move=clamp(move,prev-earlier-123,prev-earlier+123);
-        if(this.tiles[i-1].move>70)move=Math.min(move,4);
+        if(this.tiles[i-1].move>48)move=Math.min(move,4);
         if(this.regime>0)this.regime--;
       }
       const y=prev-move;
@@ -103,25 +105,29 @@ class Run {
   pursue(dt){
     const h=this.chase,p=this.p;
     h.cooldown=Math.max(0,h.cooldown-dt);
-    // Hysteresis keeps a single brush with the edge from retriggering alarms.
-    if(h.active&&(p.x>159||p.safe>0)){
+    if(h.active&&(p.safe>0||(p.x>159&&this.stalled===0))){
       h.active=false;h.cooldown=.38;
     }
-    if(!h.active&&h.cooldown<=0&&p.safe<=0&&p.x<130){
-      h.active=true;h.age=0;this.sound('pursuit');
+    if(!h.active&&h.cooldown<=0&&p.safe<=0&&(p.x<130||this.stalled>=1.25)){
+      h.active=true;h.age=0;h.meleeAt=-10;
+      h.actor=['bear','pig','reaper'][h.count++%3];
+      this.sound('pursuit');
     }
-    if(!h.active){h.x=Math.max(-36,h.x-dt*175);return}
+    if(!h.active){
+      if(this.t-h.meleeAt>.55||!p.safe)h.x=Math.max(-36,h.x-dt*270);
+      return;
+    }
     h.age+=dt;
     if(h.age<.32)return;
-    const f=clamp((h.age-.32)/.46,0,1);
-    h.x=-36+66*f*f*(3-2*f);
-    if(p.x-h.x<=33)this.hit('chaser');
+    if(p.x-h.x<=75&&this.t-h.meleeAt>=.78)h.meleeAt=this.t;
+    h.x=Math.min(p.x-32,h.x+dt*Math.min(185,100+(h.age-.32)*175));
+    if(this.t-h.meleeAt>=.38&&this.t-h.meleeAt<.46&&p.x-h.x<=33)this.hit('chaser');
   }
   board(ride){
     this.mount={ride,left:7};
     this.extraJump=ride==='rocket';
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
-    this.pop(this.p.x,this.p.y-74,rides[ride].name+' 탑승!');
+    this.pop(this.p.x,this.p.y-74,rides[ride].name+' 돌파 모드!');
   }
   hit(kind){
     const p=this.p;
@@ -152,7 +158,7 @@ class Run {
     this.end=reason;this.total=Math.round(this.total);
     this.sound(reason==='out'?'out':'clear');
   }
-  jump(){this.p.buffer=.13}
+  jump(){this.p.buffer=.08}
   move(dt,keys){
     const p=this.p, oldX=p.x;
     p.bounce=Math.max(0,p.bounce-dt);p.safe=Math.max(0,p.safe-dt);p.squash=Math.max(0,p.squash-dt);
@@ -160,7 +166,7 @@ class Run {
     if(p.buffer>0&&(p.coyote>0||p.air||this.extraJump)){
       const double=!p.coyote;
       if(double){if(!p.air)this.extraJump=false;p.air=false}
-      p.buffer=p.coyote=0;p.ground=false;p.vy=double?-425:-485;
+      p.buffer=p.coyote=0;p.ground=false;p.vy=double?-321:-394;
       if(double)this.jumpRing={x:p.x+this.scroll,y:p.y,t:this.t};
       this.sound(double?'double':'jump');
       this.burst(p.x,p.y,double?'#81f5ff':'#fff2ca',double?14:7,62);
@@ -168,7 +174,7 @@ class Run {
     p.buffer=Math.max(0,p.buffer-dt);
     const axis=this.axis;
     // Input drives world velocity. The camera only follows earned progress.
-    const target=axis>0?this.cruise:axis<0?-164:0;
+    const target=axis>0?this.cruise:axis<0?-125:0;
     if(p.bounce>0)p.vx=126+axis*64;
     else if(p.safe>1.41)p.vx=-120;
     else if(!axis)p.vx=0;
@@ -195,7 +201,7 @@ class Run {
     this.fill();
     const base=this.at(p.x);
     if(p.ground&&Math.abs(base.y-p.y)<=stepHeight)p.y=base.y;
-    const gravity=p.bounce>0?1180:keys.down?2700:p.vy<0&&!keys.hold?2110:1180;
+    const gravity=p.bounce>0?1180:keys.down?3080:p.vy<0&&!keys.hold?2260:1450;
     p.vy=Math.min(770,p.vy+gravity*dt);p.y+=p.vy*dt;
     if(p.y>=base.y){
       if(!p.ground||base!==oldFloor){
@@ -212,6 +218,14 @@ class Run {
       }
       p.y=base.y;p.vy=0;p.ground=true;p.air=true;this.extraJump=this.mount?.ride==='rocket';
     }else p.ground=false;
+    // Only intentional, first-time progress pays. A knockback consumes ground
+    // without credit, so it cannot be cashed in later by walking back and forth.
+    const position=this.scroll+p.x;
+    const fresh=Math.max(0,position-this.frontier);
+    this.frontier=Math.max(this.frontier,position);
+    if(axis>0&&fresh>0&&p.bounce<=0){
+      this.earnedDistance+=fresh;this.stalled=0;
+    }else this.stalled+=dt;
     this.pursue(dt);
     const follow=this.at(p.x).y-HORIZON;
     this.cam+=(follow-this.cam)*Math.min(1,dt*7.25);
@@ -224,9 +238,9 @@ class Run {
     if(first<=this.market)return;
     this.fill(first+3);
     const initial=this.tiles[first].move;
-    let height=power>0?clamp(power,0,Math.max(0,86-initial)):clamp(power,Math.min(0,-79-initial),0);
+    let height=power>0?clamp(power,0,Math.max(0,72-initial)):clamp(power,Math.min(0,-79-initial),0);
     // A falling ledge also increases the step out of the dip.
-    if(height<0)for(let j=1;j<4;j++)height=Math.max(height,Math.min(0,3*(this.tiles[first+j].move-86)));
+    if(height<0)for(let j=1;j<4;j++)height=Math.max(height,Math.min(0,3*(this.tiles[first+j].move-72)));
     for(let j=0;j<3;j++){
       const tile=this.tiles[first+j];
       if(tile.show===null)tile.show=this.t;
@@ -260,6 +274,66 @@ class Run {
     this.lastEvent=id;this.first=false;
     this.sound(spec.pattern==='phone'?'ring':['cash','bull'].includes(spec.kind)?'boost':'alert');
   }
+  fire(object,rear,source=null,high=this.shotCount>0&&this.r()<.42){
+    this.shotCount++;
+    const dir=rear?1:-1;
+    this.dangers.push({kind:'shot',object,dir,high,x:rear?-15:607,age:0,
+      delay:rear?.86:.68,source, speed:0});
+    this.sound(rear?'rear':'incoming');
+  }
+  dodgeReward(d){
+    const e=this.event;
+    if(!e||d.source!==e||e.rewarded)return;
+    e.rewarded=true;e.bonusUntil=e.age+1.1;
+    const x=this.p.x+(this.speed>50?this.cruise*.56:65);
+    this.loot.push({x:this.scroll+x,y:this.at(x).y-32,type:'cash',launch:this.t});
+    this.sound('boost');
+  }
+  smash(d){
+    const p=this.p,x=d.x,y=p.y-19;
+    this.breaks++;
+    const bonus=this.stalled===0;
+    this.chain(2);
+    if(bonus){this.addCash(150000);this.coinPulse=.15}
+    this.shake=Math.max(5,this.shake);this.freeze=.042;
+    this.smashFX={x,y,t:this.t};
+    this.burst(x,y,'#ffe851',16,154);this.burst(x,y,'#91faff',10,125);
+    this.pop(p.x,p.y-72,bonus?'격파! +15만':'격파!','#ffda40');this.sound('smash');
+    if(d.source&&this.event===d.source){
+      d.source.bonus=bonus;
+      this.returnShot={x,y,t:this.t,object:d.object,source:d.source};
+    }
+  }
+  updateShot(d,dt){
+    const p=this.p;
+    if(d.age<d.delay){
+      if(d.thrower&&this.chase.active){d.thrower=null;d.x=-15}
+      return true;
+    }
+    if(!d.speed){
+      // Keep a predictable time to contact even near the left edge.
+      d.speed=Math.max(120,Math.abs(d.x-p.x)/(.72-this.t*.00125));
+      this.sound('throw');
+    }
+    d.x+=d.dir*d.speed*dt;
+    const dx=(d.x-p.x)*d.dir;
+    const height=this.at(p.x).y-p.y;
+    const dy=Math.abs(height-(d.high?53:0));
+    if(Math.abs(dx)<(this.mount?39:18)&&dy<(d.high?27:24)){
+      if(this.mount)this.smash(d);
+      else if(!p.safe)this.hit('shot');
+      return false;
+    }
+    if(Math.abs(dx)<22&&dy<(d.high?39:42))d.close=true;
+    if(dx>34){
+      this.chain(d.close?3:1);this.sound('dodge');
+      if(d.close)this.perfectAt=this.t;
+      this.dodgeReward(d);
+      this.pop(p.x,p.y-50,d.close?'PERFECT!':'회피!','#96ffff');
+      return false;
+    }
+    return true;
+  }
   events(dt){
     if(!this.event&&this.t>=this.nextEvent){
       if(!this.bag.length)this.bag=Object.keys(EVENTS);
@@ -272,9 +346,28 @@ class Run {
       this.beginEvent(id);
     }
     const e=this.event;
+    if(this.returnShot&&this.t-this.returnShot.t>=.32){
+      if(e&&this.returnShot.source===e){
+        e.replyUntil=e.age+1.05;
+        this.burst(304,this.cam+151,'#ffe481',18,94);this.sound('dodge');
+      }
+      this.returnShot=null;
+    }
+    // Leave room before the next portrait's first attack.
+    if(!e&&this.t>=this.nextShot&&this.nextEvent-this.t>1.95&&!this.chase.active){
+      this.fire(this.fromRear?'sell':'tariff',this.fromRear);
+      this.fromRear=!this.fromRear;
+      this.nextShot=this.t+3.4+this.r()*1.1;
+    }
     if(e){
       e.age+=dt;
-      if(e.age>=.65+e.wave*1.18&&e.wave<(e.kind==='cash'?3:e.kind==='bull'?1:2)){
+      const reward=e.kind==='cash'||e.kind==='bull';
+      if(!e.fired&&e.age>=(reward?.46:1.93)){
+        e.fired=true;
+        e.rear=e.kind==='phone'||(!this.chase.active&&this.r()<.55);
+        if(e.pattern!=='heart')this.fire(e.object,e.rear,e);
+      }
+      if(e.age>=.65+e.wave*1.18&&e.wave<(e.kind==='cash'?3:1)){
         e.wave++;
         if(e.kind==='cash'||e.kind==='bull'){
           const zone=clamp(this.p.x+210,356,540);
@@ -287,7 +380,7 @@ class Run {
           this.sound('boost');
         }else if(e.kind==='phone'){
           this.sound(e.pattern==='gpu'?'dash':'ring');
-          this.dangers.push({kind:e.kind,pattern:e.pattern,x:clamp(this.p.x+290,432,570),delay:.57,age:0,speed:220+this.speed*.38});
+          this.dangers.push({kind:e.kind,pattern:e.pattern,source:e,object:e.object,x:clamp(this.p.x+290,432,570),delay:.57,age:0,speed:198+this.speed*.32});
         }else{
           this.dangers.push({kind:e.kind,pattern:e.pattern,x:this.p.x,delay:1.05,age:0});
           this.sound('alert');
@@ -295,32 +388,37 @@ class Run {
       }
       if(e.age>=e.duration){
         this.regime=0;this.event=null;
+        this.nextShot=this.t+.22;
         this.nextEvent=this.t+(2+this.r()*5)*(this.fever>0?.6:1)*(1-this.t/230);
       }
     }
     const p=this.p;
     this.dangers=this.dangers.filter(d=>{
       d.age+=dt;
+      if(d.kind==='shot')return this.updateShot(d,dt);
       const a=d.age-d.delay, phone=d.kind==='phone';
       if(a<0)return true;
       if(!d.struck){
         d.struck=true;
         if(phone){
           this.strike(d.x,52);
-          if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-117,type:'cash'});
+          if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-72,type:'cash'});
         }
         else this.strike(clamp(d.x+180,337,540),d.kind==='beam'?-62:-33);
       }
       if(phone)d.x-=dt*d.speed;
       const dist=Math.abs(d.x-p.x);
       const dy=phone?Math.abs(this.at(d.x).y-18-(p.y-17)):0;
-      const width=phone?17:26;
+      const width=phone?(this.mount?39:17):26;
       if(!d.done&&dist<width&&dy<24){
+        if(phone&&this.mount){this.smash(d);return false}
         d.done=true;this.hit(d.kind);
+        if(phone)return false;
       }
       if(!d.done&&dist<width+15&&dy<42)d.close=true;
       if((phone&&d.x<p.x-38)||(!phone&&a>.21)){
         if(!d.done&&!this.end){
+          if(phone)this.dodgeReward(d);
           if(d.close)this.perfectAt=this.t;
           this.chain(d.close?3:1); this.sound('dodge');
           this.pop(p.x,p.y-46,d.close?'PERFECT!':'DODGE!','#87ffff');
@@ -337,7 +435,7 @@ class Run {
     if(this.mount&&(this.mount.left-=dt)<=0){this.mount=null;this.extraJump=false}
     this.shake=Math.max(0,this.shake-30*dt);this.flash=Math.max(0,this.flash-dt);
     if(this.fever>0&&(this.fever-=dt)<=0)this.resetCombo();
-    const speedFactor=({1:1,2:1.10,3:1.2,5:1.35,10:1.55})[this.mult];
+    const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.22})[this.mult];
     const input=Number(!!keys.right)-Number(!!keys.left);
     this.motionCue=Math.max(0,this.motionCue-dt);this.coinPulse=Math.max(0,this.coinPulse-dt);
     if(input&&input!==this.axis&&!this.motionCue){
@@ -347,30 +445,32 @@ class Run {
     if(input<0&&this.axis>=0)this.backAt=this.t;
     this.down=!!keys.down;
     this.axis=input;
-    this.cruise+=((START_SPEED+this.t*.24)*speedFactor-this.cruise)*dt*5;
+    const targetSpeed=Math.min(285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
+    this.cruise+=(targetSpeed-this.cruise)*dt*7;
     this.updateLifts(dt);
     const previousScroll=this.scroll;
     this.move(dt,keys);
     if(this.end)return;
-    this.speedFX+=((this.speed>200&&this.axis>0?1:0)-this.speedFX)*dt*12;
-    for(const d of this.dangers)if(d.kind!=='phone')d.x-=this.scroll-previousScroll;
+    for(const d of this.dangers)if(d.kind==='tax'||d.kind==='beam')d.x-=this.scroll-previousScroll;
     // Only the first passage of each candle affects the balance.
     const cursor=Math.floor((this.scroll+this.p.x)/TILE);
     while(this.market<cursor){
       const tile=this.tiles[++this.market];
+      if(this.stalled>0)continue;
       this.total=Math.round(this.total*(1+tile.rate*this.mult));
       if(this.mult>=3&&Math.abs(tile.rate)>.006){
         const up=tile.rate>0;
         this.pop(184,this.cam+83,(up?'+':'')+(100*tile.rate*this.mult).toFixed(1)+'%',up?'#ff937e':'#7cdfff');
       }
     }
-    const pay=Math.round(this.t*55000);
+    const pay=Math.round(this.earnedDistance*55000/START_SPEED);
     this.addCash(pay-this.paid); this.paid=pay;
     this.events(dt);
     if(this.end)return;
     const p=this.p;
     this.loot=this.loot.filter(o=>{
       const x=o.x-this.scroll;
+      if(!input&&!keys.hold&&!keys.down&&this.stalled>0)return x>-24;
       if(o.launch&&this.t<o.launch+.32)return true;
       const magnet=this.mount?.ride==='carpet'&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);
@@ -396,10 +496,6 @@ class Run {
       if(!f.text)f.vy+=dt*410;
       return (f.life-=dt)>0;
     });
-    if(this.speed>45&&(this.mult>1||this.speedFX>.35)&&Math.floor(this.t*30)!==Math.floor((this.t-dt)*30)){
-      this.trail.unshift({x:p.x+this.scroll,y:p.y});
-      this.trail.length=Math.min(this.trail.length,this.mult+1);
-    } else if(this.speed<45||(this.mult===1&&this.speedFX<=.35))this.trail.length=0;
     if(this.t>=DURATION-1e-8){this.t=DURATION;this.finish('clear')}
   }
 }

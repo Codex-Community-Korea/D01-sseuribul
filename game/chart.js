@@ -28,8 +28,7 @@ function chartGrid(r){
   tint.addColorStop(0,'#07112c12');tint.addColorStop(.5,'#06132d5c');tint.addColorStop(1,'#02071947');
   rect(0,62,W,H-62,tint);
   const phase=((r.cam%40)+40)%40;
-  for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff24');
-  for(let j=0;j<W+TILE*3;j+=TILE*3)rect(j-Math.floor(r.scroll%(TILE*3)),62,1,H-62,'#dae5ff0c');
+  for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff1c');
 }
 function tape(r){
   const current=r.tiles[r.market];
@@ -71,7 +70,7 @@ function averages(r){
       for(let k=from;k<=j;k++)sum+=r.tiles[k].y;
       const y=screenY(r,sum/(j-from+1));
       if(last){
-        c.globalAlpha=reveal(b,r.t)*.92;
+        c.globalAlpha=reveal(b,r.t)*.74;
         line(last.x,last.y,x,y,color);
       }
       last={x,y};

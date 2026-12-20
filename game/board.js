@@ -31,7 +31,11 @@ function digits(value,x,y,size,color,width,align='left'){
   }
 }
 function news(e){
-  const good=['bull','cash'].includes(e.kind);
+  const reply=e.age<e.replyUntil;
+  const bonus=!reply&&e.age<e.bonusUntil;
+  const good=reply||bonus||['bull','cash'].includes(e.kind);
+  const title=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
+  const caption=reply?(e.bonus?'반격 성공!  +15만 원  ·  +2 콤보':'반격 성공!  +2 콤보'):bonus?'보너스 금화  +30만 원':e.caption;
   const accent=good?'#ff687c':'#65b0ff';
   const x=383,y=68,w=203;
   box(x-2,y-2,w+4,54,'#080f22',3);
@@ -41,9 +45,9 @@ function news(e){
     rect(x-j,y+21+j,2,16-2*j,'#fffcf1');
   }
   label(e.cast,x+6,y+7,8,'#0b1830','left');
-  label(good?'호재 ▲':'돌발 속보',x+w-6,y+7,8,'#0b1830','right');
-  label(e.title,x+7,y+24,Math.min(11,188/e.title.length),'#0a1426','left');
-  label(e.caption,x+7,y+40,9,good?'#b32643':'#1858af','left');
+  label(reply?'반송 완료':bonus?'회피 성공':good?'호재 ▲':'돌발 속보',x+w-6,y+7,8,'#0b1830','right');
+  label(title,x+7,y+24,Math.min(11,188/title.length),'#0a1426','left');
+  label(caption,x+7,y+40,9,good?'#b32643':'#1858af','left');
 }
 function hud(r){
   const dim='#a0b7d1',gain='#ff6177',loss='#65acff',light='#ecf5ff';
@@ -79,9 +83,10 @@ function hud(r){
   label('점프',198,51,8,dim,'left');
   const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air)+Number(!!r.extraJump);
   for(let i=0;i<(r.mount?.ride==='rocket'?3:2);i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
-  if(r.mount){
+  if(r.stalled>=1.25)label('소득 정지  ·  앞으로 이동',341,51,8,gain);
+  else if(r.mount){
     const meta=rides[r.mount.ride];
-    label(meta.name+'  ·  '+meta.ability+'  '+r.mount.left.toFixed(1)+'s',339,51,8,gold);
+    label(meta.name+'  ·  가속 + 격파  ·  '+meta.ability+'  '+r.mount.left.toFixed(1)+'s',341,51,7.5,gold);
   }else label(r.event?'속보 진행 중':'다음 속보까지 '+Math.max(0,Math.ceil(r.nextEvent-r.t))+'초',339,51,8,dim);
   for(const [x,n,color] of [[445,5,'#ffde36'],[494,12,'#ff962c']]){
     rect(x,50,10,2,color);label('MA'+n,x+14,51,8,dim,'left');
