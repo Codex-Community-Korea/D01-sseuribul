@@ -39,7 +39,10 @@ for(const pose of poses){
   for(const [skin,path] of dirs.entries()){
     const spec=JSON.parse(fs.readFileSync(path+(rider?'riders':'animations')+'.json'));
     const clip=spec.animations[pose+'_normal'];
-    const img=PNG.sync.read(fs.readFileSync(path+clip.sheet));
+    const restore=pose==='ride_seated'||pose==='ride_stand';
+    const source=restore?JSON.parse(fs.readFileSync(path+'animations.json')).animations.idle_normal:clip;
+    if(source.frames!==clip.frames)throw new Error('Rider and idle frame counts differ');
+    const img=PNG.sync.read(fs.readFileSync(path+source.sheet));
     const width=clip.frames*144;
     atlas??=new PNG({width,height:128*rows.length*dirs.length});
     for(const [i,row] of rows.entries())for(let y=0;y<128;y++){
@@ -47,6 +50,14 @@ for(const pose of poses){
       const to=((skin*rows.length+i)*128+y)*width*4;
       for(let x=0;x<width;x++)atlas.data.writeUInt32LE(img.data.readUInt32LE(from+8*x),to+4*x);
     }
+    if(skin===0&&(pose==='run'||pose==='idle'||restore)){
+      const states=[];
+      for(const [name,entry] of Object.entries(spec.animations)){
+        if(entry.sheet===clip.sheet)states[entry.row]=name.slice(pose.length+1);
+      }
+      require('./bamboo-run.cjs')(atlas,rows.map(row=>states[row]),pose);
+    }
+    if(restore)require('./rider-pose.cjs')(atlas,skin,pose,clip);
     if(skin===1)for(let i=0;i<rows.length;i++)for(let j=0;j<clip.frames;j++){
       antSign(atlas,j*144,(skin*rows.length+i)*128);
     }
