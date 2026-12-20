@@ -8,6 +8,7 @@ let state='notice',run,clock=0,best=0,acc=0,keys={},high=false;
 const pressed=new Set(),touches=new Map();
 function clearControls(){
   pressed.clear();touches.clear();keys={};
+  if(run){run.tapAxis=0;run.p.buffer=0;run.p.secondPress=false}
 }
 function readControls(){
   keys={};
@@ -24,7 +25,22 @@ let saved=getCheckpoint(),walkBest=walkRecords();
 function action(id,text,x,y,w,h){
   place(id,x,y,w,h);$(id).ariaLabel=text;
 }
+const nickname=$('nickname'),register=$('register');
+function registerName(){
+  if(state!=='over'||!run.walk||!run.rank)return;
+  walkBest.nickname=nickname.value=rankName(nickname.value);
+  walkBest.rows[run.rank-1].nickname=walkBest.nickname;
+  storeWalk(walkBest);
+}
+register.onclick=rankings;
+nickname.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){
+    e.preventDefault();register.onclick();
+  }
+};
 function enter(next){
+  if(!nickname.hidden)registerName();
+  nickname.hidden=register.hidden=true;
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
   $('mute').hidden=$('full').hidden=state==='notice';
@@ -49,7 +65,13 @@ function enter(next){
   }
   if(state==='notice')action('play','메인으로',230,275,180,34);
   if(state==='paused'||state==='over'){
-    if(state==='over'&&run.walk)action('rank','랜덤워크 랭킹',382,292,92,25);
+    if(state==='over'&&run.walk){
+      action('rank','랜덤워크 랭킹',382,292,92,25);
+      if(run.rank){
+        place('nickname',243,215,134,26);place('register',381,215,71,26);
+        nickname.value=walkBest.nickname;
+      }
+    }
     const y=state==='paused'?196:251;
     action('play',state==='paused'?'계속하기':'다시 도전',239,y,162,37);
     action('home','타이틀로',260,y+41,120,23);
@@ -100,7 +122,7 @@ for(const [id,action] of Object.entries({play,rank:rankings,skin:()=>changeSkin(
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
 window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target===nickname||e.target===register||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.code;
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(k))return;
   if(map[k]||k==='Enter')e.preventDefault();
@@ -117,6 +139,7 @@ window.addEventListener('keydown',e=>{
   else if(state==='playing'&&map[k]){
     pressed.add(k);readControls();
     if(map[k]==='hold')run.jump();
+    if(map[k]==='left'||map[k]==='right')run.steer(map[k]);
   }
 });
 window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
@@ -133,7 +156,7 @@ $('world').onpointerdown=e=>{
 for(const direction of ['left','right']){
   $(direction).onpointerdown=e=>{
     if(state!=='playing')return;
-    touches.set(e.pointerId,direction);readControls();
+    touches.set(e.pointerId,direction);readControls();run.steer(direction);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 }
@@ -165,9 +188,13 @@ function overlay(){
       ['최장 생존',stampTime(walkBest.time)],['종료 자산',won(run.total)],
       ['최고 종료 자산',won(walkBest.assets)],['빌런 출현',run.encounters+'회'],['최대 콤보',run.peak+' COMBO']
     ]:[['투입 원금',won(run.principal)],['수익금',signed(won(run.profit),run.profit)],['수익률',pct(run)],['생존 시간',run.t.toFixed(1)+'초'],run.chapter?['무피격 반격',run.perfect+' / 31']:['최대 콤보',run.peak+' COMBO']];
+    if(run.walk&&run.rank){
+      rows.pop();label('닉네임',175,228,11,'#c6d8ff','left');
+    }
     rows.forEach(([a,b],i)=>{
-      label(a,175,143+i*21,11,'#c6d8ff','left');
-      label(b,465,143+i*21,12,!run.walk&&(i===1||i===2)?(run.profit>=0?'#ff9498':'#78dcff'):white,'right',0,191);
+      const y=143+i*(run.walk&&run.rank?19:21);
+      label(a,175,y,11,'#c6d8ff','left');
+      label(b,465,y,12,!run.walk&&(i===1||i===2)?(run.profit>=0?'#ff9498':'#78dcff'):white,'right',0,191);
     });
     button(251,run.chapter&&run.end==='out'&&run.checkpoint?'구간 재도전':'다시 도전');label('타이틀로',320,304,11);
   }
@@ -199,13 +226,17 @@ function frame(now){
   else if(state==='chapters')chapterMenu(clock,saved);
   else if(state==='ranks')rankMenu(clock,run?.walk?run.rank:0);
   else if(state==='notice')notice(clock);
-  else {
+  else if(run.ascension){
+    showPortrait(null);drawHeaven(run);
+    if(state==='paused'){type.clearRect(0,0,W,H);overlay()}
+  }else {
     if(state==='playing'&&run.event){
       const {x,y,size,left}=castPose(run.event,run);
       const opacity=left&&(run.chase.active||run.p.x<x+size+25) ? .3 : 1;
       showPortrait(run.event,x,y,size,left,0,opacity);
     }else showPortrait(null);
     drawRun(run,run.t,.85-knockout);
+    if(state==='playing'&&run.gift)drawBlessing(run.gift);
     if(state==='playing'||state==='knockout')hud(run);
     else {type.clearRect(0,0,W,H);overlay()}
   }

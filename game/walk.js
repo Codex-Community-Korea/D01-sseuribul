@@ -3,24 +3,32 @@
 const walkKey='maga.d01.walk.v1';
 const walkLevel=t=>1+Math.min(4,Math.floor(t/60));
 const rankOrder=(a,b)=>b.time-a.time||b.assets-a.assets;
+function rankName(value){
+  if(typeof value!=='string')return '개미';
+  return Array.from(value.normalize('NFC').replace(/[\p{C}]/gu,'').trim()).slice(0,8).join('')||'개미';
+}
+function storeWalk(records){
+  try{localStorage.setItem(walkKey,JSON.stringify(records))}catch{}
+}
 function walkRecords(){
   const valid=v=>Number.isFinite(v?.time)&&v.time>=0&&Number.isSafeInteger(v.assets)&&v.assets>=0;
   try{
     const v=JSON.parse(localStorage.getItem(walkKey));
     // Prior versions stored two independent maxima, never combine them into a run.
     if(valid(v)){
-      const rows=Array.isArray(v.rows)?v.rows.filter(valid).map(({time,assets})=>({time,assets})):[];
-      return {time:v.time,assets:v.assets,rows:rows.sort(rankOrder).slice(0,10)};
+      const rows=Array.isArray(v.rows)?v.rows.filter(valid).map(({time,assets,nickname})=>({time,assets,nickname:rankName(nickname)})):[];
+      return {time:v.time,assets:v.assets,nickname:rankName(v.nickname),rows:rows.sort(rankOrder).slice(0,10)};
     }
   }catch{}
   return {time:0,assets:0,rows:[]};
 }
 function saveWalk(r,prev){
-  const entry={time:Math.floor(r.t*100)/100,assets:r.total};
+  const nickname=rankName(prev.nickname);
+  const entry={time:Math.floor(r.t*100)/100,assets:r.total,nickname};
   const rows=[...prev.rows,entry].sort(rankOrder).slice(0,10);
   r.rank=rows.indexOf(entry)+1;
-  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total),rows};
-  try{localStorage.setItem(walkKey,JSON.stringify(next))}catch{}
+  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total),rows,nickname};
+  storeWalk(next);
   return next;
 }
 class RandomWalk extends Run{
@@ -98,6 +106,7 @@ class RandomWalk extends Run{
         if(d.targetX!=null)d.targetX-=dx;
       }
       if(this.event?.liftX!=null)this.event.liftX-=dx;
+      for(const d of this.passedShots)if(d.landed)d.world-=dx;
       if(this.event?.stampX!=null)this.event.stampX-=dx;
       if(this.event?.firstCut!=null)this.event.firstCut-=dx;
       if(this.impact?.scroll!=null)this.impact.scroll-=dx;

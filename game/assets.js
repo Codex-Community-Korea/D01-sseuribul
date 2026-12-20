@@ -18,8 +18,6 @@ const assets={
   pig_chase:'assets/villains/pig/chase_sheet.png',
   pig_throw:'assets/villains/pig/throw_sheet.png',
   pig_melee:'assets/villains/pig/melee_sheet.png',
-  bearShot:'assets/villains/bear/projectile.png',
-  bearTrail:'assets/villains/bear/projectile-trail.png',
   pigShot:'assets/villains/pig/projectile.png',
   pigTrail:'assets/villains/pig/projectile-trail.png',
   reaperShot:'assets/villains/reaper/projectile.png',

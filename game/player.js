@@ -64,8 +64,8 @@ function playerFrame(r,endAge=0){
   let pose='idle';
   if(r.end)return {pose:r.end==='out'?'knockdown':'cheer',face:r.end==='out'?'crash':'surge',age:endAge};
   if(r.mount)pose=r.mount.ride==='carpet'?'ride_stand':r.mount.ride==='limo'?'ride_window':'ride_seated';
-  else if(t-(r.shock?.t??-10)<.35)pose='hit';
-  else if(t-(r.counterAt??-10)<.32)pose='thrust';
+  else if(r.shock&&t-r.shock.t<.35&&(t===r.shock.t||!axis&&r.shock.t>=(r.jumpAt??-1)))pose='hit';
+  else if(p.ground&&t-(r.counterAt??-10)<.32)pose='thrust';
   else if(!p.ground){
     if(!p.air&&r.jumpRing&&t-r.jumpRing.t<.56)pose='double_jump';
     else if(p.bounce>0)pose='flip';

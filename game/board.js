@@ -31,19 +31,18 @@ function digits(value,x,y,size,color,width,align='left'){
   }
 }
 const newsHints={
-  friends:'깐부 회동',earbuds:'이어폰을 뛰어넘기',sundae:'먹으면 하트 +1',
-  laser:'빔마다 점프',fake:'가짜 금화 밑으로 숙이기',boomerang:'돌아오는 로켓',
+  friends:'깐부 회동',earbuds:'유선 충격',sundae:'먹으면 하트 +1',
+  laser:'눈 레이저',fake:'가짜 금화',boomerang:'돌아오는 로켓',
   dip:'주가 하락',stairs:'금빛 계단',chips:'칩 배당',heart:'체력 회복',
   reverse:'주문 번복',turn:'상승 후 급락',swing:'급등락 주의',duel:'금리 공방',
-  phone:'전화기를 뛰어넘기',stamp:'관세 충격',hammer:'균열 주의',
-  beam:'표적 이탈 · 피격 −15%',tax:'세금 −9% · 하트 −1',dividend:'게임 배당'
+  phone:'전화기 투척',stamp:'관세 충격',hammer:'균열 주의',
+  beam:'금리 충격 · 피격 −15%',tax:'세금 −9% · 하트 −1',dividend:'게임 배당'
 };
 function newsHint(e,second){
   if(e.skill==='doubleCut')return (second?'2차':'1차')+' 금리 인하 · 주가 상승';
   if(e.skill==='salvo')return (e.rockets??3)+'연발 · 마지막은 낙하';
   if(e.skill==='turn'&&second)return '하락 반전';
-  if(e.landing)return '착륙 지점 이탈 · 피격 −15%';
-  if(e.fine)return '과속 딱지 −9% · 하트 −1';
+  if(e.landing)return '착륙 충격 · 피격 −15%';
   if(e.id==='dividend')return '게임 배당';
   return e.hint||newsHints[e.skill];
 }
@@ -157,7 +156,7 @@ function hud(r){
   label(signed(change.toFixed(2)+'%',change),464,29,9,light,'right',0,40);
   const next=r.walk?Math.min(r.nextEvent,r.nextVillain):r.chapter&&!r.news.length?Infinity:r.nextEvent;
   const seconds=next-r.t,wait=Math.ceil(seconds);
-  const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
+  const status=r.gift?'CODEX 강림':r.t<r.shieldUntil?'무적 '+Math.ceil(r.shieldUntil-r.t)+'초':r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
   label(status,562,29,9,r.dangers.length?gold:dim,'right',0,90);
   for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
   const ride=r.mount?.ride;
@@ -172,13 +171,9 @@ function hud(r){
   const spread=Math.max(25,Math.round(Math.abs(current.move)*3));
   const ticker='O '+o+'   H '+(Math.max(o,price)+spread)+'   L '+Math.max(1,Math.min(o,price)-spread)+'   C '+price;
   label(ticker,111,53,8,current.move>=0?gain:loss,'left',0,211);
-  const info=r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
+  const info=r.t<r.blessedUntil?'극락 ×10  '+Math.ceil(r.blessedUntil-r.t)+'s':r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
   label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
-  const [fast,slow]=maPalette(r);
-  for(const [x,n,color] of [[535,5,fast],[579,12,slow]]){
-    rect(x,52,9,2,color);label('MA'+n,x+12,53,8,dim,'left');
-  }
   rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
   const cityTime=r.chapter?r.travelCity:r.t;
   if(!r.event||!castPose(r.event,r).left){

@@ -14,7 +14,8 @@ canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelate
 /* Both overlays follow the world in paint order. Speech stays above the GIF. */
 #portrait,#type{z-index:0;pointer-events:none}
 button{position:absolute;border:0;padding:0;cursor:pointer;background:transparent;outline-offset:2px}
-button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
+button:focus-visible{outline:3px solid white}#portrait[data-id="glory"]{object-fit:contain;object-position:center!important;--fade:none}
+button:hover{background:#ffffff15}
 #portrait{
   position:absolute;object-fit:cover;image-rendering:pixelated;
   --fade:linear-gradient(to bottom,#000 72%,#000e 80%,#0006 90%,transparent 98%);
@@ -22,6 +23,10 @@ button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
   mask-image:var(--fade);
 }
 button:hover{box-shadow:inset 0 -3px #fff9}
+#nickname,#register{position:absolute;z-index:1;box-sizing:border-box;font:700 min(1.7vw,3vh) Galmuri,sans-serif}
+#nickname{background:#0b182c;border:2px solid #54729d;text-align:center;color:white;user-select:text;touch-action:auto}
+#nickname:focus{outline:2px solid #ffdb63}
+#register{background:#39e6b0;border:2px solid #b2ffec;color:#081935}
 #pad{display:none}
 @media(any-pointer:coarse){
  #pad:not([hidden]){display:flex;position:absolute;bottom:3%;left:2%;gap:1vw}
@@ -38,6 +43,8 @@ button:hover{box-shadow:inset 0 -3px #fff9}
 <button id="left" aria-label="후진">←</button>
 <button id="right" aria-label="전진">→</button>
 </div>
+<input hidden id="nickname" aria-label="랭킹 닉네임" placeholder="닉네임" maxlength="8" autocomplete="off" enterkeyhint="done">
+<button hidden id="register">등록</button>
 <button id="skin" hidden aria-label="캐릭터 변경"></button>
 <button id="rank" hidden aria-label="랜덤워크 랭킹"></button>
 <button id="extra" hidden></button>
@@ -62,5 +69,6 @@ button:hover{box-shadow:inset 0 -3px #fff9}
 <script src="game/chapter.js"></script>
 <script src="game/walk.js"></script>
 <script src="game/menu.js"></script>
+<script src="game/heaven.js"></script>
 <script src="game/main.js"></script>
 </html>

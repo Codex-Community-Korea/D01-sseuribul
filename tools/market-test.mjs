@@ -234,4 +234,79 @@ for(const action of ['hit','jump','ride']){
   if(action==='jump')assert.ok(r.event.rewarded);
   if(action==='ride')assert.equal(r.returnShot?.object,'rocket');
 }
+// A dodged trap stays on its landing candle until the viewport passes it.
+{
+  const r=make();r.pursue=()=>{};r.villainAttack('bear');frames(r,165);
+  const d=r.dangers[0];assert.ok(d.landed);
+  r.scroll=d.world-r.p.x+51;r.fill();r.p.y=r.at(r.p.x).y;r.cam=r.p.y-224;
+  frames(r,1);
+  const trap=r.passedShots[0];
+  assert.ok(trap.landed&&trap.actor==='bear'&&!r.dangers.length);
+  const combo=r.combo;
+  frames(r,6,{right:true});
+  assert.equal(trap.x+r.scroll,d.world);assert.equal(r.combo,combo);
+  r.scroll=d.world+60;frames(r,1);assert.equal(r.passedShots.length,0);
+}
+for(const jump of [true,false]){
+  const r=make(),sounds=[];r.pursue=()=>{};r.sound=s=>sounds.push(s);
+  r.beginEvent(Object.values(EVENTS).find(e=>e.skill==='rush').id);
+  frames(r,221);assert.equal(r.dangers[0].object,'sedan');
+  if(jump)r.jump();
+  frames(r,100,{hold:jump});
+  assert.ok(sounds.includes('motor'));assert.equal(sounds.includes('wreck'),!jump);
+  assert.equal(r.hp,jump?3:2);
+  if(jump)assert.ok(r.event.rewarded);
+  else assert.equal(r.phase,'fall');
+}
+// Hit feedback must not stall either directional input or queued presses.
+{
+  const r=make(),p=r.p;
+  r.hit('shot');assert.ok(r.shake&&r.freeze&&r.fx.length);
+  r.steer('right');r.jump();r.jump();
+  frames(r,1);
+  assert.ok(p.vx>0&&p.vy<-350&&p.air);
+  r.steer('left');frames(r,1,{left:true,right:true});
+  assert.ok(p.vx<0&&!p.air&&r.jumpRing&&r.freeze>0);
+}
+for(const high of [true,false]){
+  for(const avoid of [true,false]){
+    const r=make();r.pursue=()=>{};
+    r.fire('bag',true,null,high);
+    const d=r.dangers[0];
+    frames(r,105);
+    const {lane,speed}=d;
+    assert.ok(Number.isFinite(lane)&&speed>0);
+    r.cam+=48;r.events(STEP);r.cam-=48;
+    assert.equal(d.lane,lane);assert.equal(d.speed,speed);
+    frames(r,53);
+    if(avoid&&!high)r.jump();
+    frames(r,50,{hold:true,down:avoid&&high});
+    assert.equal(r.hp,avoid?3:2);
+  }
+}
+{
+  const r=make();
+  for(const item of ['chip','wafer','card'])r.fire(item,false);
+  assert.equal(r.dangers.length,0);
+  r.nextBlessing=0;r.hp=2;r.pursue=()=>{};
+  frames(r,135);assert.ok(r.gift.coins.length>=2);
+  r.tiles[0].wired=80;r.fire('bag',true,null,false);
+  for(let i=0;i<340&&!r.ascension;i++)r.step(STEP);
+  assert.ok(r.ascension);assert.equal(r.dangers.length,0);assert.equal(r.tiles[0].wired,0);
+  const start=r.t;
+  r.hit('shot');frames(r,600,{right:true});
+  assert.equal(r.hp,2);assert.equal(r.t,start);
+  while(r.ascension)r.step(STEP);
+  assert.equal(r.hp,3);assert.equal(r.phase,'rally');assert.equal(r.mult,10);
+  assert.equal(r.shieldUntil,start+8);assert.equal(r.blessedUntil,start+12);
+  assert.equal(r.magnetUntil,r.blessedUntil);assert.equal(r.p.y,r.at(r.p.x).y);
+  assert.ok(r.at(r.p.x).move>=70);
+  r.hit('shot');assert.equal(r.hp,3);
+  const before=r.total;r.loot=[{x:r.scroll+r.p.x+65,y:r.p.y-20,type:'coin'}];
+  frames(r,1);assert.equal(r.total-before,1000000);
+  frames(r,965);r.hit('shot');assert.equal(r.hp,2);
+  r.changeMarket('crash',7,true);assert.equal(r.phase,'rally');assert.equal(r.mult,10);
+  frames(r,478);assert.equal(r.mult,1);
+}
+console.log('Input, locked projectiles, crouch, Codex pickup, paused clock and buffs passed');
 console.log('Market moves, cast effects, coin settlement and camera checks passed');

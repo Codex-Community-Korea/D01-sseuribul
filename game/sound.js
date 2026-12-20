@@ -28,6 +28,22 @@ const audio=(()=>{
       case 'clink':
         tone(1568,1568,.18,.16,'sine');tone(2349,2349,.24,.09,'sine',.018);
         tone(3136,3136,.12,.052,'triangle',.026);break;
+      case 'blessing':
+        [659,988,1319,1976].forEach((f,i)=>tone(f,f,.79,.13,'triangle',i*.09));break;
+      case 'motor':
+        tone(73,310,1.05,.13,'sawtooth');tone(160,900,1.2,.12,'triangle');
+        for(const d of [.33,.59])for(const f of [370,466])tone(f,f,.16,.075,'square',d);
+        tone(280,820,.65,.14,'sawtooth',1.06);break;
+      case 'wreck':
+        tone(172,27,.42,.62,'sine');tone(1,1,.3,.33,'noise');
+        tone(1170,92,.36,.18,'sawtooth');
+        for(let j=0;j<7;j++)tone(2700-j*290,310,.13,.06,'triangle',j*.032);
+        break;
+      case 'gravity':
+        tone(766,28,1.32,.32,'triangle');tone(160,24,1.25,.38,'sine');break;
+      case 'glory':
+        tone(70,29,.44,.6,'sine');tone(1,1,.22,.17,'noise');
+        [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,f,.86,.13,'triangle',i*.06));break;
       case 'guard':
         tone(210,58,.14,.29,'sine');tone(940,1568,.105,.13,'triangle');
         tone(1568,1568,.19,.065,'square',.038);break;
@@ -94,6 +110,8 @@ const audio=(()=>{
   }
   // Original 8-bar chip loops. Melody and bass are MIDI notes, a dot is a rest.
   const songs={
+    heaven:{bpm:128,roots:[48,53,45,43,48,53,43,48],
+      lead:'C.G.ce.c A.c.e.c. E.A.ce.A G.B.d.G. ceG.ecG. A.ceA.G. BdGBd.e. c.......'},
     title:{bpm:104,roots:[48,45,41,43,48,45,41,43],
       lead:'E.G.A.G. C..EG... A.G.E.D. G...D... E.G.A.c. B.A.G.E. F.E.D.G. C.......'},
     neutral:{bpm:118,roots:[48,40,41,43,45,40,41,43],
@@ -109,13 +127,21 @@ const audio=(()=>{
   let track='';
   function music(run){
     if(!ctx||muted||ctx.state!=='running')return;
-    const key=run?.song||'title';
+    const key=run?.ascension||run?.gift||run?.t<run?.blessedUntil?'heaven':run?.song||'title';
     if(key!==track){track=key;beat=0;next=ctx.currentTime+.025}
     const s=songs[key],minor=key==='down',home=key==='title';
     next=Math.max(ctx.currentTime,next);
     while(next<ctx.currentTime+.08){
       const b=beat++%128,j=b%16,root=s.roots[b>>4],dt=next-ctx.currentTime;
       const step=15/s.bpm;
+      if(key==='heaven'){
+        if(!(b%8))for(const n of [0,7,12,19])tone(hz(root+n),hz(root+n),1.2,.075,'sine',dt);
+        const f=hz(root+12+[0,7,12,19][b%4]);
+        tone(f,f,.36,.035,'triangle',dt);
+        const lead=note[s.lead[b>>1]];
+        if(!(b%2)&&lead)tone(hz(lead),hz(lead),.36,.053,'square',dt);
+        next+=step;continue;
+      }
       if(!(b%4)||(!home&&b%8===6)){
         const f=hz(root+(b%8===6?7:0));
         tone(f,f,step*3.4,minor?.25:.2,'triangle',dt);

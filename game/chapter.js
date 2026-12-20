@@ -31,7 +31,7 @@ const combos=[
   [[2,'bear','wave'],[3,'pig','slide'],[6,'bear','low'],[7,'pig','slide']],
   [[2,'pig','slide'],[4,'pig','wave'],[5,'reaper','slide'],[8,'reaper','low']],
   [[2,'reaper','double'],[4,'bear','wave'],[6,'reaper','low'],[8,'bear','wave']],
-  [[2,'bear','wave'],[4,'pig','slide'],[6,'reaper','double'],[7,'reaper','slide'],[8,'bear','low']]
+  [[2,'bear','wave'],[4,'pig','slide'],[6,'reaper','double'],[8,'reaper','slide'],[9.25,'bear','low']]
 ];
 const attacks={bear:'candle',pig:'bag',reaper:'skull'};
 function stageBeats(stage){
@@ -41,7 +41,7 @@ function stageBeats(stage){
       for(const [offset,actor,kind] of combos[pattern]){
         const at=start+j*length+offset;
         list.push({at,actor,kind});
-        if(kind==='double')list.push({at:at+.34,actor,kind:'low',echo:true});
+        if(kind==='double')list.push({at:at+.86,actor,kind:'low',echo:true});
       }
     }
   }

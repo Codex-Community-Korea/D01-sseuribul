@@ -103,6 +103,15 @@ function candle(x,y,w,h,up){
   rect(x,y,w-1,1,up?'#ff91a5':'#84dcff');
 }
 // Bake the two stamped faces once. The six lobes share a single gold rim.
+function knot(scale,color){
+  c.save();c.scale(scale,scale);c.lineJoin=c.lineCap='round';c.beginPath();
+  for(let i=0;i<6;i++){
+    c.moveTo(0,61);c.lineTo(-106,0);c.lineTo(-106,-88);
+    c.bezierCurveTo(-106,-163,-20,-193,30,-142);
+    c.rotate(Math.PI/3);
+  }
+  c.strokeStyle=color;c.lineWidth=21;c.stroke();c.restore();
+}
 function mintCoin(reverse){
   return layer(44,44,()=>{
     for(let y=0;y<44;y++)for(let x=0;x<44;x++){
@@ -117,15 +126,7 @@ function mintCoin(reverse){
     c.save();c.translate(22,21);
     c.lineJoin=c.lineCap='round';
     if(reverse){
-      // Each bent strand continues into the next at a 60-degree turn.
-      c.scale(.085,.085);
-      c.beginPath();
-      for(let i=0;i<6;i++){
-        c.moveTo(0,61);c.lineTo(-106,0);c.lineTo(-106,-88);
-        c.bezierCurveTo(-106,-163,-20,-193,30,-142);
-        c.rotate(Math.PI/3);
-      }
-      c.strokeStyle='#9a4706';c.lineWidth=21;c.stroke();
+      knot(.085,'#9a4706');
     }else{
       c.beginPath();c.moveTo(-9,-6);c.lineTo(-5,0);c.lineTo(-9,6);
       c.moveTo(1,6);c.lineTo(9,6);
@@ -231,18 +232,6 @@ function controls(playing){
   }
 }
 // Compress distant peaks and troughs only. Keep the active jump arc in world units.
-function screenY(r,y){
-  const dy=y-r.cam;
-  const floor=160;
-  if(dy<floor)return floor-42*Math.tanh((floor-dy)/42);
-  if(dy>276)return 276+20*Math.tanh((dy-276)/20);
-  return dy;
-}
-// Ease tall jumps below the board without pushing the chart off the bottom.
-function jumpY(r,y){
-  const ceiling=r.mount?151:131;
-  return y>=182?y:182-(182-ceiling)*Math.tanh((182-y)/(182-ceiling));
-}
 function drawMarketImpact(r,t){
   const impact=r.impact;
   if(!impact)return;
@@ -309,10 +298,6 @@ function drawMarketImpact(r,t){
       const dist=10+Math.sqrt(k)*(hard?76:45);
       const span=dist+(1-k)*(i%2?12:28);
       line(x+dx*dist,y+dy*dist*.57,x+dx*span,y+dy*span*.57,i%2?white:glint,2);
-    }
-    for(let i=0;i<24;i++){
-      const yy=72+(i*43+Math.round(age*350)*(up?-1:1)+250)%210;
-      rect((i*137)%580,yy,2,8+i%4*5,glint);
     }
   }
   if(impact.shape&&age<.58){
@@ -438,16 +423,28 @@ function newsAccent(e,r,py){
 }
 function eyeBeam(d,r){
   const p=castPose(d.source,r),a=d.age-d.delay;
-  const level=surface(r,r.at(r.p.x))-13;
-  const active=a>=0,hot=a>-.32;
+  const level=d.lane??aimLane(r,d);
+  const active=a>=0,hot=d.lane!=null;
   const color=hot?'#ff284e':'#ffb445';
   const prev=c;c=type;c.save();
+  const charge=clamp((d.age-.32)/.74,0,1);
+  if(!active){
+    const pulse=Math.floor(d.age*9)%2;
+    box(268,113,104,22,'#30071d');
+    box(270,115,100,18,pulse?'#ff193a':'#860b28');
+    label('WARNING',320,124,12,pulse?'#fff':'#ff9182','center',1);
+    rect(270,134,100*charge,2,'#fff37f');
+  }
   // Both lanes clear in one timed jump.
   const join=391;
   for(const u of [.37,.505]){
     const lane=d.double&&u===.37?level-16:level;
     const x=p.x+u*p.size,y=p.y+p.size*.45;
-    const radius=active?7:hot?5:3;
+    if(!active&&charge>0)for(let k=0;k<7;k++){
+      const angle=k*6.28/7+charge*4,dist=4+(1-charge)*19;
+      rect(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist,2,2,k%2?white:'#ff3356');
+    }
+    const radius=active?7:2+Math.round(4*charge);
     disc(x,y,radius,color);star(x,y,radius+2,white);
     if(active){
       line(x,y,join,lane,color,5);line(x,y,join,lane,white,2);
@@ -462,7 +459,7 @@ function eyeBeam(d,r){
       rect(0,lane-1,join+3,4,white);star(join,lane,12,'#fff282');
     }else{
       for(let j=0;j<join;j+=12)rect(j,lane,hot?8:4,2,color);
-      const x=r.p.x;
+      const x=d.aimX??r.p.x;
       for(const s of [-1,1])rect(x+s*18,lane-5,2,12,color);
     }
   }
@@ -470,7 +467,7 @@ function eyeBeam(d,r){
 }
 function hammerFall(d,r){
   const hand=propPoint(d.source,r),u=clamp(d.age/d.delay,0,1);
-  const x=d.targetX==null?r.p.x+112:d.targetX-r.scroll,y=surface(r,r.at(x));
+  const x=d.targetX==null?d.x:d.targetX-r.scroll,y=surface(r,r.at(x));
   // Raise the head over the grip, pause, then accelerate down into the chart.
   const lift=Math.min(1,u/.36),swing=clamp((u-.44)/.56,0,1)**2;
   let gx=hand.x,gy=hand.y;
@@ -505,15 +502,10 @@ function hammerFall(d,r){
   for(let k=-1;k<=1;k++)rect(x+k*12-5,y-4,10,3,'#ff6645');
 }
 function swoop(d,r){
-  const a=d.age-d.delay,p=r.p,left=p.x-d.x;
-  const floor=surface(r,r.at(p.x));
-  const height=clamp((left-23)/Math.max(40,p.x-63),0,1);
-  const eta=d.speed?left/d.speed:d.travel-a;
-  drawFalcon(d.x+Math.min(0,a)*105,floor-32-80*height,.36-eta);
-  if(a<0)for(let j=0;j<10;j++){
-    const u=j/10;
-    rect(40+(p.x-40)*u,floor-23-86*(1-u)**2,5,3,'#ffba52');
-  }
+  const a=d.age-d.delay,y=d.lane??aimLane(r,d);
+  const rise=80*clamp(-a/d.delay,0,1)**2;
+  drawFalcon(d.x+Math.min(0,a)*105,y-16-rise,.36-d.travel+a);
+  if(a<0)for(let j=0;j<10;j++)rect(40+(r.p.x-40)*j/10,y,5,3,'#ffba52');
 }
 function planted(d,r){
   const ground=enemyFoot(r,46),a=d.age-d.delay;
@@ -554,8 +546,7 @@ function aimEffect(d,r,a){
   if(k>0&&a<0){
     const yy=84+(top-103)*k*k;
     c.save();c.translate(x,yy);
-    rect(-6,-42,12,25,'#ff542d');rect(-3,-48,6,31,'#ffe658');
-    c.scale(1.7,1.7);projectile('rocket',0,0,1,Math.PI/2);c.restore();
+    c.scale(1.28,1.28);projectile('rocket',0,0,1,Math.PI/2,r.t);c.restore();
   }
   if(a>=0)star(x,top-5,18,'#ffaf35');
 }
@@ -564,6 +555,7 @@ function hazard(d,r){
   if(d.kind==='eye')return eyeBeam(d,r);
   if(d.kind==='hammerFall')return hammerFall(d,r);
   if(d.kind==='plant')return planted(d,r);
+  if(d.object==='sedan')return sedan(d,r);
   if(d.kind==='shot')return incoming(d,r);
   const a=d.age-d.delay,x=d.x;
   if(d.kind==='drop'||d.source?.landing)return aimEffect(d,r,a);
@@ -593,7 +585,7 @@ function hazard(d,r){
         rect(x-3,y-33,6,35,'#bb7037');box(x-18,y-4,36,19,ink);rect(x-16,y,32,11,'#718caf');
         rect(x-15,y,30,2,white);return;
       }
-      disc(x,y,15,ink);disc(x,y,12,'#9e2545');label(d.source?.fine?'딱지':'세금',x,y,9);
+      disc(x,y,15,ink);disc(x,y,12,'#9e2545');label('세금',x,y,9);
     }
   }else{
     const y=surface(r,r.at(x));
@@ -606,12 +598,6 @@ function drawRun(r,t,endAge){
   rect(0,0,W,H,'#08122c33');
   chartGrid(r);
   if(r.chapter&&r.stage>=2&&!regimes[r.phase].dir)rect(0,62,W,298,'#5a195538');
-  if(r.speed>1&&(r.mount||r.fever)){
-    for(let n=0;n<28;n++){
-      const x=640-((n*173+Math.floor(t*540))%720);
-      rect(x,87+n*67%245,18+(n%5)*8,n%3?1:2,n%2?'#ffdd655c':'#9beaff66');
-    }
-  }
   if(r.event&&!r.event.portrait){
     const up=r.event.trend>0,sgn=up?-1:1;
     const center=128+4*Math.sin(t*6);
@@ -630,7 +616,7 @@ function drawRun(r,t,endAge){
   c.translate(sx,sy);type.translate(sx,sy);
   // The portrait and speech overlays sit above both chart and world canvases.
   back.save();back.translate(sx,sy);
-  c=back;averages(r);
+  c=back;
   let lastTop;
   for(let j=Math.floor(r.scroll/TILE);j*TILE-r.scroll<W;j++){
     const b=r.tiles[j],x=Math.round(j*TILE-r.scroll),u=reveal(b,t);
@@ -765,9 +751,13 @@ function drawRun(r,t,endAge){
   contactEffects(r,py,endAge);
   if(r.event)newsAccent(r.event,r,py);
   for(const d of r.passedShots){
-    const y=surface(r,d.floor)-d.offset;
-    if(d.object==='talon')drawFalcon(d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85),.36+(d.x-r.p.x)/d.speed);
-    else if(!enemyShot(d.actor,d.x,y,d.dir))projectile(d.object,d.x,y,d.dir,d.angle);
+    if(d.landed){
+      enemyShot(d.actor,d.x,surface(r,r.at(d.x))-16,1,false,0,true);
+      continue;
+    }
+    const y=d.y;
+    if(d.object==='talon')drawFalcon(d.x,y-15,.6);
+    else if(!enemyShot(d.actor,d.x,y,d.dir))projectile(d.object,d.x,y,d.dir,d.angle,t);
   }
   r.dangers.forEach(d=>hazard(d,r));
   rebound(r);
@@ -888,7 +878,7 @@ function rider(r,py,frame){
   c.restore();
 }
 
-function projectile(kind,x,y,dir=1,angle=0){
+function projectile(kind,x,y,dir=1,angle=0,age=0){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.rotate(angle);
   if(kind==='earbuds'){
     c.lineCap='round';c.lineJoin='round';
@@ -925,10 +915,37 @@ function projectile(kind,x,y,dir=1,angle=0){
     rect(-5,-12,10,5,'#ffb220');rect(-5,-8,10,2,'#9d3422');
     rect(-1,-4,2,10,'#974712');rect(-4,0,8,2,'#974712');
   }else if(kind==='rocket'){
-    rect(-18,-3,14,6,'#ff7421');rect(-13,-2,8,4,gold);
-    box(-10,-9,19,18,ink);rect(-8,-6,14,12,white);
-    for(let i=0;i<8;i++)rect(5+i,i-8,2,16-2*i,'#ff4259');
-    disc(0,0,4,'#234071');disc(0,0,2,'#69eeff');
+    // The jet is light only. The body and its porthole mark the damage lane.
+    const flicker=Math.floor(age*19)%4;
+    for(let i=0;i<8;i++){
+      const width=11+2*(4-Math.abs(i-4))+flicker;
+      rect(-18-width,4-i, width+2,1,'#ff5320');
+    }
+    rect(-34-flicker,-2,16+flicker,4,'#ffb321');
+    rect(-29,-1,11,2,'#fff8bb');rect(-40+flicker,4,3,2,'#ffb727');
+    rect(-41-flicker,-4,3,2,'#ff7626');
+    box(-21,-8,10,16,'#170d29');rect(-19,-6,5,12,'#68637e');rect(-19,-4,5,3,'#dfedfb');
+    for(const side of [-1,1]){
+      c.save();c.scale(1,side);
+      for(let i=0;i<12;i++){
+        const h=14-Math.floor(i*i/21);
+        rect(-19+i,4,2,h-3,'#220e27');
+        if(i>0)rect(-19+i,5,1,h-6,i<4?'#b41935':'#ff3c34');
+      }
+      c.restore();
+    }
+    box(-16,-11,29,22,'#241029',3);box(-14,-9,26,18,'#ffd9ac',2);
+    rect(-14,-7,26,11,'#fff7da');rect(-14,5,24,3,'#ebad75');
+    rect(-15,-9,4,18,'#e8292b');rect(-14,-7,2,6,'#ff8970');
+    for(let i=0;i<14;i++){
+      const h=10-Math.floor(i*i/18);
+      rect(8+i,-h,2,2*h+1,'#2b1126');
+      if(i<12)rect(8+i,2-h,1,2*h-3,'#f8282a');
+    }
+    rect(10,-6,5,2,'#ff9e85');rect(15,-4,3,2,'#fff2cc');
+    disc(-2,0,8,'#461433');disc(-2,0,7,'#db292b');disc(-2,0,6,'#151c45');
+    disc(-2,0,5,'#1266b1');disc(-3,-1,4,'#23caff');
+    rect(-6,-2,2,3,'#fff');rect(-5,-4,4,2,'#fff');rect(0,2,2,1,'#96f5ff');
   }else if(kind==='wafer'){
     disc(0,0,12,ink);disc(0,0,11,gold);disc(0,0,9,'#8973e6');
     for(let i=-6;i<=6;i+=4)for(let j=-6;j<=6;j+=4){
@@ -966,7 +983,7 @@ function projectile(kind,x,y,dir=1,angle=0){
 }
 function incoming(d,r){
   const rear=d.dir>0,edge=d.x;
-  const y=surface(r,r.at(r.p.x))-(d.slide?38:d.high?70:17);
+  const y=d.lane??aimLane(r,d);
   if(d.thrower&&!d.echo&&!r.chase.active){
     const age=d.age-d.delay+.4;
     if(age<.8){
@@ -998,50 +1015,35 @@ function incoming(d,r){
           const xx=a*a*a*sx+3*a*u*bend+u*u*u*edge;
           const yy=a*a*a*sy+3*a*a*u*top+u*u*(3-2*u)*y;
           const angle=Math.atan2(a*a*(top-sy)+2*a*u*(y-top),a*a*(bend-sx)+u*u*(edge-bend));
-          if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,angle);
+          if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,angle,d.age);
           continue;
         }
-        // Blend the approach into the locked candle without a jump at target selection.
-        const lock=d.world==null?1:clamp((u*d.delay-d.delay+.18)/.18,0,1);
-        const blend=lock*lock*(3-2*lock);
-        const aim=(d.aimX??edge)*(1-blend)+edge*blend;
-        const target=d.groundEffect?
-          screenY(r,(d.aimY??r.at(edge).y)*(1-blend)+r.at(edge).y*blend)-13:y;
-        const xx=sx+(aim-sx)*u,yy=sy+(target-sy)*u-155*u*(1-u);
-        if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,u*6.28);
+        const target=d.groundEffect?screenY(r,r.at(edge).y)-13:y;
+        const xx=sx+(edge-sx)*u,yy=sy+(target-sy)*u-155*u*(1-u);
+        if(j)rect(xx,yy,3,3,gold);
+        else if(d.object==='rocket')projectile('rocket',xx,yy,-1,Math.atan2(y-sy-155+310*u,sx-edge)*(1-u),d.age);
+        else projectile(d.object,xx,yy,1,u*6.28);
       }
       c=prev;
     }else if(f>.6)star(edge,y,Math.round(3+4*f),'#ff8d50');
     return;
   }
-  const q=clamp((d.age-d.delay)/(d.travel||.7),0,1);
   const actor=d.boss||d.thrower;
-  const pop=d.object==='earbuds'?31:actor==='bear'?5:actor==='pig'?32:actor?12:0;
-  // End the arc before contact so the sprite matches the indicated lane.
-  let yy=y-pop*Math.sin(Math.min(1,q/.8)*Math.PI);
-  if(d.groundEffect){
-    const u=Math.min(1,q/.8),start=screenY(r,d.landY)-13;
-    yy=start+(y-start)*u-4*u*(1-u)*(d.object==='earbuds'?31:23);
-  }
-  if(actor){
-    const t=clamp((d.age-d.delay)/.28,0,1);
-    const blend=clamp((r.p.x-d.x-40)/32,0,1)*(1-t)*(1-t);
-    yy+=(enemyFoot(r,d.boss?61:30)-32-y)*blend;
-  }
+  const yy=shotHeight(d);
   if(enemyShot(actor,d.x,yy,d.dir))return;
   if(actor==='reaper'){
     for(let j=1;j<=4;j++)rect(d.x-d.dir*(12+j*6),yy+(j%2)*4,6-j,3,'#bc82fa');
   }
   if(d.source){
     const prev=c;c=type;
-    const angle=d.groundEffect?Math.min(1,q/.8)*Math.PI*2:0;
-    projectile(d.object,d.x,yy,d.dir,angle);c=prev;
+    const angle=d.groundEffect?Math.min(1,(d.age-d.delay)/d.duration/.8)*Math.PI*2:0;
+    projectile(d.object,d.x,yy,d.dir,angle,d.age);c=prev;
   }else projectile(d.object,d.x,yy,d.dir,d.age*(d.slide?4:8));
 }
 function rebound(r){
   const shot=r.returnShot;
   if(!shot)return;
-  const f=clamp((r.t-shot.t)/.32,0,1),y=shot.y-r.cam;
+  const f=clamp((r.t-shot.t)/.4,0,1),y=shot.y-r.cam;
   const hand=propPoint(shot.source,r);
   const x=shot.x+(hand.x-shot.x)*f,h=Math.max(119,y+(hand.y-y)*f-140*f*(1-f));
   const prev=c;c=type;
