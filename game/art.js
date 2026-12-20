@@ -522,7 +522,7 @@ function projectile(kind,x,y,dir=1,angle=0){
   c.drawImage(throwSprites[throwFaces[kind]??0],-16,-16);
   c.restore();
   // Keep the censor strip horizontal even as the object spins.
-  rect(x-16,y-2,33,5,'#000');
+  rect(x-16,y-2,33,4,'#000');
 }
 function incoming(d,r){
   const rear=d.dir>0,edge=rear?14:575;
