@@ -619,8 +619,8 @@
           "head_track": [
             {
               "head_top_left": [
-                252,
-                8
+                248,
+                12
               ],
               "neck_detected": [
                 268,
@@ -629,7 +629,7 @@
             },
             {
               "head_top_left": [
-                256,
+                248,
                 8
               ],
               "neck_detected": [
@@ -639,8 +639,8 @@
             },
             {
               "head_top_left": [
-                256,
-                16
+                252,
+                20
               ],
               "neck_detected": [
                 272,
@@ -649,7 +649,17 @@
             },
             {
               "head_top_left": [
-                276,
+                260,
+                24
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
                 8
               ],
               "neck_detected": [
@@ -659,28 +669,8 @@
             },
             {
               "head_top_left": [
-                276,
-                8
-              ],
-              "neck_detected": [
-                292,
-                144
-              ]
-            },
-            {
-              "head_top_left": [
-                256,
-                16
-              ],
-              "neck_detected": [
-                272,
-                152
-              ]
-            },
-            {
-              "head_top_left": [
-                256,
-                16
+                252,
+                20
               ],
               "neck_detected": [
                 272,
@@ -690,6 +680,16 @@
             {
               "head_top_left": [
                 252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
                 8
               ],
               "neck_detected": [
@@ -1260,8 +1260,8 @@
           "head_track": [
             {
               "head_top_left": [
-                252,
-                8
+                248,
+                12
               ],
               "neck_detected": [
                 268,
@@ -1270,7 +1270,7 @@
             },
             {
               "head_top_left": [
-                256,
+                248,
                 8
               ],
               "neck_detected": [
@@ -1280,8 +1280,8 @@
             },
             {
               "head_top_left": [
-                256,
-                16
+                252,
+                20
               ],
               "neck_detected": [
                 272,
@@ -1290,7 +1290,17 @@
             },
             {
               "head_top_left": [
-                276,
+                260,
+                24
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
                 8
               ],
               "neck_detected": [
@@ -1300,28 +1310,8 @@
             },
             {
               "head_top_left": [
-                276,
-                8
-              ],
-              "neck_detected": [
-                292,
-                144
-              ]
-            },
-            {
-              "head_top_left": [
-                256,
-                16
-              ],
-              "neck_detected": [
-                272,
-                152
-              ]
-            },
-            {
-              "head_top_left": [
-                256,
-                16
+                252,
+                20
               ],
               "neck_detected": [
                 272,
@@ -1331,6 +1321,16 @@
             {
               "head_top_left": [
                 252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
                 8
               ],
               "neck_detected": [
@@ -1901,7 +1901,7 @@
           "head_track": [
             {
               "head_top_left": [
-                256,
+                248,
                 24
               ],
               "neck_detected": [
@@ -1941,7 +1941,7 @@
             },
             {
               "head_top_left": [
-                260,
+                256,
                 8
               ],
               "neck_detected": [
@@ -1961,8 +1961,8 @@
             },
             {
               "head_top_left": [
-                272,
-                8
+                256,
+                16
               ],
               "neck_detected": [
                 288,
@@ -1971,7 +1971,7 @@
             },
             {
               "head_top_left": [
-                252,
+                248,
                 16
               ],
               "neck_detected": [
@@ -2542,8 +2542,8 @@
           "head_track": [
             {
               "head_top_left": [
-                264,
-                8
+                256,
+                12
               ],
               "neck_detected": [
                 280,
@@ -2552,8 +2552,8 @@
             },
             {
               "head_top_left": [
-                268,
-                20
+                264,
+                24
               ],
               "neck_detected": [
                 284,
@@ -2562,8 +2562,8 @@
             },
             {
               "head_top_left": [
-                268,
-                32
+                260,
+                36
               ],
               "neck_detected": [
                 284,
@@ -2572,8 +2572,8 @@
             },
             {
               "head_top_left": [
-                268,
-                40
+                260,
+                48
               ],
               "neck_detected": [
                 284,
@@ -2582,7 +2582,7 @@
             },
             {
               "head_top_left": [
-                268,
+                256,
                 32
               ],
               "neck_detected": [
@@ -2592,8 +2592,8 @@
             },
             {
               "head_top_left": [
-                272,
-                32
+                260,
+                40
               ],
               "neck_detected": [
                 288,
@@ -2602,8 +2602,8 @@
             },
             {
               "head_top_left": [
-                272,
-                24
+                264,
+                28
               ],
               "neck_detected": [
                 288,
@@ -2612,8 +2612,8 @@
             },
             {
               "head_top_left": [
-                272,
-                20
+                264,
+                24
               ],
               "neck_detected": [
                 288,
@@ -3183,8 +3183,8 @@
           "head_track": [
             {
               "head_top_left": [
-                268,
-                12
+                260,
+                16
               ],
               "neck_detected": [
                 284,
@@ -3193,7 +3193,7 @@
             },
             {
               "head_top_left": [
-                264,
+                256,
                 8
               ],
               "neck_detected": [
@@ -3203,8 +3203,8 @@
             },
             {
               "head_top_left": [
-                248,
-                8
+                236,
+                16
               ],
               "neck_detected": [
                 264,
@@ -3213,7 +3213,7 @@
             },
             {
               "head_top_left": [
-                264,
+                260,
                 12
               ],
               "neck_detected": [
@@ -3223,8 +3223,8 @@
             },
             {
               "head_top_left": [
-                272,
-                32
+                260,
+                40
               ],
               "neck_detected": [
                 288,
@@ -3233,8 +3233,8 @@
             },
             {
               "head_top_left": [
-                272,
-                32
+                268,
+                36
               ],
               "neck_detected": [
                 288,
@@ -3243,8 +3243,8 @@
             },
             {
               "head_top_left": [
-                272,
-                16
+                264,
+                24
               ],
               "neck_detected": [
                 288,
@@ -3253,8 +3253,8 @@
             },
             {
               "head_top_left": [
-                272,
-                16
+                264,
+                24
               ],
               "neck_detected": [
                 288,
@@ -3268,7 +3268,8 @@
         "sheet": "expressions.png",
         "metadata": "expressions.json",
         "same_state_keys_as_pepe": true
-      }
+      },
+      "head_attachment_checked": true
     },
     "limousine": {
       "id": "limousine",

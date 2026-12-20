@@ -163,9 +163,11 @@
   ],
   "bull_market_states": 12,
   "bull_extra_expressions": 4,
+  "bull_neck_expression_cases": 640,
+  "min_neck_overlap_logical_pixels": 13,
   "riders": 3,
   "rider_pose_states": 108,
   "browser_ui_test": "unavailable in this chat",
   "engine_integration": "not performed",
-  "checks": "PNG grid/alpha, GIF timing/loop/count, expression rows, seat and rider anchors, image and documentation links"
+  "checks": "PNG grid/alpha, GIF timing/loop/count, expression rows, head/body overlap, seat and rider anchors, image and documentation links"
 }
