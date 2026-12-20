@@ -97,7 +97,7 @@ class ChapterRun extends Run{
     this.p.safe=this.p.bounce=this.p.buffer=this.p.squash=0;this.p.blocked=false;
     this.scroll=0;this.frontier=182;this.stalled=0;this.cam=254-HORIZON;
     this.market=5;this.revealed=-1;this.tiles=[];this.lifts=[];this.loot=[];this.dangers=[];this.passedShots=[];
-    this.chase.active=false;this.chase.x=-36;this.chase.cooldown=0;this.chase.meleeAt=-10;
+    this.resetChase();
     this.mount=this.event=this.returnShot=this.jumpRing=null;this.extraJump=false;
     this.shock=this.smashFX=this.landingFX=null;this.pickupAt=-10;
     this.fx=[];this.regime=0;this.streak=0;this.resetCombo();
@@ -132,10 +132,6 @@ class ChapterRun extends Run{
         this.loot.push({x,y:y-23,type:heal?'heart':this.local>=228?'cash':'coin'});
     }
   }
-  pursue(dt){
-    if(!this.fighting&&this.local<176&&(this.beats[0]?.at??240)-this.local>2)super.pursue(dt);
-    else {this.chase.active=false;this.chase.x=-36}
-  }
   hit(kind){
     const hp=this.hp;
     super.hit(kind);
@@ -149,7 +145,6 @@ class ChapterRun extends Run{
     const d=this.dangers.at(-1);
     Object.assign(d,{boss:actor,travel:.62,delay:Math.max(.01,at-this.local-.62),
       slide,double:kind==='double',x:68,echo:beat.echo,melee:false,mode:kind});
-    this.chase.active=false;this.chase.x=-36;
   }
   stageEvent(dt){
     const item=this.news[0];

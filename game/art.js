@@ -508,11 +508,11 @@ function swoop(d,r){
   if(a<0)for(let j=0;j<10;j++)rect(40+(r.p.x-40)*j/10,y,5,3,'#ffba52');
 }
 function planted(d,r){
-  const ground=enemyFoot(r,46),a=d.age-d.delay;
-  if(a<.46&&!r.chase.active)villain(d.thrower,a<-.4?'chase':'throw',a<-.4?r.t:a+.4,46,ground);
-  if(a<0){star(69,ground-50,5,gold);return}
+  const a=d.age-d.delay,origin=d.origin??r.chase.x+22;
+  const ground=enemyFoot(r,origin-22);
+  if(a<0){star(origin,ground-50,5,gold);return}
   const q=clamp(a/d.travel,0,1),floor=surface(r,r.at(d.x));
-  const x=65+(d.x-65)*q,y=ground-45+(floor-ground+29)*q-272*q*(1-q);
+  const x=origin+(d.x-origin)*q,y=ground-45+(floor-ground+29)*q-272*q*(1-q);
   if(q<1){
     const marker=q>.65?images.targetHot:images.targetDim;
     if(marker.naturalWidth)c.drawImage(marker,Math.round(d.x)-18,Math.round(floor)-11);
@@ -522,7 +522,7 @@ function planted(d,r){
     rect(x-18,floor-3,36,3,'#fb2547');
     for(let j=0;j<3;j++)rect(x-15+j*13,floor-5-4*Math.sin(r.t*10+j),3,3,'#ff985b');
   }
-  const angle=Math.atan2(floor-ground+29-272*(1-2*q),d.x-65);
+  const angle=Math.atan2(floor-ground+29-272*(1-2*q),d.x-origin);
   if(!enemyShot(d.thrower,x,y,1,q<1,angle))projectile(d.object,x,y,1,q*6.28);
 }
 function aimEffect(d,r,a){
@@ -730,8 +730,8 @@ function drawRun(r,t,endAge){
   const p=r.p;
   const foot=Math.min(p.y-r.cam,screenY(r,r.at(p.x).y));
   const py=p.ground?surface(r,r.at(p.x)):jumpY(r,foot);
-  if(r.chapter&&!r.chase.active)drawBoss(r);
-  drawPursuit(r,py);
+  if(r.fighting)drawBoss(r);
+  else drawPursuit(r,py);
   if(r.jumpRing&&t-r.jumpRing.t<.24){
     const q=r.jumpRing,h=(t-q.t)/.24;
     c.globalAlpha=1-h;
@@ -787,23 +787,29 @@ function enemyFoot(r,x){
 function drawPursuit(r,py){
   const h=r.chase;
   if(!h.active&&h.x<=-36)return;
-  const blink=.76+.23*Math.cos(h.age*27);
+  const close=r.p.x-h.x<=78;
+  const attack=r.t-h.meleeAt,release=r.t-h.throwAt;
   c.save();
   if(h.active){
-    c.globalAlpha=blink;
-    const edge=c.createLinearGradient(0,0,70,0);
-    edge.addColorStop(0,'#ff283d88');edge.addColorStop(1,'#ff283d00');
-    rect(0,111,70,216,edge);rect(0,111,3,216,'#ff4254');
-    const warningY=clamp(py-82,119,231);
-    box(-3,warningY,65,19,ink,3);
-    box(-3,warningY+2,63,15,'#ba1c3f',2);
-    label('!  추격 주의',29,warningY+10,9,'#ffffff','center',0,57);
+    c.globalAlpha=.76+.23*Math.cos(h.age*(close?31:17));
+    const width=close?118:61;
+    const edge=c.createLinearGradient(0,0,width,0);
+    edge.addColorStop(0,close?'#ff143ea8':'#ff283d66');edge.addColorStop(1,'#ff283d00');
+    rect(0,63,width,258,edge);rect(0,63,3,258,'#ff4254');
+    const warningY=clamp(py-97,119,204);
+    box(3,warningY,66,19,ink,3);
+    box(5,warningY+2,62,15,close?'#f31a39':'#ba1c3f',2);
+    label(close?'!!  위험':'!  추격 주의',36,warningY+10,9,'#ffffff','center',0,57);
   }
   c.globalAlpha=1;
-  if(h.x>-30){
-    const foot=enemyFoot(r,h.x);
-    const attack=r.t-h.meleeAt;
-    if(attack<.78&&(h.active||r.p.safe>0))villain(h.actor,'melee',attack,h.x,foot);
+  if(h.x>-36){
+    const kick=clamp((r.t-h.kickAt)/.5,0,1);
+    const foot=enemyFoot(r,h.x)-36*Math.sin(kick*Math.PI);
+    if(kick<1){
+      c.translate(h.x,foot-34);c.rotate(-kick*2.6);c.translate(-h.x,34-foot);
+    }
+    if(release>=-.4&&release<.24)villain(h.actor,'throw',release+.4,h.x,foot);
+    else if(attack<.72)villain(h.actor,'melee',attack,h.x,foot);
     else villain(h.actor,'chase',r.t,h.x,foot);
   }
   c.restore();
@@ -984,13 +990,6 @@ function projectile(kind,x,y,dir=1,angle=0,age=0){
 function incoming(d,r){
   const rear=d.dir>0,edge=d.x;
   const y=d.lane??aimLane(r,d);
-  if(d.thrower&&!d.echo&&!r.chase.active){
-    const age=d.age-d.delay+.4;
-    if(age<.8){
-      const x=age<0?30+age*145:30-Math.max(0,age-.55)*270;
-      villain(d.thrower,age<0?'chase':'throw',age<0?r.t:age,x,enemyFoot(r,x));
-    }
-  }
   const f=clamp(d.age/d.delay,0,1);
   if(f<1){
     if(d.groundEffect){

@@ -23,6 +23,65 @@ const frames=(r,n,keys={})=>{
   }
 };
 for(const [id,event] of Object.entries(EVENTS))assert.equal(event.id,id,'preview GIF cache key');
+// Pursuit uses actual movement, independent of the frontier used for payouts.
+{
+  const r=make(),steps=[];
+  r.sound=name=>{if(name==='footfall')steps.push(r.t)};
+  frames(r,235);
+  const h=r.chase;
+  assert.ok(h.active&&h.x>0&&steps.length);
+  r.frontier+=500;
+  const x=h.x;
+  frames(r,8,{right:true});
+  assert.ok(!h.active&&h.x<x&&h.x>-36&&r.stalled>0);
+  frames(r,85,{right:true});
+  assert.equal(h.x,-36);
+}
+{
+  const r=make(),h=r.chase;
+  r.hit('shot','reaper');
+  frames(r,52);
+  assert.equal(h.actor,'reaper');
+  const gap=r.p.x-h.x;
+  assert.ok(h.active&&gap<100&&gap>60);
+  frames(r,126);
+  assert.equal(r.hp,2);
+  assert.ok(r.p.x-h.x<=33&&h.meleeAt<0);
+  frames(r,5);
+  r.hit('trap','reaper');
+  frames(r,50);
+  assert.ok(r.hp===1&&h.pressure===1&&h.meleeAt<0);
+  r.board('bull');
+  const x=h.x;
+  frames(r,10);
+  assert.ok(!h.active&&h.x<x-40);
+  frames(r,180);
+  assert.equal(h.x,-36);
+}
+{
+  const r=make(),h=r.chase;
+  frames(r,242);
+  const actor=h.actor;
+  r.villainAttack(actor);
+  frames(r,75);
+  assert.ok(h.active&&h.actor===actor&&h.throwAt>r.t&&h.throwAt-r.t<.4);
+  frames(r,30);
+  assert.ok(h.throwAt<r.t&&h.meleeAt<0&&r.hp===3);
+  frames(r,32);
+  const x=h.x;
+  r.perfectDodge();
+  frames(r,12);
+  assert.ok(!h.active&&h.x<x-30);
+}
+{
+  const r=new ChapterRun(null,()=>{},()=>{});
+  r.t=179.95;r.news=[];r.throws=[];r.nextBlessing=Infinity;
+  r.beats=r.beats.filter(b=>b.at>=180);
+  r.hit('shot');
+  frames(r,12);
+  assert.ok(r.fighting&&!r.chase.active&&r.chase.x===-36);
+}
+console.log('Pursuit, shared thrower, recovery, ride, perfect dodge and boss handoff passed');
 // A positive headline cannot be the source of a damaging object.
 for(const spec of Object.values(EVENTS)){
   const r=make(),cues=[];r.pursue=()=>{};r.sound=s=>cues.push(s);r.beginEvent(spec.id);

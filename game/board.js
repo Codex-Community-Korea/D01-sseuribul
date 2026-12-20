@@ -182,7 +182,7 @@ function hud(r){
   const spread=Math.max(25,Math.round(Math.abs(current.move)*3));
   const ticker='O '+o+'   H '+(Math.max(o,price)+spread)+'   L '+Math.max(1,Math.min(o,price)-spread)+'   C '+price;
   label(ticker,111,53,8,current.move>=0?gain:loss,'left',0,211);
-  const info=r.t<r.blessedUntil?'극락 ×10  '+Math.ceil(r.blessedUntil-r.t)+'s':r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
+  const info=r.t<r.blessedUntil?'극락 ×10  '+Math.ceil(r.blessedUntil-r.t)+'s':r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.chase.active?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
   label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
   rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
@@ -215,7 +215,6 @@ function chapterHud(r){
 }
 function drawBoss(r){
   const t=r.local,final=r.stage===3;
-  if(!final&&(t<110||t>=228))return;
   const now=r.dangers.find(d=>d.boss&&!d.echo&&d.age<d.delay+.41);
   const hurt=r.t-r.counterAt;
   const bottom=enemyFoot(r,final?58:52);
@@ -224,7 +223,7 @@ function drawBoss(r){
     const age=hot?now.age-now.delay+(now.melee?.38:.4):-1;
     const fly=final?clamp((t-168-delay)/2,0,1):0;
     if(fly>=1)return;
-    const arrive=final?clamp((t-delay)/1.4,0,1):clamp((t-110)/1.4,0,1);
+    const arrive=final?clamp((t-delay)/1.4,0,1):clamp((t-180)/1.4,0,1);
     x+=hot?9:0;x-=(1-arrive)*150+fly*210;
     y+=enemyFoot(r,x)-bottom;
     if(hurt<.24)x-=Math.sin(hurt*13)*9;

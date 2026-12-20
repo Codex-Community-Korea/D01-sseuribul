@@ -80,6 +80,7 @@ const audio=(()=>{
       case 'smash':
         tone(206,35,.26,.49,'sawtooth');tone(1,1,.18,.32,'noise');
         tone(660,1320,.12,.14,'square',.055);tone(1760,1760,.18,.1,'square',.135);break;
+      case 'footfall':tone(112,43,.095,.21,'triangle');tone(1,1,.042,.04,'noise');break;
       case 'pursuit':
         for(const wait of [0,.15]){
           tone(261,146,.16,.17,'square',wait);

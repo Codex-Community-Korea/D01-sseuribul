@@ -361,7 +361,7 @@ class Run {
   constructor(random=Math.random, sound=()=>{}) {
     this.duration=DURATION;this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
-    this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
+    this.resetChase();
     this.nextShot=2.4;this.shotCount=0;this.throwCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
     this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
     this.motionCue=0;this.coinPulse=0;this.shock=null;this.pickupAt=-10;
@@ -462,34 +462,106 @@ class Run {
     }
   }
   resetCombo(){this.combo=0;this.fever=0;this.mult=1}
-  pursue(dt){
-    const h=this.chase,p=this.p;
-    h.cooldown=Math.max(0,h.cooldown-dt);
-    if(h.active&&(p.safe>0||(p.x>159&&this.stalled===0))){
-      h.active=false;h.cooldown=.38;
-    }
-    if(!h.active&&h.cooldown<=0&&p.safe<=0&&(p.x<130||this.stalled>=1.25)){
-      h.active=true;h.age=0;h.meleeAt=-10;
-      h.actor=this.walk?['bear','pig','reaper'][Math.floor(this.r()*3)]:this.chapter?this.stageActor:['bear','pig','reaper'][h.count++%3];
+  resetChase(){
+    this.chase={x:-36,age:0,idle:0,active:false,cooldown:0,actor:'bear',count:0,
+      meleeAt:-10,throwAt:-10,hitAt:-10,kickAt:-10,nextStep:0,rushUntil:0,pressure:0};
+  }
+  startChase(impact=false,actor){
+    const h=this.chase;
+    if(this.fighting||this.mount||this.t<this.shieldUntil)return;
+    if(!h.active){
+      if(h.x<=-36&&this.t-h.throwAt>.26){
+        const roster=['bear','pig','reaper'];
+        h.actor=this.chapter?this.stageActor:roster.includes(actor)?actor:
+          roster[this.walk?Math.floor(this.r()*3):h.count++%3];
+      }
+      h.active=true;h.age=0;h.meleeAt=-10;h.nextStep=this.t;
       this.sound('pursuit');
     }
-    if(!h.active){
-      if(this.t-h.meleeAt>.55||!p.safe)h.x=Math.max(-36,h.x-dt*270);
+    if(impact){
+      h.pressure=this.t-h.hitAt<5?Math.min(2,h.pressure+1):0;
+      h.hitAt=this.t;h.rushUntil=this.t+.52;
+      h.meleeAt=-10;
+    }
+  }
+  isRearVillain(d){
+    return d.boss||d.thrower&&d.thrower!=='falcon';
+  }
+  pursue(dt){
+    const h=this.chase,p=this.p;
+    if(this.fighting){
+      if(h.active||h.x>-36)this.resetChase();
       return;
     }
-    h.age+=dt;
-    if(h.age<.32)return;
-    if(p.x-h.x<=75&&this.t-h.meleeAt>=.78)h.meleeAt=this.t;
+    const forward=this.axis>0&&p.vx>0&&!p.blocked&&p.bounce<=0;
+    h.idle=forward||this.mount||p.bounce>0?0:h.idle+dt;
+    h.cooldown=Math.max(0,h.cooldown-dt);
+    // The same body enters, winds up, releases each shot and falls back.
+    // Pre-boss volleys use this body too. Only full fights have a boss formation.
+    const shot=this.dangers.find(d=>this.isRearVillain(d)&&
+      d.age<d.delay+.24&&d.age>=d.delay-1);
+    if(shot){
+      h.actor=shot.boss||shot.thrower;
+      h.throwAt=this.t+shot.delay-shot.age-dt;
+      h.meleeAt=-10;
+    }
+    const throwing=this.t-h.throwAt<.24;
+    const rush=this.t<h.rushUntil;
+    if(this.mount||this.t<this.shieldUntil||forward&&!rush){
+      h.active=false;
+      if(p.bounce<=0)h.meleeAt=-10;
+    }else if(!h.active&&h.cooldown<=0&&p.safe<=0&&(p.x<130||h.idle>=1.25)){
+      this.startChase();
+    }
+    if(h.active)h.age+=dt;
+    if(throwing){
+      // Leave enough space between the hand and the runner for a full dodge.
+      const target=Math.max(-16,Math.min(Math.max(40,h.x),p.x-100));
+      h.x+=clamp(target-h.x,-300*dt,230*dt);
+      return;
+    }
+    if(!h.active){
+      const retreat=this.t-h.kickAt<.55?520:this.t-this.perfectAt<.42?330:148;
+      if(this.t-h.meleeAt>.55)h.x=Math.max(-36,h.x-dt*retreat);
+      return;
+    }
+    if(!rush&&h.age<.32)return;
+    const gap=p.x-h.x;
+    if(h.x>-18&&this.t>=h.nextStep){
+      this.sound('footfall');
+      h.nextStep=this.t+clamp(gap/530,.105,.29);
+    }
+    // A hit closes the gap even during invulnerability. Never chain damage.
+    if(rush){
+      const target=p.x-(86-h.pressure*21);
+      h.x+=clamp(target-h.x,0,550*dt);
+      h.x=Math.min(p.x-32,h.x);
+      return;
+    }
+    if(p.safe<=0&&gap<=75&&this.t-h.meleeAt>=.78)h.meleeAt=this.t;
     h.x=Math.min(p.x-32,h.x+dt*Math.min(185,100+(h.age-.32)*175));
     if(this.t-h.meleeAt>=.38&&this.t-h.meleeAt<.46&&p.x-h.x<=33)this.hit('chaser');
   }
+  perfectDodge(){
+    this.perfectAt=this.t;
+    const h=this.chase;
+    h.active=false;h.meleeAt=-10;h.rushUntil=0;h.cooldown=.45;
+    h.hitAt=-10;h.pressure=0;
+  }
   board(ride){
+    const h=this.chase;
+    if(h.x>-36&&!this.fighting){
+      h.kickAt=this.t;h.active=false;h.rushUntil=0;h.meleeAt=h.throwAt=-10;
+      this.dangers=this.dangers.filter(d=>d.age>=d.delay||!this.isRearVillain(d));
+      this.burst(h.x,this.at(h.x).y-30,'#ffda42',12,120);
+      this.sound('smash');
+    }
     if(this.walk||this.chapter)this.nextRideAt=Math.max(this.nextRideAt,this.t+38);
     this.mount={ride,left:this.chapter||this.walk?5.4:7,started:this.t};
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
     this.pop(this.p.x,this.p.y-74,rides[ride].name+' 무적!');
   }
-  hit(kind){
+  hit(kind,actor){
     const p=this.p;
     if(this.ascension||p.safe>0)return;
     if(this.mount||this.t<this.shieldUntil){
@@ -511,10 +583,14 @@ class Run {
     this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',10,138);
     this.pop(p.x,p.y-52,kind==='tax'?'−9% · 하트 −1':loss?'-'+Math.round(loss*100)+'%':'하트 −1','#ff748e');
     if(kind==='chaser'){
+      this.chase.active=false;this.chase.cooldown=.55;
       // Launch from contact. Keep wall collision and steering during recovery.
       p.bounce=.36;p.vy=-512;p.vx=142;p.ground=false;
       p.coyote=0;p.air=true;p.blocked=false;
-    } else {p.vx=-145; p.vy=-190; p.ground=false}
+    } else {
+      this.startChase(true,actor);
+      p.vx=-145; p.vy=-190; p.ground=false;
+    }
     if(this.hp===0)this.finish('out');
     else if(this.hp===1)this.sound('pulse');
   }
@@ -723,13 +799,13 @@ class Run {
   }
   ascend(){
     const actors=new Set(this.dangers.map(d=>d.thrower||d.boss).filter(Boolean));
-    if(this.chase.active)actors.add(this.chase.actor);
+    if(this.chase.x>-36)actors.add(this.chase.actor);
     this.ascension={age:0,variant:Math.floor(Math.random()*3),coin:this.gift.coin,actors:[...actors]};
     this.gift=null;this.event=this.mount=this.returnShot=this.dove=null;
     this.shock=this.smashFX=this.landingFX=this.jumpRing=null;
     this.extraJump=false;this.freeze=this.flash=this.shake=0;
     this.dangers=[];this.passedShots=[];this.pull=[];this.fx=[];
-    this.chase.active=false;this.chase.x=-36;
+    this.resetChase();
     for(const b of this.tiles)b.wired=b.cracked=0;
     this.sound('blessing');
   }
@@ -1273,6 +1349,7 @@ class Run {
     if(d.age<d.delay)return true;
     if(d.world==null){
       this.sound('throw');
+      d.origin=this.chase.x+22;
       const goal=this.scroll+this.p.x+this.cruise*(d.travel+.72);
       const index=Math.floor(goal/TILE);
       this.fill(index+1);
@@ -1290,7 +1367,7 @@ class Run {
       this.burst(d.x,floor.y,'#ff713c',9,76);
     }
     if(Math.abs(d.x-this.p.x)<(this.mount?34:19)&&Math.abs(this.p.y-floor.y)<26){
-      if(this.mount)this.smash(d);else this.hit('trap');
+      if(this.mount)this.smash(d);else this.hit('trap',d.thrower);
       return false;
     }
     if(d.x<this.p.x-25){
@@ -1330,7 +1407,7 @@ class Run {
       return d.x>-62;
     }
     if(dx>52&&!d.cleared){
-      d.cleared=true;this.chain(3);this.perfectAt=this.t;
+      d.cleared=true;this.chain(3);this.perfectDodge();
       this.sound('dodge');this.dodgeReward(d);
     }
     return d.x>-62;
@@ -1347,10 +1424,7 @@ class Run {
       }
       d.x=d.world-this.scroll;
     }
-    if(d.age<d.delay){
-      if(d.thrower&&d.thrower!=='falcon'&&this.chase.active){d.x=-15}
-      return true;
-    }
+    if(d.age<d.delay)return true;
     if(d.lane==null){
       if(d.groundEffect){
         // The tape reacts to the prop itself, before its bounce reaches the runner.
@@ -1361,6 +1435,7 @@ class Run {
         this.burst(d.x,d.landY,'#fff0a3',10,104);
       }
       const actor=d.thrower||d.boss;
+      if(!this.fighting&&this.isRearVillain(d))d.x=this.chase.x+22;
       d.lane=aimLane(this,d);
       d.arc=d.mode==='dive'?0:d.object==='earbuds'?31:actor==='pig'?32:actor==='reaper'?12:actor==='bear'?5:0;
       d.duration=d.travel??(.72-Math.min(this.t,120)*.00125);
@@ -1388,7 +1463,7 @@ class Run {
     const radius=d.slide?7:d.thrower==='bear'||d.boss==='bear'?12:9;
     if(Math.abs(dx)<(this.mount?39:18)&&(this.mount||contactHeight(this,y,radius))){
       if(this.mount)this.smash(d);
-      else if(!p.safe)this.hit('shot');
+      else if(!p.safe)this.hit('shot',d.thrower||d.boss);
       return false;
     }
     if(Math.abs(dx)<22&&contactHeight(this,y,radius+14))d.close=true;
@@ -1396,7 +1471,7 @@ class Run {
       d.speed*=pace;
       this.letPass(d);
       this.chain(d.close?3:1);this.sound('dodge');
-      if(d.close)this.perfectAt=this.t;
+      if(d.close)this.perfectDodge();
       this.dodgeReward(d);
       this.pop(p.x,p.y-50,d.close?'PERFECT!':'회피!','#96ffff');
       return false;
@@ -1491,7 +1566,7 @@ class Run {
           d.done=true;this.hit('laser');
         }
         if(age<.105)return true;
-        if(!d.done){this.chain();this.sound('dodge');this.perfectAt=this.t}
+        if(!d.done){this.chain();this.sound('dodge');this.perfectDodge()}
         return false;
       }
       if(d.kind==='hammerFall'){
@@ -1541,7 +1616,7 @@ class Run {
       if((phone&&d.x<p.x-38)||(!phone&&a>.21)){
         if(!d.done&&!this.end){
           if(phone){this.letPass(d);this.dodgeReward(d)}
-          if(d.close)this.perfectAt=this.t;
+          if(d.close)this.perfectDodge();
           this.chain(d.close?3:1); this.sound('dodge');
           this.pop(p.x,p.y-46,d.close?'PERFECT!':'DODGE!','#87ffff');
         }
@@ -1751,6 +1826,7 @@ const audio=(()=>{
       case 'smash':
         tone(206,35,.26,.49,'sawtooth');tone(1,1,.18,.32,'noise');
         tone(660,1320,.12,.14,'square',.055);tone(1760,1760,.18,.1,'square',.135);break;
+      case 'footfall':tone(112,43,.095,.21,'triangle');tone(1,1,.042,.04,'noise');break;
       case 'pursuit':
         for(const wait of [0,.15]){
           tone(261,146,.16,.17,'square',wait);
@@ -2540,11 +2616,11 @@ function swoop(d,r){
   if(a<0)for(let j=0;j<10;j++)rect(40+(r.p.x-40)*j/10,y,5,3,'#ffba52');
 }
 function planted(d,r){
-  const ground=enemyFoot(r,46),a=d.age-d.delay;
-  if(a<.46&&!r.chase.active)villain(d.thrower,a<-.4?'chase':'throw',a<-.4?r.t:a+.4,46,ground);
-  if(a<0){star(69,ground-50,5,gold);return}
+  const a=d.age-d.delay,origin=d.origin??r.chase.x+22;
+  const ground=enemyFoot(r,origin-22);
+  if(a<0){star(origin,ground-50,5,gold);return}
   const q=clamp(a/d.travel,0,1),floor=surface(r,r.at(d.x));
-  const x=65+(d.x-65)*q,y=ground-45+(floor-ground+29)*q-272*q*(1-q);
+  const x=origin+(d.x-origin)*q,y=ground-45+(floor-ground+29)*q-272*q*(1-q);
   if(q<1){
     const marker=q>.65?images.targetHot:images.targetDim;
     if(marker.naturalWidth)c.drawImage(marker,Math.round(d.x)-18,Math.round(floor)-11);
@@ -2554,7 +2630,7 @@ function planted(d,r){
     rect(x-18,floor-3,36,3,'#fb2547');
     for(let j=0;j<3;j++)rect(x-15+j*13,floor-5-4*Math.sin(r.t*10+j),3,3,'#ff985b');
   }
-  const angle=Math.atan2(floor-ground+29-272*(1-2*q),d.x-65);
+  const angle=Math.atan2(floor-ground+29-272*(1-2*q),d.x-origin);
   if(!enemyShot(d.thrower,x,y,1,q<1,angle))projectile(d.object,x,y,1,q*6.28);
 }
 function aimEffect(d,r,a){
@@ -2762,8 +2838,8 @@ function drawRun(r,t,endAge){
   const p=r.p;
   const foot=Math.min(p.y-r.cam,screenY(r,r.at(p.x).y));
   const py=p.ground?surface(r,r.at(p.x)):jumpY(r,foot);
-  if(r.chapter&&!r.chase.active)drawBoss(r);
-  drawPursuit(r,py);
+  if(r.fighting)drawBoss(r);
+  else drawPursuit(r,py);
   if(r.jumpRing&&t-r.jumpRing.t<.24){
     const q=r.jumpRing,h=(t-q.t)/.24;
     c.globalAlpha=1-h;
@@ -2819,23 +2895,29 @@ function enemyFoot(r,x){
 function drawPursuit(r,py){
   const h=r.chase;
   if(!h.active&&h.x<=-36)return;
-  const blink=.76+.23*Math.cos(h.age*27);
+  const close=r.p.x-h.x<=78;
+  const attack=r.t-h.meleeAt,release=r.t-h.throwAt;
   c.save();
   if(h.active){
-    c.globalAlpha=blink;
-    const edge=c.createLinearGradient(0,0,70,0);
-    edge.addColorStop(0,'#ff283d88');edge.addColorStop(1,'#ff283d00');
-    rect(0,111,70,216,edge);rect(0,111,3,216,'#ff4254');
-    const warningY=clamp(py-82,119,231);
-    box(-3,warningY,65,19,ink,3);
-    box(-3,warningY+2,63,15,'#ba1c3f',2);
-    label('!  추격 주의',29,warningY+10,9,'#ffffff','center',0,57);
+    c.globalAlpha=.76+.23*Math.cos(h.age*(close?31:17));
+    const width=close?118:61;
+    const edge=c.createLinearGradient(0,0,width,0);
+    edge.addColorStop(0,close?'#ff143ea8':'#ff283d66');edge.addColorStop(1,'#ff283d00');
+    rect(0,63,width,258,edge);rect(0,63,3,258,'#ff4254');
+    const warningY=clamp(py-97,119,204);
+    box(3,warningY,66,19,ink,3);
+    box(5,warningY+2,62,15,close?'#f31a39':'#ba1c3f',2);
+    label(close?'!!  위험':'!  추격 주의',36,warningY+10,9,'#ffffff','center',0,57);
   }
   c.globalAlpha=1;
-  if(h.x>-30){
-    const foot=enemyFoot(r,h.x);
-    const attack=r.t-h.meleeAt;
-    if(attack<.78&&(h.active||r.p.safe>0))villain(h.actor,'melee',attack,h.x,foot);
+  if(h.x>-36){
+    const kick=clamp((r.t-h.kickAt)/.5,0,1);
+    const foot=enemyFoot(r,h.x)-36*Math.sin(kick*Math.PI);
+    if(kick<1){
+      c.translate(h.x,foot-34);c.rotate(-kick*2.6);c.translate(-h.x,34-foot);
+    }
+    if(release>=-.4&&release<.24)villain(h.actor,'throw',release+.4,h.x,foot);
+    else if(attack<.72)villain(h.actor,'melee',attack,h.x,foot);
     else villain(h.actor,'chase',r.t,h.x,foot);
   }
   c.restore();
@@ -3016,13 +3098,6 @@ function projectile(kind,x,y,dir=1,angle=0,age=0){
 function incoming(d,r){
   const rear=d.dir>0,edge=d.x;
   const y=d.lane??aimLane(r,d);
-  if(d.thrower&&!d.echo&&!r.chase.active){
-    const age=d.age-d.delay+.4;
-    if(age<.8){
-      const x=age<0?30+age*145:30-Math.max(0,age-.55)*270;
-      villain(d.thrower,age<0?'chase':'throw',age<0?r.t:age,x,enemyFoot(r,x));
-    }
-  }
   const f=clamp(d.age/d.delay,0,1);
   if(f<1){
     if(d.groundEffect){
@@ -3883,7 +3958,7 @@ function hud(r){
   const spread=Math.max(25,Math.round(Math.abs(current.move)*3));
   const ticker='O '+o+'   H '+(Math.max(o,price)+spread)+'   L '+Math.max(1,Math.min(o,price)-spread)+'   C '+price;
   label(ticker,111,53,8,current.move>=0?gain:loss,'left',0,211);
-  const info=r.t<r.blessedUntil?'극락 ×10  '+Math.ceil(r.blessedUntil-r.t)+'s':r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
+  const info=r.t<r.blessedUntil?'극락 ×10  '+Math.ceil(r.blessedUntil-r.t)+'s':r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.chase.active?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
   label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
   rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
@@ -3916,7 +3991,6 @@ function chapterHud(r){
 }
 function drawBoss(r){
   const t=r.local,final=r.stage===3;
-  if(!final&&(t<110||t>=228))return;
   const now=r.dangers.find(d=>d.boss&&!d.echo&&d.age<d.delay+.41);
   const hurt=r.t-r.counterAt;
   const bottom=enemyFoot(r,final?58:52);
@@ -3925,7 +3999,7 @@ function drawBoss(r){
     const age=hot?now.age-now.delay+(now.melee?.38:.4):-1;
     const fly=final?clamp((t-168-delay)/2,0,1):0;
     if(fly>=1)return;
-    const arrive=final?clamp((t-delay)/1.4,0,1):clamp((t-110)/1.4,0,1);
+    const arrive=final?clamp((t-delay)/1.4,0,1):clamp((t-180)/1.4,0,1);
     x+=hot?9:0;x-=(1-arrive)*150+fly*210;
     y+=enemyFoot(r,x)-bottom;
     if(hurt<.24)x-=Math.sin(hurt*13)*9;
@@ -4158,7 +4232,7 @@ class ChapterRun extends Run{
     this.p.safe=this.p.bounce=this.p.buffer=this.p.squash=0;this.p.blocked=false;
     this.scroll=0;this.frontier=182;this.stalled=0;this.cam=254-HORIZON;
     this.market=5;this.revealed=-1;this.tiles=[];this.lifts=[];this.loot=[];this.dangers=[];this.passedShots=[];
-    this.chase.active=false;this.chase.x=-36;this.chase.cooldown=0;this.chase.meleeAt=-10;
+    this.resetChase();
     this.mount=this.event=this.returnShot=this.jumpRing=null;this.extraJump=false;
     this.shock=this.smashFX=this.landingFX=null;this.pickupAt=-10;
     this.fx=[];this.regime=0;this.streak=0;this.resetCombo();
@@ -4193,10 +4267,6 @@ class ChapterRun extends Run{
         this.loot.push({x,y:y-23,type:heal?'heart':this.local>=228?'cash':'coin'});
     }
   }
-  pursue(dt){
-    if(!this.fighting&&this.local<176&&(this.beats[0]?.at??240)-this.local>2)super.pursue(dt);
-    else {this.chase.active=false;this.chase.x=-36}
-  }
   hit(kind){
     const hp=this.hp;
     super.hit(kind);
@@ -4210,7 +4280,6 @@ class ChapterRun extends Run{
     const d=this.dangers.at(-1);
     Object.assign(d,{boss:actor,travel:.62,delay:Math.max(.01,at-this.local-.62),
       slide,double:kind==='double',x:68,echo:beat.echo,melee:false,mode:kind});
-    this.chase.active=false;this.chase.x=-36;
   }
   stageEvent(dt){
     const item=this.news[0];
@@ -4339,8 +4408,12 @@ class RandomWalk extends Run{
     return this.marketMove(i,prev);
   }
   events(dt){
-    if(this.t>=this.nextVillain&&!this.event&&!this.chase.active&&!this.dangers.length){
-      const actor=this.pickVillain();
+    if(this.t>=this.nextVillain&&!this.event&&!this.dangers.length){
+      this.pendingVillain??=this.pickVillain();
+    }
+    if(this.pendingVillain&&(this.chase.x<=-36&&!this.chase.active||this.pendingVillain===this.chase.actor)){
+      const actor=this.pendingVillain;
+      this.pendingVillain=null;
       if(actor==='dove')this.releaseDove();
       else this.villainAttack(actor);
       this.encounters++;
