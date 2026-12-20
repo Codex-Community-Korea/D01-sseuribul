@@ -8,7 +8,7 @@ class Run {
     this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
     this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
-    this.nextShot=2.4;this.shotCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
+    this.nextShot=2.4;this.shotCount=0;this.throwCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
     this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
     this.motionCue=0;this.coinPulse=0;this.shock=null;
     this.hp=3; this.principal=this.total=1000000; this.paid=0;
@@ -302,7 +302,10 @@ class Run {
   fire(object,rear,source=null,high=this.shotCount>0&&this.r()<.42){
     this.shotCount++;
     const dir=rear?1:-1;
-    this.dangers.push({kind:'shot',object,dir,high,x:rear?-15:607,age:0,
+    const thrower=rear&&!source&&!this.chase.active&&this.p.x>145?
+      ['bear','pig','reaper'][this.throwCount++%3]:null;
+    if(thrower)object={bear:'sell',pig:'bag',reaper:'skull'}[thrower];
+    this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:607,age:0,
       delay:rear?.86:.68,source, speed:0});
     this.sound(rear?'rear':'incoming');
   }
@@ -419,6 +422,7 @@ class Run {
     }
     const p=this.p;
     this.dangers=this.dangers.filter(d=>{
+      if(this.end)return true;
       d.age+=dt;
       if(d.kind==='shot')return this.updateShot(d,dt);
       const a=d.age-d.delay, phone=d.kind==='phone';

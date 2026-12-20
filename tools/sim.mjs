@@ -6,9 +6,24 @@ const {Run,STEP,TILE,EVENTS,rides}=vm.runInNewContext(catalog+'\n'+readFileSync(
 function create(seed=47){
   return new Run(()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
 }
+const audit=process.argv.includes('--qa');
+const firstSeed=audit?1001:1;
+const summary=[],damage={},visits={},cities={};
+let ticks=0;
+const start=performance.now();
 function simulate(seed,mode){
   const r=create(seed);
-  let blocked=0,hit=0,fever=0,n=0;
+  let blocked=0,hit=0,fever=0,n=0,held=false,random=seed+9870;
+  let stuck=0,maxStuck=0,finals=0,finalTotal;
+  const stats=visits[mode]??={jumps:0,flaps:0,fevers:0,breaks:0,bull:0,limo:0,carpet:0,rocket:0};
+  r.sound=name=>{
+    if(name==='out'||name==='clear'){finals++;finalTotal=r.total}
+    if(name==='fever')stats.fevers++;
+    if(name==='jump'||name==='double'){
+      stats.jumps++;
+      if(r.mount?.ride==='carpet')stats.flaps++;
+    }
+  };
   for(;n<16000&&!r.end;n++){
     const p=r.p;
     const wall=r.at(p.x+36).y<p.y-8||p.blocked;
@@ -16,13 +31,34 @@ function simulate(seed,mode){
     const shot=r.dangers.some(d=>d.kind==='shot'&&!d.high&&d.speed>0&&(p.x-d.x)*d.dir>0&&(p.x-d.x)*d.dir<d.speed*.21);
     const beam=r.dangers.find(d=>['beam','tax'].includes(d.kind)&&Math.abs(p.x-d.x)<38);
     const smart=mode==='smart';
-    if(smart&&((p.ground&&(wall||phone||shot))||(!p.ground&&p.air&&wall&&p.vy>-80)))r.jump();
-    if(mode==='tap'&&n%65===0)r.jump();
-    const hp=r.hp,market=r.market;
-    r.step(STEP,{hold:mode!=='idle',right:mode!=='idle'&&!(smart&&beam?.x>p.x+10),left:smart&&beam?.x>p.x+10});
-    if(r.hp<hp)hit++;
+    // Generate physical press/release edges. A held Space never repeats by itself.
+    const air=p.air||r.mount?.ride==='carpet';
+    const wantJump=(p.ground&&(wall||phone||shot))||(!p.ground&&air&&wall&&p.vy>-80);
+    const press=smart&&wantJump&&!held;
+    let hold=mode==='hold'||(mode==='tap'&&n%65<30);
+    if(smart)hold=press||r.mount?.ride==='rocket'||(held&&!p.ground&&p.vy<-100);
+    if(mode==='random')hold=n%18?held:((random=Math.imul(random,1664525)+1013904223>>>0)/4294967296)<.5;
+    if(hold&&!held)r.jump();
+    held=hold;
+    const hp=r.hp,market=r.market,ride=r.mount;
+    const city=Math.floor(r.t/18)%2?'NY':'Seoul';
+    const totals=cities[city]??={steps:0,hits:0,feverSteps:0,stalls:0};
+    totals.steps++;
+    r.step(STEP,{hold,right:mode!=='idle'&&!(smart&&beam?.x>p.x+10),left:smart&&beam?.x>p.x+10});
+    if(ride!==r.mount&&r.mount)stats[r.mount.ride]++;
+    if(r.hp<hp){
+      hit++;totals.hits++;
+      const kind=r.shock?.kind||'unknown';
+      const losses=damage[mode]??={};
+      losses[kind]=(losses[kind]??0)+1;
+    }
+    if(r.fever>0)totals.feverSteps++;
+    if(p.blocked)totals.stalls++;
+    stuck=p.blocked?stuck+1:0;
+    maxStuck=Math.max(maxStuck,stuck);
     if(p.blocked)blocked++;
     if(r.fever>0)fever++;
+    if(mode==='idle')assert.equal(r.principal,1000000,'idle income');
     assert.ok(Number.isFinite(r.total)&&Number.isFinite(p.y));
     assert.ok(p.y<=r.at(p.x).y+.05,'embedded in wall');
     assert.ok(r.hp>=0&&r.hp<=3);
@@ -30,7 +66,10 @@ function simulate(seed,mode){
     assert.ok(r.total===r.principal+r.profit);
   }
   assert.ok(r.end);
-  return [r.t,r.total,hit,blocked/120,fever/120,r.peak];
+  assert.equal(finals,1);assert.equal(finalTotal,r.total);
+  r.step(STEP,{right:true});assert.equal(finals,1);assert.equal(finalTotal,r.total);
+  ticks+=n;stats.breaks+=r.breaks;
+  return [r.t,r.total,hit,blocked/120,fever/120,r.peak,maxStuck/120,Number(r.end==='clear')];
 }
 for(const id of Object.keys(EVENTS)){
   const r=create();r.beginEvent(id);r.p.safe=10;for(let i=0;i<610;i++)r.step(STEP);
@@ -39,10 +78,23 @@ for(const id of Object.keys(EVENTS)){
 const a=create();a.hit('chaser');a.hit('phone');assert.equal(a.hp,2);
 const b=create();b.chain(30);assert.equal(b.mult,10);b.hit('beam');assert.equal(b.hp,3);assert.equal(b.mult,1);assert.equal(b.total,850000);
 const z=create();z.jump();z.step(STEP,{hold:true});assert.ok(z.p.vy<0);z.jump();z.step(STEP);assert.equal(z.p.air,false);
-for(const mode of ['idle','tap','smart']){
-  const list=Array.from({length:32},(_,i)=>simulate(i+1,mode));
-  console.log(mode,'clears',list.filter(a=>a[0]===120).length,'time, money, hits, blocked sec, fever sec, peak');
-  console.table(['min','median','max'].map((name,k)=>list[0].map((_,i)=>+list.map(a=>a[i]).sort((a,b)=>a-b)[[0,16,31][k]].toFixed(1))));
+for(const mode of (audit?['idle','hold','tap','random','smart']:['idle','tap','smart'])){
+  const list=Array.from({length:32},(_,i)=>simulate(i+firstSeed,mode));
+  const median=i=>list.map(a=>a[i]).sort((a,b)=>a-b).slice(15,17).reduce((a,b)=>a+b)/2;
+  summary.push({mode,plays:list.length,clears:list.filter(v=>v[7]).length,seconds:+median(0).toFixed(1),
+    balance:Math.round(median(1)),hits:median(2),blocked:+median(3).toFixed(1),fever:+median(4).toFixed(1),
+    maxBlock:+Math.max(...list.map(v=>v[6])).toFixed(2)});
+}
+console.log('Seed start',firstSeed,'ticks',ticks,'steps/s',Math.round(ticks*1000/(performance.now()-start)));
+console.table(summary);
+console.table(damage);
+console.table(visits);
+console.table(cities);
+if(audit){
+  const smart=summary.at(-1);
+  for(const row of summary.slice(0,3))assert.equal(row.clears,0,row.mode+' bypassed timing');
+  assert.ok(smart.clears>0&&smart.seconds>summary.find(s=>s.mode==='random').seconds);
+  for(const metric of Object.values(visits.smart))assert.ok(metric>0);
 }
 // Movement stress: long left holds during invulnerability used to push the ant offscreen.
 for(let i=0;i<12;i++){
@@ -259,3 +311,33 @@ while(counter.t<3&& !counter.event?.replyUntil)counter.step(STEP,{right:true});
 assert.ok(counter.breaks>0&&counter.event.replyUntil>counter.event.age);
 assert.ok(counter.event.reply.includes('전화'));
 console.log('Post-run stop, jump heights and portrait response passed',heights);
+
+// A fatal vertical strike and a breakable projectile can share a physics tick.
+const lethal=create();
+lethal.hp=1;lethal.board('bull');
+let settled;
+lethal.sound=name=>{if(name==='out')settled=lethal.total};
+lethal.dangers=[
+  {kind:'tax',x:182,age:1,delay:1},
+  {kind:'shot',x:182,age:1,delay:1,speed:120,dir:1}
+];
+lethal.step(STEP,{right:true});
+assert.equal(lethal.end,'out');
+assert.equal(lethal.total,settled);
+assert.equal(lethal.combo,0);assert.equal(lethal.breaks,0);
+const volleys=create();
+for(const actor of ['bear','pig','reaper']){
+  volleys.fire('sell',true);
+  const shot=volleys.dangers.pop();
+  assert.equal(shot.thrower,actor);
+  assert.ok(shot.x>0&&shot.x<volleys.p.x);
+  shot.age=shot.delay-STEP;volleys.updateShot(shot,STEP);
+  assert.equal(shot.speed,0);
+  shot.age=shot.delay;volleys.updateShot(shot,STEP);
+  assert.ok(shot.speed>0);
+}
+volleys.fire('sell',true,EVENTS.call);
+assert.equal(volleys.dangers.pop().thrower,null);
+volleys.chase.active=true;volleys.fire('sell',true);
+assert.equal(volleys.dangers.pop().thrower,null);
+console.log('Fatal simultaneous impact and all three rear throwers passed');
