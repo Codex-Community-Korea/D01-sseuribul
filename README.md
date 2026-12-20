@@ -73,4 +73,4 @@
 
 ### 캐릭터 시트 갱신
 
-팀 원본 시트를 교체했을 때만 개발 환경에 `pngjs@7`을 설치한 뒤 `node tools/pack-players.cjs`로 세 캐릭터의 사용 프레임을 묶습니다. 탈것 v2 원본을 바꿨다면 `node tools/pack-mounts.cjs`로 동작 시트와 탑승 좌표를 갱신합니다. 이어서 `node tools/build.mjs`로 단일 실행본을 만듭니다.
+팀 원본 시트를 교체했을 때만 개발 환경에 `pngjs@7`을 설치한 뒤 `node tools/pack-players.cjs`로 세 캐릭터의 사용 프레임을 묶습니다. 이어서 `node tools/build.mjs`로 단일 실행본을 만듭니다.

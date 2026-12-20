@@ -1,4 +1,0 @@
-﻿황소 표정 레이어
-
-셀 160×192px, 4열×4행입니다. 시장 상태 12개 뒤에 hit·cheer·despair·knockdown 순서입니다.
-목록과 각 셀 위치는 expressions.json에 있습니다. 몸의 head_track 위치에 합성하거나 완성 시트의 상태 행을 사용합니다.

@@ -4,11 +4,11 @@ const assets={
   limo:'assets/mounts/리무진/리무진.png',
   rocket:'assets/mounts/로켓/로켓.png',
   carpet:'assets/mounts/지폐양탄자/지폐양탄자.png',
-  bull_mount:'assets/playable/bull_mount.png',
-  rocket_mount:'assets/playable/rocket_mount.png',
-  carpet_mount:'assets/playable/carpet_mount.png',
-  limo_mount:'assets/playable/limo_mount.png',
-  limo_front:'assets/playable/limo_front.png',
+  bull_move:'assets/mounts/animations-v1/bull/move.png',
+  rocket_move:'assets/mounts/animations-v1/rocket/move.png',
+  carpet_move:'assets/mounts/animations-v1/carpet/move.png',
+  limo_move:'assets/mounts/animations-v1/limousine/move.png',
+  limo_front:'assets/mounts/animations-v1/limousine/foreground.png',
   vulture_drop:'assets/villains/vulture/money_drop_sheet.png',
   vulture_dive:'assets/villains/vulture/talon_dive_sheet.png',
   bear_chase:'assets/villains/bear/chase_sheet.png',
@@ -32,7 +32,7 @@ async function warmArt(){
     if(!key.includes('_')&&!rides[key])continue;
     try{
       await img.decode();
-      if(key.endsWith("_mount")||key==="limo_front")continue;
+      if(key.endsWith("_move")||key==="limo_front")continue;
       const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
       for(const size of sizes){
         const h=size*3*(rides[key]?1:2);
