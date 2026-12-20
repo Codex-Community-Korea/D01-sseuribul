@@ -24,17 +24,12 @@ function blankCandle(x,t,j,r,progress){
   c.restore();
 }
 function chartGrid(r){
-  const tint=c.createLinearGradient(0,90,0,360);
-  tint.addColorStop(0,'#08122c18');tint.addColorStop(.46,'#040e2c75');tint.addColorStop(1,'#03081bea');
-  rect(0,88,W,272,tint);
-  for(let j=0;j<W+TILE;j+=TILE)rect(j-Math.floor(r.scroll%TILE),88,1,256,'#e1edff1c');
+  const tint=c.createLinearGradient(0,62,0,H);
+  tint.addColorStop(0,'#07112c12');tint.addColorStop(.5,'#06132d5c');tint.addColorStop(1,'#02071947');
+  rect(0,62,W,H-62,tint);
   const phase=((r.cam%40)+40)%40;
-  for(let y=120-phase;y<360;y+=40){
-    rect(0,y,640,1,'#e1edff2a');
-    if(Math.abs(y-screenY(r,r.tiles[r.market].y))<18||y>350||y<96)continue;
-    rect(599,y-6,41,12,'#0f1c42c9');
-    label((70000-Math.round((r.cam+y-240)*25)).toLocaleString('ko-KR'),636,y,8,'#e1efff','right');
-  }
+  for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff24');
+  for(let j=0;j<W+TILE*3;j+=TILE*3)rect(j-Math.floor(r.scroll%(TILE*3)),62,1,H-62,'#dae5ff0c');
 }
 function tape(r){
   const current=r.tiles[r.market];
@@ -42,18 +37,20 @@ function tape(r){
   const shade=up?'#ed243d':'#1066eb';
   const price=70000-Math.round((current.y-240)*25);
   const row=Math.min(317,Math.round(screenY(r,current.y)));
-  for(let x=0;x<595;x+=5)rect(x,row,2,1,up?'#ff7486':'#70caff');
+  rect(591,62,49,H-62,'#0a1426');rect(591,62,1,H-62,'#354660');
+  const phase=((r.cam%40)+40)%40;
+  for(let y=120-phase;y<355;y+=40){
+    if(Math.abs(y-row)<15)continue;
+    rect(592,y,4,1,'#496181');
+    digits((70000-Math.round((r.cam+y-240)*25)).toLocaleString('ko-KR'),636,y,1.08,'#99afc9',38,'right');
+  }
+  for(let x=0;x<591;x+=5)rect(x,row,2,1,up?'#ff7486':'#70caff');
   box(591,row-9,49,18,ink);rect(593,row-7,47,14,shade);
-  label(price.toLocaleString('ko-KR'),616,row,10,'#fff');
-  const name=cityIndex(r.t,18)?'NEW YORK':'SEOUL';
-  panel(10,89,145,19);
-  label(name,17,99,8,'#d8edff','left');
-  label('개미전자',88,99,8,white);
-  label(up?'▲ 상승':'▼ 하락',149,99,8,up?'#ff8b89':'#6ac2ff','right');
+  digits(price.toLocaleString('ko-KR'),616,row,1.25,'#fff',42,'center');
 }
 
 // The top is the landing price. Scale each body by its own movement instead
-// of extruding a column down to the volume panel.
+// of extruding a column down to the bottom of the screen.
 function bodyHeight(tile,y,progress){
   const amplitude=Math.abs(tile.move);
   const target=clamp(6+amplitude*1.03,10,97);

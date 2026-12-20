@@ -157,7 +157,7 @@ function skylineScene(k,offset,time,running){
     return;
   }
   c.drawImage(k?sunset:sky,0,0);
-  c.save();if(k)c.globalAlpha=.24;
+  c.save();c.globalAlpha=k?.20:.085;
   scrollLayer(clouds,time*2.8);c.restore();
   scrollLayer(blocks[0],offset*.06);
   if(k)rect(0,156,W,210,'#cc585982');
@@ -168,6 +168,7 @@ function skylineScene(k,offset,time,running){
   c.save();c.translate(0,66);
   scrollLayer(blocks[1],offset*.16);scrollLayer(blocks[2],offset*.32);c.restore();
   if(k)rect(0,213,W,150,'#3511474b');
+  else rect(0,0,W,H,'#07112d2b');
 }
 const blendLayer=layer(W,H,()=>{});
 function city(offset,time,period=18){

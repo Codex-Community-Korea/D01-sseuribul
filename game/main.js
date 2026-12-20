@@ -19,7 +19,7 @@ function enter(next){
   else{
     const y=state==='title'?171:state==='paused'?196:251;
     place('play',239,y,162,37);
-    $('play').ariaLabel=state==='title'?'게임 시작':state==='paused'?'계속하기':'다시 도전';
+    $('play').ariaLabel=state==='title'?'매수 시작':state==='paused'?'계속하기':'다시 도전';
     if(state!=='title')place('home',260,y+41,120,23);
     portrait.hidden=true;
   }
