@@ -412,13 +412,21 @@ function rider(r,py,frame){
   const id=mount.ride,meta=rides[id];
   const bob=p.ground?Math.sin(r.stride*12)*1.5:0;
   const y=py+bob;
-  if(id==='rocket'&&!p.ground){
-    rect(p.x-55,y-14,35,3,'#ff8138');rect(p.x-48,y-11,25,3,gold);
+  c.save();
+  if(id==='rocket'||id==='carpet'){
+    const pitch=clamp(p.vy/1700,-.18,.16);
+    c.translate(p.x,y-meta.seat);c.rotate(pitch);c.translate(-p.x,meta.seat-y);
+  }
+  if(id==='rocket'&&mount.thrust){
+    const length=17+Math.floor(4*Math.sin(t*58));
+    rect(p.x-35-length,y-16,length+8,6,'#ff8138');
+    rect(p.x-30-length,y-14,length+3,3,gold);
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
   if(id!=='limo')rideImage(id,p.x,y,meta.height);
   paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,56);
   if(id==='limo')rideImage(id,p.x,y,meta.height);
+  c.restore();
 }
 
 // Projectile art faces right. The throw, incoming pass and rebound share one sprite.

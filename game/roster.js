@@ -87,6 +87,6 @@ const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
 const rides={
   bull:{name:'황소',ability:'높은 단차 돌파',height:43,seat:32},
   limo:{name:'리무진',ability:'피격 1회 방어',height:44,seat:24},
-  rocket:{name:'로켓',ability:'3단 점프',height:40,seat:27},
-  carpet:{name:'지폐 양탄자',ability:'코인 자석',height:34,seat:17}
+  rocket:{name:'로켓',ability:'꾹 눌러 상승',height:40,seat:27},
+  carpet:{name:'지폐 양탄자',ability:'연타 비행 · 자석',height:34,seat:17}
 };

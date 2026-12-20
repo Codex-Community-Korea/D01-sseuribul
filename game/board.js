@@ -80,9 +80,14 @@ function hud(r){
     rect(76+5*i,47,Math.ceil(4*clamp(charge*15-i,0,1)),7,r.fever?gold:'#55e4dc');
   }
   label('×'+r.mult,170,51,10,gold);
-  label('점프',198,51,8,dim,'left');
-  const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air)+Number(!!r.extraJump);
-  for(let i=0;i<(r.mount?.ride==='rocket'?3:2);i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
+  const ride=r.mount?.ride;
+  if(ride==='rocket'||ride==='carpet'){
+    label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',222,51,8,'#92e4ff');
+  }else{
+    label('점프',198,51,8,dim,'left');
+    const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air);
+    for(let i=0;i<2;i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
+  }
   if(r.stalled>=1.25)label('소득 정지  ·  앞으로 이동',341,51,8,gain);
   else if(r.mount){
     const meta=rides[r.mount.ride];
