@@ -106,13 +106,3 @@ Promise.all(summits.map(async ([id])=>{
   const img=new Image();img.src=EVENTS[id].portrait;
   try{await img.decode();return img}catch{return null}
 })).then(imgs=>{monument=mountain(imgs)});
-function notice(){
-  rect(0,0,W,H,'#070c1b');
-  star(320,82,6,gold);
-  label('이 게임은 풍자를 위해 만든 창작물입니다.',320,125,15,white);
-  label('등장인물은 모두 허구의 캐릭터입니다.',320,163,13,'#d0daee');
-  label('실제 인물을 떠올리게 하는 대사와 사건도 게임을 위해 지어냈습니다.',320,186,11,'#d0daee');
-  label('게임 속 시세와 수익률은 가상입니다.',320,219,11,'#ffdf95');
-  panel(239,266,162,32);
-  label('클릭 또는 ENTER로 계속',320,282,10,white);
-}

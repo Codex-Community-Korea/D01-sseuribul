@@ -17,18 +17,54 @@ const assets={
   seoulSky:'', seoulFar:'', seoulNear:'',
   nySky:'', nyFar:'', nyNear:''
 };
+// Resample each mount size and each six-frame villain strip only once.
+const scaledArt=new Map();
+// Prepare expensive resizes before the first attack, one at a time.
+async function warmArt(){
+  for(const [key,img] of Object.entries(images)){
+    if(!key.includes('_')&&!rides[key])continue;
+    try{
+      await img.decode();
+      const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
+      for(const size of sizes){
+        const h=size*3*(rides[key]?1:2);
+        const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
+        const id=key+'_'+w+'_'+h;
+        if(scaledArt.has(id))continue;
+        const sprite=await createImageBitmap(img,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
+        if(scaledArt.has(id))sprite.close();
+        else scaledArt.set(id,sprite);
+      }
+    }catch{ /* older browsers use the synchronous draw path */ }
+  }
+}
+function scaledImage(img,width,height){
+  const key=img.dataset.asset+'_'+width+'_'+height;
+  if(!scaledArt.has(key)){
+    const surface=document.createElement('canvas');
+    surface.width=width;surface.height=height;
+    const ctx=surface.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,0,0,width,height);
+    scaledArt.set(key,surface);
+  }
+  return scaledArt.get(key);
+}
 const strips={};
 const images={};
 for(const [name,path] of Object.entries(assets)){
   if(!path)continue;
-  const img=new Image();img.src=path;images[name]=img;
+  const img=new Image();img.dataset.asset=name;img.src=path;images[name]=img;
 }
+warmArt();
 function paintAsset(name,x,base,height,time){
   const img=images[name];
   if(!img?.naturalWidth)return false;
   const {frames=1,fps=10}=strips[name]||{};
   const sw=img.naturalWidth/frames,sh=img.naturalHeight,w=Math.round(height*sw/sh);
-  c.drawImage(img,Math.floor(time*fps)%frames*sw,0,sw,sh,Math.round(x-w/2),Math.round(base-height),w,height);
+  const frame=Math.floor(time*fps)%frames,frameW=w*3;
+  const art=scaledImage(img,frameW*frames,height*3);
+  c.drawImage(art,frame*frameW,0,frameW,height*3,Math.round(x-w/2),Math.round(base-height),w,height);
   return true;
 }
 function paintBackground(name,offset){

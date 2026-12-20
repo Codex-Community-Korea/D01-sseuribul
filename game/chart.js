@@ -11,17 +11,14 @@ function surface(r,b){
   const f=reveal(b,r.t),idle=HORIZON;
   return idle+(screenY(r,b.y)-idle)*(1-(1-f)**3)+spring(b,r.t);
 }
-function blankCandle(x,t,j,r,progress){
-  // Dissolve the quote preview into the approaching candle.
-  const distance=x-r.p.x-r.lookAhead;
-  const opacity=(1-progress)**2*clamp(1-distance/180,0,1)**1.5;
-  if(opacity<=0)return;
-  const y=HORIZON+Math.round(Math.sin(t*4+j)*2),w=TILE-2;
-  c.save();c.globalAlpha=opacity*.78;
-  rect(x+3,y,w-4,25,'#0c204f80');
-  rect(x+3,y,w-4,2,'#daeeff');
-  sprite(['.xxx.','x...x','....x','..xx.','..x..','.....','..x..'],{x:'#deeaff'},x+TILE/2-5,y+6,2);
-  c.restore();
+function upcomingTop(r,b,progress){
+  return progress?Math.round(surface(r,b)):HORIZON;
+}
+function blankCandle(x,y,h){
+  rect(x,y,TILE,h,'#284677');
+  rect(x,y,TILE,2,'#b8e5fa');rect(x,y+2,TILE,2,'#6089b7');
+  rect(x,y+h-2,TILE,2,'#152e57');
+  rect(x+3,y+6,17,2,'#365786');
 }
 function chartGrid(r){
   const tint=c.createLinearGradient(0,62,0,H);
@@ -30,18 +27,33 @@ function chartGrid(r){
   const phase=((r.cam%40)+40)%40;
   for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff1c');
 }
+const quote=y=>Math.max(10,70000-Math.round((y-254)*25));
 function tape(r){
+  // Activity bars for the visible quotes only.
+  rect(0,319,591,41,'#071126ce');rect(0,319,591,1,'#425475');
+  for(let j=Math.floor(r.scroll/TILE);j<=r.revealed;j++){
+    const b=r.tiles[j],x=j*TILE-r.scroll;
+    const h=(3+Math.min(25,Math.abs(b.move)*.45))*reveal(b,r.t);
+    rect(x+2,347-h,28,h,b.move>=0?'#ee405caa':'#367cf6bb');
+  }
+  rect(0,347,591,1,'#334a6c');
+  label('거래량',8,354,8,'#acf0e4','left');
+  const now=sessionMins(r);
+  for(let i=0;i<5;i++){
+    const point=now-(4-i)*5;
+    if(point>=540)label(stampTime(point),92+i*115,354,8,'#b6cbe9');
+  }
   const current=r.tiles[r.market];
   const up=current.move>=0;
   const shade=up?'#ed243d':'#1066eb';
-  const price=70000-Math.round((current.y-240)*25);
+  const price=quote(current.y);
   const row=Math.min(317,Math.round(screenY(r,current.y)));
   rect(591,62,49,H-62,'#0a1426');rect(591,62,1,H-62,'#354660');
   const phase=((r.cam%40)+40)%40;
   for(let y=120-phase;y<355;y+=40){
     if(Math.abs(y-row)<15)continue;
     rect(592,y,4,1,'#496181');
-    digits((70000-Math.round((r.cam+y-240)*25)).toLocaleString('ko-KR'),636,y,1.08,'#99afc9',38,'right');
+    digits(quote(r.cam+y).toLocaleString('ko-KR'),636,y,1.08,'#99afc9',38,'right');
   }
   for(let x=0;x<591;x+=5)rect(x,row,2,1,up?'#ff7486':'#70caff');
   box(591,row-9,49,18,ink);rect(593,row-7,47,14,shade);

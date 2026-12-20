@@ -1,7 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const back=$('scene').getContext('2d'), front=$('world').getContext('2d'),type=$('type').getContext('2d');
-type.scale(3,3);
+type.scale(3,3);front.scale(3,3);
+front.imageSmoothingEnabled=false;
 let c=front;
 const ink='#131432', gold='#ffd337', white='#fff8db';
 function rect(x,y,w,h,color){
@@ -21,7 +22,7 @@ function disc(x,y,r,color){
   }
 }
 function label(str,x,y,size=10,color=white,align='center',stroke=0){
-  type.font='900 '+size+'px "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
+  type.font=(size>=10?'700 ':'400 ')+size+'px Galmuri,"Malgun Gothic",sans-serif';
   type.textAlign=align;type.textBaseline='middle';type.lineJoin='round';
   if(stroke){type.lineWidth=stroke;type.strokeStyle=ink;type.strokeText(str,x,y)}
   type.fillStyle=color;type.fillText(str,x,y);
@@ -91,17 +92,15 @@ const blocks=[0,1,2].map(skyline);
 function scrollLayer(cv,offset){
   const x=-Math.floor(offset%cv.width);c.drawImage(cv,x,0);if(x+cv.width<W)c.drawImage(cv,x+cv.width,0);
 }
-// A small visual gap separates bodies. Full tile widths remain walkable.
+// Adjacent tops share the same edge. The dark support spans height changes.
 function candle(x,y,w,h,up){
   const [shadow,body,lip,edge]=up?
-    ['#b41e45','#ff364f','#ffd4b3','#ff7569']:
-    ['#1149b8','#207aff','#ccf8ff','#5edaff'];
-  const left=Math.round(x)+2,width=w-4;
-  y=Math.round(y);h=Math.round(h);
-  rect(left,y,width,h,body);
-  rect(left,y,width,1,lip);
-  rect(left,y+1,width,1,edge);
-  rect(left,y+h-2,width,2,shadow);
+    ['#991e46','#f53855','#ffe1a3','#ff8168']:
+    ['#123895','#2274f5','#bdfbff','#4fbfff'];
+  x=Math.round(x);y=Math.round(y);h=Math.max(9,Math.round(h));
+  rect(x,y,w,h,body);rect(x,y,w,2,lip);rect(x,y+2,w,2,edge);
+  rect(x+w-2,y+4,2,h-4,shadow);rect(x,y+h-3,w,3,shadow);
+  rect(x+2,y+5,2,h-9,edge);
 }
 function coin(x,y,t,s=1,cash=false){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
@@ -122,8 +121,9 @@ function villain(actor,action,age,x,y){
   const ends=action==='throw'?[140,260,400,480,580]:[140,240,380,460,560];
   const frame=action==='chase'?Math.floor(age/.08)%6:ends.filter(ms=>age*1000>=ms).length;
   const size=actor==='bear'?86:83;
-  c.save();c.imageSmoothingEnabled=true;
-  c.drawImage(img,frame%3*576,Math.floor(frame/3)*576,576,576,
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+  const px=size*3;
+  c.drawImage(scaledImage(img,px*3,px*2),frame%3*px,Math.floor(frame/3)*px,px,px,
     Math.round(x-size/2),Math.round(y-size*492/576),size,size);
   c.restore();
 }
@@ -157,44 +157,6 @@ function button(y,name){
 }
 function trophy(x,y){
   sprite(['.yyyyyyyyy.','yoayyyyyboy','yoayyyyyboy','.yoyyyyyoy.','..ybyyaby..','....yyy....','.....b.....','....yyy....','...yyyyy...'],{y:gold,b:'#f48b1c',a:'#fff6ba'},x,y,1.5);
-}
-function title(t,best){
-  c.imageSmoothingEnabled=false;
-  c.drawImage(monument,0,0);
-  c.drawImage(logo,169,5,302,86);
-  star(184,28,4+Math.round(Math.sin(t*3)));star(453,71,4);
-  label('MAKE ANT GREAT AGAIN',320,93,13,white,'center',3);
-  const ys=[287,277,286,279,265,272,286,295,288,298,288,279,287,276,289,277,263,270,246,236,211];
-  for(let i=0;i<ys.length;i++){
-    const change=(ys[i-1]??300)-ys[i];
-    if(i<7||i>13)candle(i*TILE-10,ys[i],TILE,Math.abs(change)+6,change>=0);
-  }
-  for(const [x,y] of [[111,259],[151,271],[187,259],[464,254],[554,229],[588,202]])
-    coin(x,y+2*Math.sin(t*4+x),t,1.12);
-  paintPlayer(57,286,{pose:'run',face:'classic',age:t},96);
-  label('100만 원으로 시작해 120초 동안 불려 보세요',320,243,10,'#ffe4a3','center',3);
-  c.save();type.save();c.translate(0,84);type.translate(0,84);
-  box(236,168,168,42,'#050d1c',4);box(239,171,162,36,'#c88321',2);
-  rect(240,171,160,32,'#ffe18a');rect(242,173,156,28,'#077451');
-  rect(243,174,154,24,'#11ad74');rect(243,174,154,10,'#21c88d');rect(243,174,154,2,'#9affce');
-  for(let j=0;j<6;j++)rect(275+j,180+j,2,12-2*j,white);
-  label('매수 시작',327,186,16,white,'center',3);
-  c.restore();type.restore();
-  panel(13,12,144,25,'#182650');trophy(21,17);
-  label('BEST',43,25,9,gold,'left');label(won(best),148,25,best>=1e9?8:10,white,'right');
-  rect(0,314,W,46,'#080f20');rect(0,314,W,1,'#435575');
-  label('게임 속 시세와 대사는 풍자를 위해 각색했습니다.',320,352,8,'#a2b6cd');
-  type.save();type.translate(0,-6);c.save();c.translate(0,-6);
-  const key=(x,w,str)=>{
-    box(x,328,w,20,'#69769b');box(x,327,w,18,'#edf3ff');
-    label(str,x+w/2,336,str.length>2?9:12,ink);
-  };
-  key(70,20,'←');key(94,20,'→');label('좌우 이동',121,337,9,white,'left');
-  key(178,54,'SPACE');label('점프 / 2단 점프',235,337,10,white,'left');
-  key(335,20,'↓');label('급강하',364,337,10,white,'left');
-  key(433,20,'P');label('일시정지',461,337,10,white,'left');
-  key(530,20,'M');label('소리',558,337,10,white,'left');
-  c.restore();type.restore();
 }
 function controls(playing){
   if(playing){panel(543,11,25,25);rect(551,18,3,11,white);rect(557,18,3,11,white)}
@@ -232,11 +194,11 @@ function hazard(d,r){
     const y=(b===r.tiles[Math.floor((x+r.scroll)/TILE)]&&reveal(b,r.t)?surface(r,b):HORIZON)-18;
     const f=clamp(d.age/d.delay,0,1);
     // The throw starts at the handset in the supplied portrait.
-    const px=253+(x-253)*f,py=157+(y-157)*f-220*f*(1-f);
+    const px=347+(x-347)*f,py=121+(y-121)*f-220*f*(1-f);
     if(a<0){
       for(let i=0;i<5;i++){
         const h=f*i/5;
-        rect(253+(x-253)*h,157+(y-157)*h-220*h*(1-h),3,3,gold);
+        rect(347+(x-347)*h,121+(y-121)*h-220*h*(1-h),3,3,gold);
       }
       rect(x-19,y+14,38,4,gold);
       label('!',x,y-8,18,gold,'center',3);
@@ -260,9 +222,16 @@ function hazard(d,r){
   }
 }
 function drawRun(r,t,endAge){
-  city(r.scroll,t);c=back;
+  city(r.scroll,r.chapter?r.travelCity:t);c=back;
   rect(0,0,W,H,'#08122c33');
   chartGrid(r);
+  if(r.chapter&&r.stage>=2)rect(0,62,W,298,r.stage===3?'#68032355':'#5a195538');
+  if(r.mount||r.fever){
+    for(let n=0;n<28;n++){
+      const x=640-((n*173+Math.floor(t*540))%720);
+      rect(x,87+n*67%245,18+(n%5)*8,n%3?1:2,n%2?'#ffdd655c':'#9beaff66');
+    }
+  }
   if(r.event&&!r.event.portrait){
     const up=r.event.trend>0,sgn=up?-1:1;
     const center=128+4*Math.sin(t*6);
@@ -280,15 +249,20 @@ function drawRun(r,t,endAge){
   const sx=Math.round(r.shake*Math.sin(t*97)),sy=Math.round(r.shake*.65*Math.cos(t*134));
   c.translate(sx,sy);type.translate(sx,sy);
   averages(r);
+  let lastTop;
   for(let j=Math.floor(r.scroll/TILE);j*TILE-r.scroll<W;j++){
-    const b=r.tiles[j],x=j*TILE-r.scroll;
-    const u=reveal(b,t);
-    if(u<1)blankCandle(x,t,j,r,u);
+    const b=r.tiles[j],x=Math.round(j*TILE-r.scroll),u=reveal(b,t);
+    const y=upcomingTop(r,b,u);
+    const h=u?bodyHeight(b,y,u):15;
+    if(lastTop!==undefined&&y!==lastTop){
+      rect(x-1,Math.min(y,lastTop),3,Math.abs(y-lastTop)+5,'#5677ad');
+      rect(x,Math.min(y,lastTop),1,Math.abs(y-lastTop)+2,'#d4e5ff');
+    }
+    lastTop=y;
+    if(u<1)blankCandle(x,y,h);
     if(!u)continue;
-    const y=surface(r,b);
     c.globalAlpha=u*(2-u);
-    const height=bodyHeight(b,y,u);
-    candle(x,y,TILE,height,b.move>=0);
+    candle(x,y,TILE,h,b.move>=0);
     c.globalAlpha=1;
     if(b.glow>t){
       c.globalAlpha=(b.glow-t)*.85;
@@ -307,7 +281,7 @@ function drawRun(r,t,endAge){
     if(o.type==='ride'){ridePickup(o.ride,x,y,t);continue}
     if(o.launch&&t<o.launch+.32){
       const h=(t-o.launch)/.32;
-      if(h>=0)coin(253+(x-253)*h,154+(y-154)*h-245*h*(1-h),t,1.3,true);
+      if(h>=0)coin(347+(x-347)*h,121+(y-121)*h-245*h*(1-h),t,1.3,true);
     }else if(o.type==='heart')heart(x-9,y-8,2);
     else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash');
   }
@@ -315,6 +289,7 @@ function drawRun(r,t,endAge){
   const p=r.p;
   const foot=Math.min(p.y-r.cam,screenY(r,r.at(p.x).y));
   const py=p.ground?surface(r,r.at(p.x)):jumpY(r,foot);
+  if(r.chapter&&!r.chase.active)drawBoss(r);
   drawPursuit(r,py);
   if(r.jumpRing&&t-r.jumpRing.t<.24){
     const q=r.jumpRing,h=(t-q.t)/.24;
@@ -430,7 +405,24 @@ function rider(r,py,frame){
 // Projectile art faces right. The throw, incoming pass and rebound share one sprite.
 function projectile(kind,x,y,dir=1,angle=0){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.rotate(angle);
-  if(kind==='skull'){
+  if(kind==='wave'){
+    for(let i=-15;i<=13;i+=7){
+      const h=17-Math.abs(i)*.7;
+      rect(i,-h,6,h+10,'#c03739');rect(i,-h,5,h+4,'#ff923a');rect(i,-h,5,5,'#ffef7b');
+    }
+  }else if(kind==='candle'){
+    rect(-2,-16,4,32,'#bafaff');rect(-9,-11,18,22,ink);rect(-7,-9,14,18,'#1786ff');rect(-7,-9,14,3,'#65f5ff');
+  }else if(kind==='falseGold'){
+    for(const off of [-15,0,15]){
+      disc(off,0,9,'#bc5aff');disc(off,0,7,gold);
+      line(off-4,-4,off+3,3,ink,2);line(off-4,3,off+3,-4,ink,2);
+    }
+  }else if(kind==='scythe'){
+    for(let i=0;i<25;i++){
+      const j=i-12;
+      rect(j,Math.round(j*j*.055)-3,2,6,'#a45bff');rect(j,Math.round(j*j*.055)-4,2,3,'#fff0ff');
+    }
+  }else if(kind==='skull'){
     disc(0,-2,12,ink);disc(0,-2,10,white);rect(-6,5,12,6,white);
     for(const side of [-1,1]){disc(side*4,-3,3,ink);rect(side*2,7,1,4,ink)}
   }else if(kind==='bag'){
@@ -469,7 +461,8 @@ function projectile(kind,x,y,dir=1,angle=0){
 }
 function incoming(d,r){
   const rear=d.dir>0,edge=rear?14:575;
-  const y=surface(r,r.at(r.p.x))-(d.high?70:17);
+  const first=r.dangers.find(other=>other.boss&&!other.echo&&other.x<r.p.x);
+  const y=surface(r,r.at(r.p.x))-(d.slide?38:d.high?70:17);
   if(d.thrower&&!r.chase.active){
     const age=d.age-d.delay+.4;
     if(age<.8){
@@ -478,22 +471,23 @@ function incoming(d,r){
     }
   }
   const f=clamp(d.age/d.delay,0,1);
-  const eta=f<1?d.delay-d.age+.72-r.t*.00125:(r.p.x-d.x)*d.dir/d.speed;
-  const mounted=(r.mount?.left??0)>eta&&!d.high;
-  if(eta>0){
-    const x=rear?2:498,top=clamp(y-(d.thrower?68:46),122,270);
-    const action=mounted?'격파':d.high?'지상 유지':eta>.37?'낮은 공격':'꾹 점프';
+  const eta=f<1?d.delay-d.age+(d.travel??(.72-Math.min(120,r.t)*.00125)):(r.p.x-d.x)*d.dir/d.speed;
+  const mounted=(r.mount?.left??0)>eta&&(!d.high||d.slide);
+  if(eta>0&&!d.echo&&(!d.boss||first===d)){
+    const x=d.boss?144:rear?2:498,top=d.boss?87:clamp(y-(d.thrower?68:46),149,270);
+    const action=mounted?'격파':d.slide?'숙이기!':d.high?'지상 유지':d.double?'2단 점프':eta>.37?'낮은 공격':'꾹 점프';
     box(x,top,91,21,'#060c21',3);rect(x+2,top+2,87,16,mounted?'#125546':d.high?'#195099':'#ae173e');
     label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white);
     rect(x+2,top+18,Math.ceil(87*clamp(1-eta/(d.delay+.72),0,1)),2,gold);
   }
   if(f<1){
+    if(d.boss)return;
     if(d.source){
       const u=Math.min(1,f*1.32);
-      const x=289+(edge-289)*u,h=151+(y-151)*u-166*u*(1-u);
+      const x=347+(edge-347)*u,h=121+(y-121)*u-166*u*(1-u);
       for(let i=0;i<5;i++){
         const a=Math.max(0,u-.03*i);
-        rect(289+(edge-289)*a,151+(y-151)*a-166*a*(1-a),3,3,gold);
+        rect(347+(edge-347)*a,121+(y-121)*a-166*a*(1-a),3,3,gold);
       }
       projectile(d.object,x,h,1,u*6.28);
     }
@@ -509,6 +503,6 @@ function rebound(r){
   const shot=r.returnShot;
   if(!shot)return;
   const f=clamp((r.t-shot.t)/.32,0,1),y=shot.y-r.cam;
-  const x=shot.x+(304-shot.x)*f,h=y+(151-y)*f-140*f*(1-f);
+  const x=shot.x+(347-shot.x)*f,h=y+(121-y)*f-140*f*(1-f);
   star(x-8,h+4,6,gold);projectile(shot.object,x,h,1,f*9);
 }
