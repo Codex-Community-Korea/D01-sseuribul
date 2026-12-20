@@ -68,6 +68,18 @@ const lifeIcons=[
   {o:'#8292af',r:'#121c30',s:'#121c30',w:'#121c30'},
   {o:'#ff8093',r:'#ff304e',s:'#b9093c',w:'#fff6dc'}
 ].map(colors=>layer(15,13,()=>sprite(lifePattern,colors,0,0)));
+function eventCountdown(seconds,boss){
+  const n=Math.ceil(seconds),pulse=Math.max(0,1-(n-seconds)*5);
+  const x=479,y=(boss?115:73)-Math.round(2*pulse);
+  const accent=n===1?'#ff9560':gold;
+  box(x-1,y-1,104,30,'#070c1e',3);
+  box(x,y,102,28,accent,2);
+  box(x+1,y+1,100,26,'#101b33',2);
+  label('다음 이벤트',x+9,y+13,9,white,'left',0,53);
+  digits(String(n),x+73,y+13,1.8+.4*pulse,accent,14,'center');
+  label('초',x+89,y+13,9,accent);
+  rect(x+3,y+25,96*seconds/3,2,accent);
+}
 function hud(r){
   const dim='#aac1dd',gain='#4bf6b6',loss='#ff6582',light='#ecf5ff';
   const pnl=r.profit<0?loss:gain;
@@ -85,10 +97,11 @@ function hud(r){
   digits(stampTime(remaining),296,18,2.55,light,98,'center');
   const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
   label(progress,296,36,8,gold);
-  label('개미전자  ·  가상',364,10,8,dim,'left');
+  label('개미전자',364,10,8,dim,'left');
   label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right',0,114);
   label(r.walk?'랜덤워크':stages[r.stage].name,364,29,12,white,'left',2);
-  const wait=Math.ceil((r.walk?Math.min(r.nextEvent,r.nextVillain):r.nextEvent)-r.t);
+  const next=r.walk?Math.min(r.nextEvent,r.nextVillain):r.chapter&&!r.news.length?Infinity:r.nextEvent;
+  const seconds=next-r.t,wait=Math.ceil(seconds);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
   label(status,562,29,9,r.dangers.length?gold:dim,'right',0,105);
   for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
@@ -115,6 +128,7 @@ function hud(r){
   if(r.chapter)chapterHud(r);
   else if(r.t<3.5&&!r.event&&!r.dangers.length)label('→ 전진    ← 후진    SPACE 점프    ↓ 숙이기',320,89,10,white,'center',3);
   if(r.event)news(r.event);
+  else if(!r.end&&seconds>0&&seconds<=3)eventCountdown(seconds,r.fighting);
 }
 function chapterHud(r){
   for(const sec of [240,480,720])rect(W*sec/900,59,2,4,white);
