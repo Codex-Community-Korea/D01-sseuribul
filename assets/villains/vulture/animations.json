@@ -1,0 +1,233 @@
+{
+  "character": "대머리독수리 회장",
+  "version": 1,
+  "direction": "right",
+  "frameSize": [
+    576,
+    576
+  ],
+  "columns": 3,
+  "rows": 2,
+  "animations": [
+    {
+      "id": "money_drop",
+      "title": "돈가방 떨어뜨리기",
+      "sheet": "money_drop_sheet.png",
+      "gif": "money_drop.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140,
+          "description": "돈가방을 발톱으로 잡고 부유",
+          "file": "money_drop_frames/00.png"
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 120,
+          "description": "날개를 내리며 가방 당기기",
+          "file": "money_drop_frames/01.png"
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140,
+          "description": "발을 아래로 뻗어 낙하 준비",
+          "file": "money_drop_frames/02.png"
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80,
+          "description": "발톱을 펴서 돈가방 놓기",
+          "file": "money_drop_frames/03.png"
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100,
+          "description": "빈 발을 거두며 자세 회복",
+          "file": "money_drop_frames/04.png"
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 220,
+          "description": "기본 부유 자세로 복귀",
+          "file": "money_drop_frames/05.png"
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        288
+      ],
+      "visibleBounds": [
+        [
+          60,
+          46,
+          511,
+          523
+        ],
+        [
+          57,
+          117,
+          509,
+          486
+        ],
+        [
+          52,
+          47,
+          518,
+          540
+        ],
+        [
+          42,
+          83,
+          527,
+          535
+        ],
+        [
+          43,
+          99,
+          533,
+          428
+        ],
+        [
+          57,
+          51,
+          522,
+          436
+        ]
+      ],
+      "eventFrame": 3,
+      "eventTimeMs": 400,
+      "event": "drop_money_bag",
+      "totalDurationMs": 800
+    },
+    {
+      "id": "talon_dive",
+      "title": "발톱 급강하",
+      "sheet": "talon_dive_sheet.png",
+      "gif": "talon_dive.gif",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 140,
+          "description": "날개를 펼친 준비 자세",
+          "file": "talon_dive_frames/00.png"
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 120,
+          "description": "날개를 들어 공격 예고",
+          "file": "talon_dive_frames/01.png"
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100,
+          "description": "몸을 숙이고 날개 접기",
+          "file": "talon_dive_frames/02.png"
+        },
+        {
+          "x": 0,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 80,
+          "description": "발톱을 내밀어 전방 아래로 공격",
+          "file": "talon_dive_frames/03.png"
+        },
+        {
+          "x": 576,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 100,
+          "description": "날개를 펼쳐 감속",
+          "file": "talon_dive_frames/04.png"
+        },
+        {
+          "x": 1152,
+          "y": 576,
+          "w": 576,
+          "h": 576,
+          "durationMs": 240,
+          "description": "기본 부유 자세로 복귀",
+          "file": "talon_dive_frames/05.png"
+        }
+      ],
+      "loopInGame": false,
+      "previewLoops": true,
+      "pivot": [
+        288,
+        288
+      ],
+      "visibleBounds": [
+        [
+          71,
+          70,
+          521,
+          487
+        ],
+        [
+          80,
+          46,
+          499,
+          502
+        ],
+        [
+          52,
+          185,
+          446,
+          513
+        ],
+        [
+          74,
+          179,
+          505,
+          514
+        ],
+        [
+          56,
+          54,
+          517,
+          486
+        ],
+        [
+          62,
+          77,
+          523,
+          495
+        ]
+      ],
+      "eventFrame": 3,
+      "eventTimeMs": 360,
+      "event": "talon_hit",
+      "totalDurationMs": 780
+    }
+  ]
+}
