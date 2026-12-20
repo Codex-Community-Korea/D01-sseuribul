@@ -60,6 +60,8 @@
 
 소스에서 실행하려면 `index.html`을 엽니다. Node.js에서 `node tools/build.mjs`로 단일 실행본을 만들고 `node tools/qa.mjs`로 시뮬레이션을 실행합니다. 자세한 규칙과 에셋 교체 방법은 [GAME.md](GAME.md)에 있습니다.
 
+웹 배포용으로는 `sharp@0.35.6`이 설치된 환경에서 `node tools/build.mjs` 다음에 `node tools/build-site.cjs MAGA-web.html`을 실행합니다. 이 파일에는 동작 시트, 인물, 탈것, 추격자와 폰트가 모두 포함됩니다. 서버에는 이 파일 하나를 `index.html`로 올리면 됩니다. 저장소 루트의 `index.html`은 개발용이라 단독으로 실행할 수 없습니다.
+
 ## 게임 에셋
 
 [죽창 페페의 동작 22종과 시장 상태 7종](assets/characters/죽창페페_스크린샷/README.md) · 154개 조합의 미리보기와 사용법

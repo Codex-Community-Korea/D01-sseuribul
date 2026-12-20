@@ -54,7 +54,7 @@ function showPortrait(e,x,y,size,left=false,previewTime=0,opacity=1){
     portrait.src=sheet.portrait;portrait.alt='';
   }
   const frame=newsFrame(e,previewTime);
-  if(sheet.hat&&portrait.naturalWidth)drawStudioCap(sheet,frame,x,y,size,left,opacity);
+  if(sheet.hat){portrait.hidden=true;drawStudio(sheet,frame,x,y,size,left,opacity);return}
   if(portrait.style.opacity!==String(opacity))portrait.style.opacity=String(opacity);
   if(portrait.dataset.frame!==String(frame)){
     portrait.dataset.frame=String(frame);

@@ -36,12 +36,15 @@ const riderAnchors={
 };
 const faceOrder=Object.keys(expressions);
 async function loadPlayer(){
-  const order=['run','jump','fall','crouch','rise','double_jump',...Object.keys(riderAnchors)];
+  const order=['run','idle','jump','fall','crouch','rise','double_jump',...Object.keys(riderAnchors)];
   for(const pose of new Set([...order,...Object.keys(motions)])){
     const clip=motions[pose],img=new Image();
     img.src=clip.src;
-    try{await img.decode();clip.sheet=img}
-    catch(error){console.warn('페페 모션 로드 실패',pose,error)}
+    try{
+      await img.decode();
+      clip.sheet=img;
+    }
+    catch(error){clip.failed=true;console.warn('페페 모션 로드 실패',pose,error)}
   }
 }
 loadPlayer();

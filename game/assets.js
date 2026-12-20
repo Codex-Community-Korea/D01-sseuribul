@@ -41,6 +41,7 @@ async function warmArt(){
       for(const size of sizes){
         const h=size*3*(rides[key]?1:2);
         const w=rides[key]?3*Math.round(size*img.naturalWidth/img.naturalHeight):size*9;
+        if(img.naturalWidth===w&&img.naturalHeight===h)continue;
         const id=key+'_'+w+'_'+h;
         if(scaledArt.has(id))continue;
         const sprite=await createImageBitmap(img,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
@@ -51,6 +52,7 @@ async function warmArt(){
   }
 }
 function scaledImage(img,width,height){
+  if(img.naturalWidth===width&&img.naturalHeight===height)return img;
   const key=img.dataset.asset+'_'+width+'_'+height;
   if(!scaledArt.has(key)){
     const surface=document.createElement('canvas');

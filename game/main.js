@@ -252,4 +252,15 @@ function frame(now){
   if(state!=='notice')controls(state==='playing');
   requestAnimationFrame(frame);
 }
-enter('notice');requestAnimationFrame(frame);
+enter('notice');
+function startWhenReady(){
+  if(!motions.run.sheet){
+    if(!motions.run.failed){requestAnimationFrame(startWhenReady);return}
+    $('boot').textContent='캐릭터를 불러오지 못했어요. 새로고침해 주세요.';
+    return;
+  }
+  $('boot').remove();
+  last=performance.now();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(startWhenReady);
