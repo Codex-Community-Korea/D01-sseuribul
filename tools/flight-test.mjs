@@ -57,8 +57,30 @@ assert.ok(Math.abs(normal.speed-195)<1);
 assert.ok(fast.speed>normal.speed*1.4&&fast.speed<290);
 assert.ok(boosted.speed>355&&boosted.speed<=365.01);
 assert.ok(boosted.lookAhead/boosted.speed>=1);
-const feverSpeed=fast.speed;fast.fever=STEP;step(fast,60);
-assert.ok(fast.cruise<201&&fast.mult===1);
+const feverSpeed=fast.speed;
+for(const end of ['fever','bull','both']){
+  const r=testRun(end==='fever'?null:'bull');
+  r.pursue=()=>{};r.nextShot=r.nextEvent=Infinity;
+  if(end!=='bull')r.chain(30);
+  step(r,120);
+  if(r.mount)r.mount.left=STEP;
+  if(r.fever)r.fever=STEP;
+  const start=r.cruise;
+  for(let i=1;i<=144;i++){
+    const prev=r.cruise;
+    step(r,1);
+    const base=195+r.t*.10;
+    assert.equal(r.mult,1);assert.equal(r.mount,null);
+    assert.ok(r.cruise>=base&&r.cruise<=prev+.001&&prev-r.cruise<2);
+    if(i===72)assert.ok(Math.abs(r.cruise-(start+base)/2)<.01);
+    if(i===144)assert.ok(Math.abs(r.cruise-base)<.01);
+  }
+}
+boosted.mount.left=STEP;
+step(boosted,1,{left:true});assert.equal(boosted.p.vx,-175);
+step(boosted,1);assert.equal(boosted.p.vx,0);
+step(boosted,142);
+assert.ok(boosted.fever>0&&Math.abs(boosted.cruise-(195+boosted.t*.10)*1.44)<.01);
 console.log('Flight, flaps, dismount, ground rides, fever and recovery passed');
 console.log('Speed at 0.58s (base, fever, fever + ride)',[normal.speed,feverSpeed,boosted.speed].map(Math.round));
 

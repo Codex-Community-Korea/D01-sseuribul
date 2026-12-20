@@ -677,6 +677,7 @@ class Run {
     });
   }
   resetMarket(){
+    this.speedTarget=this.cruise;this.coast=null;
     this.tapAxis=this.lastAxis=0;this.p.secondPress=false;this.jumpAt=-1;
     this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
     this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
@@ -1549,6 +1550,23 @@ class Run {
       return true;
     });
   }
+  updateCruise(target,dt,bull){
+    // Only ease a loss of boost. Stops, turns and collisions still use move().
+    if(target<this.speedTarget&&this.cruise>target){
+      this.coast={from:this.cruise,elapsed:0};
+    }
+    this.speedTarget=target;
+    if(this.coast&&target<this.cruise){
+      const u=Math.min(1,(this.coast.elapsed+=dt)/1.2);
+      const fade=u*u*(3-2*u);
+      // Follow the current floor, including any boost still active underneath.
+      this.cruise=target+(this.coast.from-target)*(1-fade);
+      if(u>=1)this.coast=null;
+    }else{
+      this.coast=null;
+      this.cruise+=(target-this.cruise)*dt*(bull?13:7);
+    }
+  }
   step(dt,keys={}){
     if(this.end)return;
     if(this.ascension){this.stepHeaven(dt);return}
@@ -1574,7 +1592,7 @@ class Run {
     const bull=this.mount?.ride==='bull';
     const limit=bull?(this.fever>0?365:320):(this.fever>0?330:285);
     const targetSpeed=this.chapter?this.stageSpeed():Math.min(limit,(START_SPEED+Math.min(this.t,450)*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
-    this.cruise+=(targetSpeed-this.cruise)*dt*(bull?13:7);
+    this.updateCruise(targetSpeed,dt,bull);
     if(this.walk||this.chapter)this.marketClock();
     this.updateLifts(dt);
     const previousScroll=this.scroll;
@@ -3693,6 +3711,20 @@ const glyphs={
   '+':[0,0,4,31,4,0,0], '-':[0,0,0,31,0,0,0],
   '%':[25,26,2,4,8,11,19], '₩':[0,17,21,31,21,10,10]
 };
+// Merge adjacent pixels once. Reuse the same snapped edges at every scale.
+const digitRuns={};
+for(const [ch,rows] of Object.entries(glyphs)){
+  const width=ch===','?2:ch==='.'||ch===':'?1:5;
+  const runs=digitRuns[ch]=[];
+  rows.forEach((bits,row)=>{
+    for(let i=0;i<width;){
+      if(!(bits&(1<<(width-i-1)))){i++;continue}
+      const start=i++;
+      while(i<width&&(bits&(1<<(width-i-1))))i++;
+      runs.push({start,end:i,row});
+    }
+  });
+}
 function digits(value,x,y,size,color,width,align='left'){
   const chars=[...value.replace('−','-')];
   const span=ch=>ch===','?3:ch===':'||ch==='.'?2:6;
@@ -3703,14 +3735,11 @@ function digits(value,x,y,size,color,width,align='left'){
   type.fillStyle=color;
   const snap=n=>Math.round(n*3)/3;
   for(const ch of chars){
-    const w=span(ch)-1;
-    glyphs[ch]?.forEach((bits,row)=>{
-      for(let i=0;i<w;i++)if(bits&(1<<(w-1-i))){
-        const a=start+(pos+i)*scale,b=y+(row-3.5)*scale;
-        type.fillRect(snap(a),snap(b),snap(a+scale)-snap(a),snap(b+scale)-snap(b));
-      }
-    });
-    pos+=w+1;
+    for(const run of digitRuns[ch]||[]){
+      const a=snap(start+(pos+run.start)*scale),b=y+(run.row-3.5)*scale;
+      type.fillRect(a,snap(b),snap(start+(pos+run.end)*scale)-a,snap(b+scale)-snap(b));
+    }
+    pos+=span(ch);
   }
 }
 const newsHints={
@@ -5120,11 +5149,20 @@ function overlay(){
   }
 }
 let last=performance.now(),knockout=0;
+function advanceGame(elapsed){
+  // Keep brief stalls on the game clock. Bound work and spread the backlog
+  // over subsequent frames instead of replaying a long freeze in one paint.
+  acc=Math.min(.5,acc+elapsed);
+  const budget=Math.min(12,Math.ceil(elapsed/STEP)+1);
+  for(let i=0;i<budget&&acc>=STEP&&!run.end;i++){
+    run.step(STEP,keys);acc-=STEP;
+  }
+}
 function frame(now){
-  const dt=clamp((now-last)/1000,0,.1);last=now;
+  const elapsed=Math.max(0,(now-last)/1000);last=now;
+  const dt=Math.min(.1,elapsed);
   if(state==='playing'){
-    acc+=dt;
-    while(acc>=STEP&&!run.end){run.step(STEP,keys);acc-=STEP}
+    advanceGame(elapsed);
     if(run.end){
       if(run.walk){
         high=run.t>walkBest.time;walkBest=saveWalk(run,walkBest);

@@ -412,6 +412,7 @@ class Run {
     });
   }
   resetMarket(){
+    this.speedTarget=this.cruise;this.coast=null;
     this.tapAxis=this.lastAxis=0;this.p.secondPress=false;this.jumpAt=-1;
     this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
     this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
@@ -1284,6 +1285,23 @@ class Run {
       return true;
     });
   }
+  updateCruise(target,dt,bull){
+    // Only ease a loss of boost. Stops, turns and collisions still use move().
+    if(target<this.speedTarget&&this.cruise>target){
+      this.coast={from:this.cruise,elapsed:0};
+    }
+    this.speedTarget=target;
+    if(this.coast&&target<this.cruise){
+      const u=Math.min(1,(this.coast.elapsed+=dt)/1.2);
+      const fade=u*u*(3-2*u);
+      // Follow the current floor, including any boost still active underneath.
+      this.cruise=target+(this.coast.from-target)*(1-fade);
+      if(u>=1)this.coast=null;
+    }else{
+      this.coast=null;
+      this.cruise+=(target-this.cruise)*dt*(bull?13:7);
+    }
+  }
   step(dt,keys={}){
     if(this.end)return;
     if(this.ascension){this.stepHeaven(dt);return}
@@ -1309,7 +1327,7 @@ class Run {
     const bull=this.mount?.ride==='bull';
     const limit=bull?(this.fever>0?365:320):(this.fever>0?330:285);
     const targetSpeed=this.chapter?this.stageSpeed():Math.min(limit,(START_SPEED+Math.min(this.t,450)*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
-    this.cruise+=(targetSpeed-this.cruise)*dt*(bull?13:7);
+    this.updateCruise(targetSpeed,dt,bull);
     if(this.walk||this.chapter)this.marketClock();
     this.updateLifts(dt);
     const previousScroll=this.scroll;
