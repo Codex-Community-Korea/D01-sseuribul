@@ -633,13 +633,15 @@ function ridePickup(id,x,y,t){
   rideImage(id,x,y+8+bob,16);
   star(x+17,y-12+bob,3);
 }
-// 512 x 320 source cells, 110 ms each. The contact baseline is row 288.
-const mountSeats={
-  bull:[228,[120,124,128,124,124,124,124,124],.203],
-  rocket:[280,[156,156,156,156,156,156,156,156],.225],
-  carpet:[256,[208,208,204,208,208,208,208,208],.208],
-  limo:[208,[108,120,124,120,120,112,112,112],.212]
-};
+const mountScale={bull:.203,rocket:.225,carpet:.208,limo:.212};
+function mountFrame(r){
+  const {mount:m,t,p}=r;
+  const boost=m.thrust||r.fever>0||r.axis>0&&(m.left>6.36||r.motionCue>0);
+  const row=t-m.hitAt<.56?4:!p.ground?2:t-m.landAt<.52?3:boost?1:0;
+  const age=row===4?t-m.hitAt:row===3?t-m.landAt:row===2?t-m.jumpAt:7-m.left;
+  const frame=Math.floor(Math.max(0,age)*1000/mountMs[row]);
+  return [row,row<2?frame%8:Math.min(frame,7)];
+}
 function rider(r,py,frame){
   const {p,t,mount}=r;
   const id=mount.ride,meta=rides[id];
@@ -657,12 +659,12 @@ function rider(r,py,frame){
     const pitch=clamp(p.vy/1700,-.18,.16);
     c.translate(p.x,y-meta.seat);c.rotate(pitch);c.translate(-p.x,meta.seat-y);
   }
-  const index=Math.floor((7-mount.left)/.11)%8;
+  const [row,index]=mountFrame(r);
   frame={...frame,age:index*.11+.001};
-  const [seatX,seatY,k]=mountSeats[id];
+  const [seatX,seatY]=mountSeats[id][row][index],k=mountScale[id];
   const layerAt=img=>{
     if(!img?.naturalWidth)return false;
-    c.drawImage(img,index*512,0,512,320,p.x-256*k,y-288*k,512*k,320*k);
+    c.drawImage(img,index*256,row*160,256,160,p.x-256*k,y-288*k,512*k,320*k);
     return true;
   };
   if(id==='bull'&&p.ground&&r.speed>0){
@@ -671,8 +673,8 @@ function rider(r,py,frame){
       rect(p.x-27-u*39,y-3-9*u,6-u*4,3,j%2?'#ffdd90':'#ff8b38');
     }
   }
-  if(layerAt(images[id+'_move'])){
-    paintPlayer(p.x+(seatX-256)*k,y+(seatY[index]-288)*k,frame,90);
+  if(layerAt(images[id+'_mount'])){
+    paintPlayer(p.x+(seatX-256)*k,y+(seatY-288)*k,frame,90);
     if(id==='limo')layerAt(images.limo_front);
   }else{
     rideImage(id,p.x,y,meta.height);paintPlayer(p.x,y-meta.seat,frame,90);
