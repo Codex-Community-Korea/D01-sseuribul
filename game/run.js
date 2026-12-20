@@ -5,7 +5,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const range=(a,b)=>a+Math.random()*(b-a);
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
-    this.r=random; this.sound=sound;
+    this.duration=DURATION;this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
     this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
     this.nextShot=2.4;this.shotCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
@@ -35,7 +35,8 @@ class Run {
       // Historical quotes behind the starting line end at the spawn price.
       // They are visible context only, never included in the opening balance.
       let move=[-42,16,31,-6,-5,6,5,7][i]??0;
-      if(i>=8) {
+      if(this.chapter)move=this.stageMove(i,prev);
+      else if(i>=8) {
         if(this.streak<=0){
           this.trend=this.r()<.69?1:-1; this.streak=3+Math.floor(this.r()*6);
         }
@@ -60,7 +61,7 @@ class Run {
       const y=prev-move;
       const rate=i<8||move===0?0:Math.sign(move)*.22*(.004+Math.abs(move)*.00021+this.r()*.005);
       this.tiles.push({y,move,rate,show:null});
-      if(i>=15&&(i-15)%92===0){
+      if(this.chapter){this.stageLoot(i,y)}else if(i>=15&&(i-15)%92===0){
         const ride=Object.keys(rides)[this.rideNo++%4];
         this.loot.push({x:(i+.5)*TILE,y:y-23,type:'ride',ride});
       }else if(i>=8&&(i%10<3||this.r()<.09)){
@@ -110,7 +111,7 @@ class Run {
     }
     if(!h.active&&h.cooldown<=0&&p.safe<=0&&(p.x<130||this.stalled>=1.25)){
       h.active=true;h.age=0;h.meleeAt=-10;
-      h.actor=['bear','pig','reaper'][h.count++%3];
+      h.actor=this.chapter?this.stageActor:['bear','pig','reaper'][h.count++%3];
       this.sound('pursuit');
     }
     if(!h.active){
@@ -312,14 +313,17 @@ class Run {
     }
     if(!d.speed){
       // Keep a predictable time to contact even near the left edge.
-      d.speed=Math.max(120,Math.abs(d.x-p.x)/(.72-this.t*.00125));
+      d.speed=Math.max(120,Math.abs(d.x-p.x)/(d.travel??(.72-Math.min(this.t,120)*.00125)));
       this.sound('throw');
     }
     d.x+=d.dir*d.speed*dt;
     const dx=(d.x-p.x)*d.dir;
     const height=this.at(p.x).y-p.y;
     const dy=Math.abs(height-(d.high?53:0));
-    if(Math.abs(dx)<(this.mount?39:18)&&dy<(d.high?27:24)){
+    // A marked low ceiling is exclusive to the chapter. The original shot
+    // and mount hitboxes stay the same in both modes.
+    const overhead=d.slide&&Math.abs(dx)<18&&!(this.down&&p.ground);
+    if(overhead||Math.abs(dx)<(this.mount?39:18)&&dy<(d.high?27:24)){
       if(this.mount)this.smash(d);
       else if(!p.safe)this.hit('shot');
       return false;
@@ -335,7 +339,7 @@ class Run {
     return true;
   }
   events(dt){
-    if(!this.event&&this.t>=this.nextEvent){
+    if(!this.chapter&&!this.event&&this.t>=this.nextEvent){
       if(!this.bag.length)this.bag=Object.keys(EVENTS);
       const last=EVENTS[this.lastEvent];
       let pool=this.bag.filter(id=>EVENTS[id].cast!==last?.cast&&EVENTS[id].kind!==last?.kind);
@@ -354,12 +358,12 @@ class Run {
       this.returnShot=null;
     }
     // Leave room before the next portrait's first attack.
-    if(!e&&this.t>=this.nextShot&&this.nextEvent-this.t>1.95&&!this.chase.active){
+    if(!this.chapter&&!e&&this.t>=this.nextShot&&this.nextEvent-this.t>1.95&&!this.chase.active){
       this.fire(this.fromRear?'sell':'tariff',this.fromRear);
       this.fromRear=!this.fromRear;
       this.nextShot=this.t+3.4+this.r()*1.1;
     }
-    if(e){
+    if(e&&!this.chapter){
       e.age+=dt;
       const reward=e.kind==='cash'||e.kind==='bull';
       if(!e.fired&&e.age>=(reward?.46:1.93)){
@@ -431,7 +435,7 @@ class Run {
   step(dt,keys={}){
     if(this.end)return;
     if(this.freeze>0){this.freeze-=dt;return}
-    this.t=Math.min(DURATION,this.t+dt);
+    this.t=Math.min(this.duration,this.t+dt);
     if(this.mount&&(this.mount.left-=dt)<=0){this.mount=null;this.extraJump=false}
     this.shake=Math.max(0,this.shake-30*dt);this.flash=Math.max(0,this.flash-dt);
     if(this.fever>0&&(this.fever-=dt)<=0)this.resetCombo();
@@ -445,7 +449,7 @@ class Run {
     if(input<0&&this.axis>=0)this.backAt=this.t;
     this.down=!!keys.down;
     this.axis=input;
-    const targetSpeed=Math.min(285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
+    const targetSpeed=this.chapter?this.stageSpeed():Math.min(285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
     this.cruise+=(targetSpeed-this.cruise)*dt*7;
     this.updateLifts(dt);
     const previousScroll=this.scroll;
@@ -457,7 +461,8 @@ class Run {
     while(this.market<cursor){
       const tile=this.tiles[++this.market];
       if(this.stalled>0)continue;
-      this.total=Math.round(this.total*(1+tile.rate*this.mult));
+      const bank=this.bank??0;
+      this.total=bank+Math.round((this.total-bank)*(1+tile.rate*this.mult));
       if(this.mult>=3&&Math.abs(tile.rate)>.006){
         const up=tile.rate>0;
         this.pop(184,this.cam+83,(up?'+':'')+(100*tile.rate*this.mult).toFixed(1)+'%',up?'#ff937e':'#7cdfff');
@@ -496,6 +501,6 @@ class Run {
       if(!f.text)f.vy+=dt*410;
       return (f.life-=dt)>0;
     });
-    if(this.t>=DURATION-1e-8){this.t=DURATION;this.finish('clear')}
+    if(this.t>=this.duration-1e-8){this.t=this.duration;this.finish('clear')}
   }
 }

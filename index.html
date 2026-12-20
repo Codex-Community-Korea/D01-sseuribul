@@ -4,19 +4,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MAGA — Make Ant Great Again</title>
 <style>
+@font-face{font-family:Galmuri;src:url("assets/fonts/Galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri;src:url("assets/fonts/Galmuri11-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#080e26;color:white;display:grid;place-items:center;height:100dvh;overflow:hidden}
 main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;isolation:isolate;user-select:none;touch-action:none}
 canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
-#type{image-rendering:auto;pointer-events:none}
+#world,#type{image-rendering:auto}#type{pointer-events:none}
 button{position:absolute;border:0;padding:0;cursor:pointer;background:transparent;outline-offset:2px}
 button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
-#portrait{position:absolute;left:35%;top:17.5%;width:25%;height:44.44%;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+#portrait{position:absolute;object-fit:contain;pointer-events:none;image-rendering:pixelated}button:hover{box-shadow:inset 0 -3px #fff9}
 </style>
 <main aria-label="MAGA 주식시장 러너">
 <canvas id="scene" width="640" height="360"></canvas>
+<canvas id="world" width="1920" height="1080" aria-label="좌우 방향키로 이동, 스페이스로 2단 점프, 아래 방향키로 급강하, P로 일시정지"></canvas>
 <img hidden id="portrait" alt="">
-<canvas id="world" width="640" height="360" aria-label="좌우 방향키로 이동, 스페이스로 2단 점프, 아래 방향키로 급강하, P로 일시정지"></canvas>
 <canvas id="type" width="1920" height="1080"></canvas>
+<button id="extra" hidden></button>
 <button id="play" aria-label="게임 시작"></button>
 <button id="home" aria-label="타이틀로" hidden></button>
 <button id="pause" aria-label="일시정지" hidden></button>
@@ -32,5 +35,7 @@ button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
 <script src="game/cities.js"></script>
 <script src="game/chart.js"></script>
 <script src="game/board.js"></script>
+<script src="game/chapter.js"></script>
+<script src="game/menu.js"></script>
 <script src="game/main.js"></script>
 </html>

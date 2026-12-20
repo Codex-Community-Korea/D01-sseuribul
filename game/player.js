@@ -19,21 +19,50 @@ const motions={
   cheer:{src:'assets/characters/죽창페페/sheets/cheer.png',ms:95,loop:true},
   knockout:{src:'assets/characters/죽창페페/sheets/knockout.png',ms:100,loop:false}
 };
-// Decode one large sheet at a time. Cache at the game's pixel resolution.
+// Bounds of all 96 source cells for each motion, including a transparent margin.
+// Corners are aligned to the downsample ratio. Restore the margin on draw so
+// the 288 x 256 rig, pivots and display dimensions never change.
+const trim={
+  idle:[52,44,248,228],sprint:[40,44,260,228],jump:[40,40,256,228],
+  fall:[44,32,256,228],flip:[32,16,256,240],land:[52,48,268,228],
+  duck:[56,52,272,228],slide:[56,80,260,228],thrust:[32,48,284,228],
+  guard:[20,32,224,228],hit:[16,12,248,228],brake:[28,36,236,228],
+  ride:[32,32,256,224],cheer:[48,4,240,228],knockout:[40,24,248,228]
+};
 async function loadPlayer(){
-  const order=['run','idle','brake','jump','fall','flip','ride',...Object.keys(motions)];
+  const order=['run','idle','jump','ride','fall','flip','land','sprint',...Object.keys(motions)];
   for(const key of new Set(order)){
     const clip=motions[key],img=new Image();
     img.src=clip.src;
     try{
       await img.decode();
+      if(key==='run'){clip.sheet=img;continue}
       const sheet=document.createElement('canvas');
-      const div=key==='run'?2:4;
-      sheet.width=img.width/div;sheet.height=img.height/div;
+      const ratio=key==='ride'?21/32:3/4;
+      const [l,t,r,b]=trim[key],w=r-l,h=b-t,sw=w*ratio,sh=h*ratio;
+      sheet.width=sw*8;sheet.height=sh*12;
+      // Always sample at the same origin. Fractional texel rounding on a
+      // large atlas can otherwise shift the outline between animation frames.
+      const cell=document.createElement('canvas');
+      cell.width=288*ratio;cell.height=256*ratio;
+      const sample=cell.getContext('2d',{willReadFrequently:true});
+      sample.imageSmoothingEnabled=false;
       const ctx=sheet.getContext('2d');
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(img,0,0,sheet.width,sheet.height);
+      let since=performance.now();
+      for(let row=0;row<12;row++){
+        for(let col=0;col<8;col++){
+          sample.clearRect(0,0,cell.width,cell.height);
+          sample.drawImage(img,col*288,row*256,288,256,0,0,cell.width,cell.height);
+          ctx.drawImage(cell,l*ratio,t*ratio,sw,sh,col*sw,row*sh,sw,sh);
+        }
+        if(performance.now()-since>6){
+          await new Promise(resolve=>setTimeout(resolve,0));
+          since=performance.now();
+        }
+      }
+      clip.bounds=[l,t,w,h];
       clip.sheet=sheet;
+      img.removeAttribute('src');
     }catch(error){console.warn('페페 모션 로드 실패',key,error)}
   }
 }
@@ -47,8 +76,9 @@ function paintPlayer(x,y,{pose,face,age,reverse},size=64){
   const col=reverse?7-frame%8:clip.loop?frame%8:Math.min(7,frame);
   const sw=sheet.width/8,sh=sheet.height/12;
   const [ax,ay]=pose==='ride'?[98,182]:[116,224];
+  const [l,t,w,h]=clip.bounds??[0,0,288,256],unit=size/256;
   c.drawImage(sheet,col*sw,expressions[face]*sh,sw,sh,
-    Math.round(x-ax*size/256),Math.round(y-ay*size/256),size*9/8,size);
+    Math.round(x-ax*unit)+l*unit,Math.round(y-ay*unit)+t*unit,w*unit,h*unit);
 }
 
 function playerFrame(r,endAge=0){
@@ -61,6 +91,7 @@ function playerFrame(r,endAge=0){
   if(r.mount)pose='ride';
   else if(sinceHit<.35)pose='hit';
   else if(t-r.guardedAt<.32)pose='guard';
+  else if(t-(r.counterAt??-10)<.32)pose='thrust';
   else if(!p.ground){
     if(!p.air&&r.jumpRing&&t-r.jumpRing.t<.46)pose='flip';
     else pose=p.vy<0?'jump':'fall';

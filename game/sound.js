@@ -62,7 +62,12 @@ const audio=(()=>{
     }
   }
   function music(run){
-    if(!ctx||next>ctx.currentTime+.05)return;
+    if(!ctx)return;
+    if(run.chapter){
+      const tick=Math.floor(run.t*8);
+      if(run.audioTick===tick)return;
+      run.audioTick=tick;beat=tick;next=ctx.currentTime;
+    }else if(next>ctx.currentTime+.05)return;
     next=Math.max(next,ctx.currentTime);
     const delay=next-ctx.currentTime,b=beat++%64;
     const root=[130.81,110,87.31,98][b>>4];
