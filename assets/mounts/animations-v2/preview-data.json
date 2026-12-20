@@ -1,0 +1,8565 @@
+{
+  "states": [
+    "normal",
+    "up",
+    "down",
+    "surge",
+    "crash",
+    "flat",
+    "rebound",
+    "volatile",
+    "burning",
+    "invincible",
+    "fear",
+    "exhausted"
+  ],
+  "state_labels": [
+    "평소",
+    "상승",
+    "하락",
+    "급상승",
+    "급락",
+    "횡보",
+    "반등",
+    "변동성",
+    "버닝",
+    "무적",
+    "공포",
+    "탈진"
+  ],
+  "assets": {
+    "bull": {
+      "id": "bull",
+      "name": "황소",
+      "width": 512,
+      "height": 320,
+      "columns": 8,
+      "rows": 12,
+      "logical_width": 128,
+      "logical_height": 80,
+      "pixel_scale": 4,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "states": [
+        "normal",
+        "up",
+        "down",
+        "surge",
+        "crash",
+        "flat",
+        "rebound",
+        "volatile",
+        "burning",
+        "invincible",
+        "fear",
+        "exhausted"
+      ],
+      "state_aliases": {
+        "bull": "up",
+        "bear": "down"
+      },
+      "animations": {
+        "move_normal": {
+          "sheet": "move.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 평소",
+          "expression": "normal"
+        },
+        "move_up": {
+          "sheet": "move.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 상승",
+          "expression": "up"
+        },
+        "move_down": {
+          "sheet": "move.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 하락",
+          "expression": "down"
+        },
+        "move_surge": {
+          "sheet": "move.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 급상승",
+          "expression": "surge"
+        },
+        "move_crash": {
+          "sheet": "move.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 급락",
+          "expression": "crash"
+        },
+        "move_flat": {
+          "sheet": "move.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 횡보",
+          "expression": "flat"
+        },
+        "move_rebound": {
+          "sheet": "move.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 반등",
+          "expression": "rebound"
+        },
+        "move_volatile": {
+          "sheet": "move.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 변동성",
+          "expression": "volatile"
+        },
+        "move_burning": {
+          "sheet": "move.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 버닝",
+          "expression": "burning"
+        },
+        "move_invincible": {
+          "sheet": "move.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 무적",
+          "expression": "invincible"
+        },
+        "move_fear": {
+          "sheet": "move.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 공포",
+          "expression": "fear"
+        },
+        "move_exhausted": {
+          "sheet": "move.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "기본 이동 · 탈진",
+          "expression": "exhausted"
+        },
+        "move": {
+          "sheet": "move.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "황소 · 기본 이동",
+          "body_sheet": "body/move.png",
+          "head_track": [
+            {
+              "head_top_left": [
+                248,
+                12
+              ],
+              "neck_detected": [
+                268,
+                132
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
+                8
+              ],
+              "neck_detected": [
+                272,
+                136
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                24
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                8
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
+                8
+              ],
+              "neck_detected": [
+                268,
+                144
+              ]
+            }
+          ]
+        },
+        "boost_normal": {
+          "sheet": "boost.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 평소",
+          "expression": "normal"
+        },
+        "boost_up": {
+          "sheet": "boost.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 상승",
+          "expression": "up"
+        },
+        "boost_down": {
+          "sheet": "boost.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 하락",
+          "expression": "down"
+        },
+        "boost_surge": {
+          "sheet": "boost.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 급상승",
+          "expression": "surge"
+        },
+        "boost_crash": {
+          "sheet": "boost.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 급락",
+          "expression": "crash"
+        },
+        "boost_flat": {
+          "sheet": "boost.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 횡보",
+          "expression": "flat"
+        },
+        "boost_rebound": {
+          "sheet": "boost.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 반등",
+          "expression": "rebound"
+        },
+        "boost_volatile": {
+          "sheet": "boost.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 변동성",
+          "expression": "volatile"
+        },
+        "boost_burning": {
+          "sheet": "boost.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 버닝",
+          "expression": "burning"
+        },
+        "boost_invincible": {
+          "sheet": "boost.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 무적",
+          "expression": "invincible"
+        },
+        "boost_fear": {
+          "sheet": "boost.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 공포",
+          "expression": "fear"
+        },
+        "boost_exhausted": {
+          "sheet": "boost.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "가속 · 탈진",
+          "expression": "exhausted"
+        },
+        "boost": {
+          "sheet": "boost.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "황소 · 가속",
+          "body_sheet": "body/boost.png",
+          "head_track": [
+            {
+              "head_top_left": [
+                248,
+                12
+              ],
+              "neck_detected": [
+                268,
+                132
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
+                8
+              ],
+              "neck_detected": [
+                272,
+                136
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                24
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                8
+              ],
+              "neck_detected": [
+                292,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                20
+              ],
+              "neck_detected": [
+                272,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
+                8
+              ],
+              "neck_detected": [
+                268,
+                144
+              ]
+            }
+          ]
+        },
+        "jump_normal": {
+          "sheet": "jump.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 평소",
+          "expression": "normal"
+        },
+        "jump_up": {
+          "sheet": "jump.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 상승",
+          "expression": "up"
+        },
+        "jump_down": {
+          "sheet": "jump.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 하락",
+          "expression": "down"
+        },
+        "jump_surge": {
+          "sheet": "jump.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 급상승",
+          "expression": "surge"
+        },
+        "jump_crash": {
+          "sheet": "jump.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 급락",
+          "expression": "crash"
+        },
+        "jump_flat": {
+          "sheet": "jump.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 횡보",
+          "expression": "flat"
+        },
+        "jump_rebound": {
+          "sheet": "jump.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 반등",
+          "expression": "rebound"
+        },
+        "jump_volatile": {
+          "sheet": "jump.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 변동성",
+          "expression": "volatile"
+        },
+        "jump_burning": {
+          "sheet": "jump.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 버닝",
+          "expression": "burning"
+        },
+        "jump_invincible": {
+          "sheet": "jump.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 무적",
+          "expression": "invincible"
+        },
+        "jump_fear": {
+          "sheet": "jump.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 공포",
+          "expression": "fear"
+        },
+        "jump_exhausted": {
+          "sheet": "jump.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "점프 · 탈진",
+          "expression": "exhausted"
+        },
+        "jump": {
+          "sheet": "jump.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              112
+            ],
+            [
+              188,
+              96
+            ],
+            [
+              188,
+              104
+            ],
+            [
+              188,
+              108
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "황소 · 점프",
+          "body_sheet": "body/jump.png",
+          "head_track": [
+            {
+              "head_top_left": [
+                248,
+                24
+              ],
+              "neck_detected": [
+                272,
+                160
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                28
+              ],
+              "neck_detected": [
+                268,
+                164
+              ]
+            },
+            {
+              "head_top_left": [
+                252,
+                8
+              ],
+              "neck_detected": [
+                268,
+                140
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                8
+              ],
+              "neck_detected": [
+                272,
+                120
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                8
+              ],
+              "neck_detected": [
+                276,
+                128
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                8
+              ],
+              "neck_detected": [
+                272,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                16
+              ],
+              "neck_detected": [
+                288,
+                136
+              ]
+            },
+            {
+              "head_top_left": [
+                248,
+                16
+              ],
+              "neck_detected": [
+                268,
+                152
+              ]
+            }
+          ]
+        },
+        "land_normal": {
+          "sheet": "land.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 평소",
+          "expression": "normal"
+        },
+        "land_up": {
+          "sheet": "land.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 상승",
+          "expression": "up"
+        },
+        "land_down": {
+          "sheet": "land.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 하락",
+          "expression": "down"
+        },
+        "land_surge": {
+          "sheet": "land.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 급상승",
+          "expression": "surge"
+        },
+        "land_crash": {
+          "sheet": "land.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 급락",
+          "expression": "crash"
+        },
+        "land_flat": {
+          "sheet": "land.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 횡보",
+          "expression": "flat"
+        },
+        "land_rebound": {
+          "sheet": "land.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 반등",
+          "expression": "rebound"
+        },
+        "land_volatile": {
+          "sheet": "land.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 변동성",
+          "expression": "volatile"
+        },
+        "land_burning": {
+          "sheet": "land.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 버닝",
+          "expression": "burning"
+        },
+        "land_invincible": {
+          "sheet": "land.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 무적",
+          "expression": "invincible"
+        },
+        "land_fear": {
+          "sheet": "land.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 공포",
+          "expression": "fear"
+        },
+        "land_exhausted": {
+          "sheet": "land.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "착지 · 탈진",
+          "expression": "exhausted"
+        },
+        "land": {
+          "sheet": "land.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              172
+            ],
+            [
+              188,
+              168
+            ],
+            [
+              188,
+              152
+            ],
+            [
+              188,
+              144
+            ],
+            [
+              188,
+              140
+            ]
+          ],
+          "label": "황소 · 착지",
+          "body_sheet": "body/land.png",
+          "head_track": [
+            {
+              "head_top_left": [
+                256,
+                12
+              ],
+              "neck_detected": [
+                280,
+                144
+              ]
+            },
+            {
+              "head_top_left": [
+                264,
+                24
+              ],
+              "neck_detected": [
+                284,
+                156
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                36
+              ],
+              "neck_detected": [
+                284,
+                168
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                48
+              ],
+              "neck_detected": [
+                284,
+                176
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                32
+              ],
+              "neck_detected": [
+                284,
+                168
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                40
+              ],
+              "neck_detected": [
+                288,
+                168
+              ]
+            },
+            {
+              "head_top_left": [
+                264,
+                28
+              ],
+              "neck_detected": [
+                288,
+                160
+              ]
+            },
+            {
+              "head_top_left": [
+                264,
+                24
+              ],
+              "neck_detected": [
+                288,
+                156
+              ]
+            }
+          ]
+        },
+        "hit_normal": {
+          "sheet": "hit.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 평소",
+          "expression": "hit"
+        },
+        "hit_up": {
+          "sheet": "hit.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 상승",
+          "expression": "hit"
+        },
+        "hit_down": {
+          "sheet": "hit.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 하락",
+          "expression": "hit"
+        },
+        "hit_surge": {
+          "sheet": "hit.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 급상승",
+          "expression": "hit"
+        },
+        "hit_crash": {
+          "sheet": "hit.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 급락",
+          "expression": "hit"
+        },
+        "hit_flat": {
+          "sheet": "hit.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 횡보",
+          "expression": "hit"
+        },
+        "hit_rebound": {
+          "sheet": "hit.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 반등",
+          "expression": "hit"
+        },
+        "hit_volatile": {
+          "sheet": "hit.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 변동성",
+          "expression": "hit"
+        },
+        "hit_burning": {
+          "sheet": "hit.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 버닝",
+          "expression": "hit"
+        },
+        "hit_invincible": {
+          "sheet": "hit.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 무적",
+          "expression": "hit"
+        },
+        "hit_fear": {
+          "sheet": "hit.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 공포",
+          "expression": "hit"
+        },
+        "hit_exhausted": {
+          "sheet": "hit.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "피격 · 탈진",
+          "expression": "hit"
+        },
+        "hit": {
+          "sheet": "hit.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              188,
+              132
+            ],
+            [
+              188,
+              128
+            ],
+            [
+              188,
+              92
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              156
+            ],
+            [
+              188,
+              148
+            ],
+            [
+              188,
+              136
+            ],
+            [
+              188,
+              132
+            ]
+          ],
+          "label": "황소 · 피격",
+          "body_sheet": "body/hit.png",
+          "head_track": [
+            {
+              "head_top_left": [
+                260,
+                16
+              ],
+              "neck_detected": [
+                284,
+                148
+              ]
+            },
+            {
+              "head_top_left": [
+                256,
+                8
+              ],
+              "neck_detected": [
+                280,
+                140
+              ]
+            },
+            {
+              "head_top_left": [
+                236,
+                16
+              ],
+              "neck_detected": [
+                264,
+                120
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                12
+              ],
+              "neck_detected": [
+                280,
+                148
+              ]
+            },
+            {
+              "head_top_left": [
+                260,
+                40
+              ],
+              "neck_detected": [
+                288,
+                168
+              ]
+            },
+            {
+              "head_top_left": [
+                268,
+                36
+              ],
+              "neck_detected": [
+                288,
+                168
+              ]
+            },
+            {
+              "head_top_left": [
+                264,
+                24
+              ],
+              "neck_detected": [
+                288,
+                152
+              ]
+            },
+            {
+              "head_top_left": [
+                264,
+                24
+              ],
+              "neck_detected": [
+                288,
+                152
+              ]
+            }
+          ]
+        }
+      },
+      "expression_layer": {
+        "sheet": "expressions.png",
+        "metadata": "expressions.json",
+        "same_state_keys_as_pepe": true
+      },
+      "head_attachment_checked": true
+    },
+    "limousine": {
+      "id": "limousine",
+      "name": "리무진",
+      "width": 512,
+      "height": 320,
+      "columns": 8,
+      "rows": 1,
+      "logical_width": 128,
+      "logical_height": 80,
+      "pixel_scale": 4,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "states": [
+        "shared"
+      ],
+      "state_aliases": {
+        "bull": "up",
+        "bear": "down"
+      },
+      "animations": {
+        "move": {
+          "sheet": "move.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              208,
+              108
+            ],
+            [
+              208,
+              120
+            ],
+            [
+              208,
+              124
+            ],
+            [
+              208,
+              120
+            ],
+            [
+              208,
+              120
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              112
+            ]
+          ],
+          "label": "리무진 · 기본 이동",
+          "foreground": "move_foreground.png"
+        },
+        "boost": {
+          "sheet": "boost.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              208,
+              92
+            ],
+            [
+              208,
+              100
+            ],
+            [
+              208,
+              100
+            ],
+            [
+              208,
+              96
+            ],
+            [
+              208,
+              96
+            ],
+            [
+              208,
+              100
+            ],
+            [
+              208,
+              100
+            ],
+            [
+              208,
+              96
+            ]
+          ],
+          "label": "리무진 · 가속",
+          "foreground": "boost_foreground.png"
+        },
+        "jump": {
+          "sheet": "jump.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              208,
+              104
+            ],
+            [
+              208,
+              96
+            ],
+            [
+              208,
+              76
+            ],
+            [
+              208,
+              64
+            ],
+            [
+              208,
+              76
+            ],
+            [
+              208,
+              80
+            ],
+            [
+              208,
+              92
+            ],
+            [
+              208,
+              100
+            ]
+          ],
+          "label": "리무진 · 점프",
+          "foreground": "jump_foreground.png"
+        },
+        "land": {
+          "sheet": "land.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              208,
+              92
+            ],
+            [
+              208,
+              100
+            ],
+            [
+              208,
+              108
+            ],
+            [
+              208,
+              116
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              108
+            ],
+            [
+              208,
+              108
+            ],
+            [
+              208,
+              108
+            ]
+          ],
+          "label": "리무진 · 착지",
+          "foreground": "land_foreground.png"
+        },
+        "hit": {
+          "sheet": "hit.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              208,
+              108
+            ],
+            [
+              208,
+              104
+            ],
+            [
+              208,
+              104
+            ],
+            [
+              208,
+              104
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              112
+            ],
+            [
+              208,
+              108
+            ]
+          ],
+          "label": "리무진 · 피격",
+          "foreground": "hit_foreground.png"
+        }
+      }
+    },
+    "rocket": {
+      "id": "rocket",
+      "name": "로켓",
+      "width": 512,
+      "height": 320,
+      "columns": 8,
+      "rows": 1,
+      "logical_width": 128,
+      "logical_height": 80,
+      "pixel_scale": 4,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "states": [
+        "shared"
+      ],
+      "state_aliases": {
+        "bull": "up",
+        "bear": "down"
+      },
+      "animations": {
+        "move": {
+          "sheet": "move.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ],
+            [
+              280,
+              156
+            ]
+          ],
+          "label": "로켓 · 기본 이동"
+        },
+        "boost": {
+          "sheet": "boost.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              144
+            ]
+          ],
+          "label": "로켓 · 가속"
+        },
+        "jump": {
+          "sheet": "jump.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              276,
+              120
+            ],
+            [
+              276,
+              108
+            ],
+            [
+              276,
+              112
+            ],
+            [
+              276,
+              116
+            ],
+            [
+              276,
+              132
+            ],
+            [
+              276,
+              140
+            ],
+            [
+              276,
+              140
+            ],
+            [
+              276,
+              140
+            ]
+          ],
+          "label": "로켓 · 점프"
+        },
+        "land": {
+          "sheet": "land.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              156
+            ],
+            [
+              276,
+              156
+            ],
+            [
+              276,
+              144
+            ],
+            [
+              276,
+              136
+            ],
+            [
+              276,
+              128
+            ],
+            [
+              276,
+              132
+            ],
+            [
+              276,
+              132
+            ]
+          ],
+          "label": "로켓 · 착지"
+        },
+        "hit": {
+          "sheet": "hit.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              276,
+              132
+            ],
+            [
+              276,
+              120
+            ],
+            [
+              276,
+              112
+            ],
+            [
+              276,
+              124
+            ],
+            [
+              276,
+              148
+            ],
+            [
+              276,
+              140
+            ],
+            [
+              276,
+              136
+            ],
+            [
+              276,
+              132
+            ]
+          ],
+          "label": "로켓 · 피격"
+        }
+      }
+    },
+    "carpet": {
+      "id": "carpet",
+      "name": "지폐 양탄자",
+      "width": 512,
+      "height": 320,
+      "columns": 8,
+      "rows": 1,
+      "logical_width": 128,
+      "logical_height": 80,
+      "pixel_scale": 4,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "states": [
+        "shared"
+      ],
+      "state_aliases": {
+        "bull": "up",
+        "bear": "down"
+      },
+      "animations": {
+        "move": {
+          "sheet": "move.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "seat_anchor": [
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              204
+            ],
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              208
+            ],
+            [
+              256,
+              208
+            ]
+          ],
+          "label": "지폐 양탄자 · 기본 이동"
+        },
+        "boost": {
+          "sheet": "boost.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 80,
+          "loop": true,
+          "seat_anchor": [
+            [
+              252,
+              196
+            ],
+            [
+              252,
+              196
+            ],
+            [
+              252,
+              196
+            ],
+            [
+              252,
+              200
+            ],
+            [
+              252,
+              200
+            ],
+            [
+              252,
+              196
+            ],
+            [
+              252,
+              196
+            ],
+            [
+              252,
+              196
+            ]
+          ],
+          "label": "지폐 양탄자 · 가속"
+        },
+        "jump": {
+          "sheet": "jump.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              252,
+              200
+            ],
+            [
+              252,
+              220
+            ],
+            [
+              252,
+              232
+            ],
+            [
+              252,
+              176
+            ],
+            [
+              252,
+              152
+            ],
+            [
+              252,
+              164
+            ],
+            [
+              252,
+              184
+            ],
+            [
+              252,
+              200
+            ]
+          ],
+          "label": "지폐 양탄자 · 점프"
+        },
+        "land": {
+          "sheet": "land.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 65,
+          "loop": false,
+          "seat_anchor": [
+            [
+              252,
+              192
+            ],
+            [
+              252,
+              200
+            ],
+            [
+              252,
+              208
+            ],
+            [
+              252,
+              200
+            ],
+            [
+              252,
+              176
+            ],
+            [
+              252,
+              184
+            ],
+            [
+              252,
+              184
+            ],
+            [
+              252,
+              192
+            ]
+          ],
+          "label": "지폐 양탄자 · 착지"
+        },
+        "hit": {
+          "sheet": "hit.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 70,
+          "loop": false,
+          "seat_anchor": [
+            [
+              252,
+              192
+            ],
+            [
+              252,
+              208
+            ],
+            [
+              252,
+              208
+            ],
+            [
+              252,
+              204
+            ],
+            [
+              252,
+              176
+            ],
+            [
+              252,
+              204
+            ],
+            [
+              252,
+              192
+            ],
+            [
+              252,
+              192
+            ]
+          ],
+          "label": "지폐 양탄자 · 피격"
+        }
+      }
+    }
+  },
+  "riders": {
+    "bamboo": {
+      "width": 288,
+      "height": 256,
+      "columns": 12,
+      "rows": 12,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "animations": {
+        "ride_seated_normal": {
+          "sheet": "riders/ride_seated.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 평소"
+        },
+        "ride_seated_up": {
+          "sheet": "riders/ride_seated.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 상승"
+        },
+        "ride_seated_down": {
+          "sheet": "riders/ride_seated.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 하락"
+        },
+        "ride_seated_surge": {
+          "sheet": "riders/ride_seated.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 급상승"
+        },
+        "ride_seated_crash": {
+          "sheet": "riders/ride_seated.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 급락"
+        },
+        "ride_seated_flat": {
+          "sheet": "riders/ride_seated.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 횡보"
+        },
+        "ride_seated_rebound": {
+          "sheet": "riders/ride_seated.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 반등"
+        },
+        "ride_seated_volatile": {
+          "sheet": "riders/ride_seated.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 변동성"
+        },
+        "ride_seated_burning": {
+          "sheet": "riders/ride_seated.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 버닝"
+        },
+        "ride_seated_invincible": {
+          "sheet": "riders/ride_seated.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 무적"
+        },
+        "ride_seated_fear": {
+          "sheet": "riders/ride_seated.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 공포"
+        },
+        "ride_seated_exhausted": {
+          "sheet": "riders/ride_seated.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ],
+            [
+              105,
+              197
+            ]
+          ],
+          "label": "걸터앉기 · 탈진"
+        },
+        "ride_stand_normal": {
+          "sheet": "riders/ride_stand.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 평소"
+        },
+        "ride_stand_up": {
+          "sheet": "riders/ride_stand.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 상승"
+        },
+        "ride_stand_down": {
+          "sheet": "riders/ride_stand.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 하락"
+        },
+        "ride_stand_surge": {
+          "sheet": "riders/ride_stand.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급상승"
+        },
+        "ride_stand_crash": {
+          "sheet": "riders/ride_stand.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급락"
+        },
+        "ride_stand_flat": {
+          "sheet": "riders/ride_stand.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 횡보"
+        },
+        "ride_stand_rebound": {
+          "sheet": "riders/ride_stand.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 반등"
+        },
+        "ride_stand_volatile": {
+          "sheet": "riders/ride_stand.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 변동성"
+        },
+        "ride_stand_burning": {
+          "sheet": "riders/ride_stand.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 버닝"
+        },
+        "ride_stand_invincible": {
+          "sheet": "riders/ride_stand.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 무적"
+        },
+        "ride_stand_fear": {
+          "sheet": "riders/ride_stand.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 공포"
+        },
+        "ride_stand_exhausted": {
+          "sheet": "riders/ride_stand.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ],
+            [
+              119,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 탈진"
+        },
+        "ride_window_normal": {
+          "sheet": "riders/ride_window.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 평소"
+        },
+        "ride_window_up": {
+          "sheet": "riders/ride_window.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 상승"
+        },
+        "ride_window_down": {
+          "sheet": "riders/ride_window.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 하락"
+        },
+        "ride_window_surge": {
+          "sheet": "riders/ride_window.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 급상승"
+        },
+        "ride_window_crash": {
+          "sheet": "riders/ride_window.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 급락"
+        },
+        "ride_window_flat": {
+          "sheet": "riders/ride_window.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 횡보"
+        },
+        "ride_window_rebound": {
+          "sheet": "riders/ride_window.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 반등"
+        },
+        "ride_window_volatile": {
+          "sheet": "riders/ride_window.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 변동성"
+        },
+        "ride_window_burning": {
+          "sheet": "riders/ride_window.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 버닝"
+        },
+        "ride_window_invincible": {
+          "sheet": "riders/ride_window.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 무적"
+        },
+        "ride_window_fear": {
+          "sheet": "riders/ride_window.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 공포"
+        },
+        "ride_window_exhausted": {
+          "sheet": "riders/ride_window.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ],
+            [
+              105,
+              196
+            ]
+          ],
+          "label": "선루프 상체 · 탈진"
+        }
+      }
+    },
+    "samsung": {
+      "width": 288,
+      "height": 256,
+      "columns": 12,
+      "rows": 12,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "animations": {
+        "ride_seated_normal": {
+          "sheet": "riders/ride_seated.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 평소"
+        },
+        "ride_seated_up": {
+          "sheet": "riders/ride_seated.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 상승"
+        },
+        "ride_seated_down": {
+          "sheet": "riders/ride_seated.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 하락"
+        },
+        "ride_seated_surge": {
+          "sheet": "riders/ride_seated.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 급상승"
+        },
+        "ride_seated_crash": {
+          "sheet": "riders/ride_seated.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 급락"
+        },
+        "ride_seated_flat": {
+          "sheet": "riders/ride_seated.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 횡보"
+        },
+        "ride_seated_rebound": {
+          "sheet": "riders/ride_seated.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 반등"
+        },
+        "ride_seated_volatile": {
+          "sheet": "riders/ride_seated.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 변동성"
+        },
+        "ride_seated_burning": {
+          "sheet": "riders/ride_seated.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 버닝"
+        },
+        "ride_seated_invincible": {
+          "sheet": "riders/ride_seated.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 무적"
+        },
+        "ride_seated_fear": {
+          "sheet": "riders/ride_seated.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 공포"
+        },
+        "ride_seated_exhausted": {
+          "sheet": "riders/ride_seated.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ],
+            [
+              110,
+              196
+            ]
+          ],
+          "label": "걸터앉기 · 탈진"
+        },
+        "ride_stand_normal": {
+          "sheet": "riders/ride_stand.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 평소"
+        },
+        "ride_stand_up": {
+          "sheet": "riders/ride_stand.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 상승"
+        },
+        "ride_stand_down": {
+          "sheet": "riders/ride_stand.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 하락"
+        },
+        "ride_stand_surge": {
+          "sheet": "riders/ride_stand.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급상승"
+        },
+        "ride_stand_crash": {
+          "sheet": "riders/ride_stand.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급락"
+        },
+        "ride_stand_flat": {
+          "sheet": "riders/ride_stand.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 횡보"
+        },
+        "ride_stand_rebound": {
+          "sheet": "riders/ride_stand.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 반등"
+        },
+        "ride_stand_volatile": {
+          "sheet": "riders/ride_stand.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 변동성"
+        },
+        "ride_stand_burning": {
+          "sheet": "riders/ride_stand.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 버닝"
+        },
+        "ride_stand_invincible": {
+          "sheet": "riders/ride_stand.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 무적"
+        },
+        "ride_stand_fear": {
+          "sheet": "riders/ride_stand.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 공포"
+        },
+        "ride_stand_exhausted": {
+          "sheet": "riders/ride_stand.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 탈진"
+        },
+        "ride_window_normal": {
+          "sheet": "riders/ride_window.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 평소"
+        },
+        "ride_window_up": {
+          "sheet": "riders/ride_window.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 상승"
+        },
+        "ride_window_down": {
+          "sheet": "riders/ride_window.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 하락"
+        },
+        "ride_window_surge": {
+          "sheet": "riders/ride_window.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 급상승"
+        },
+        "ride_window_crash": {
+          "sheet": "riders/ride_window.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 급락"
+        },
+        "ride_window_flat": {
+          "sheet": "riders/ride_window.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 횡보"
+        },
+        "ride_window_rebound": {
+          "sheet": "riders/ride_window.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 반등"
+        },
+        "ride_window_volatile": {
+          "sheet": "riders/ride_window.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 변동성"
+        },
+        "ride_window_burning": {
+          "sheet": "riders/ride_window.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 버닝"
+        },
+        "ride_window_invincible": {
+          "sheet": "riders/ride_window.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 무적"
+        },
+        "ride_window_fear": {
+          "sheet": "riders/ride_window.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 공포"
+        },
+        "ride_window_exhausted": {
+          "sheet": "riders/ride_window.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ],
+            [
+              110,
+              195
+            ]
+          ],
+          "label": "선루프 상체 · 탈진"
+        }
+      }
+    },
+    "tuxedo": {
+      "width": 288,
+      "height": 256,
+      "columns": 12,
+      "rows": 12,
+      "anchor_coordinates": "cell pixels; origin top-left; x right; y down",
+      "animations": {
+        "ride_seated_normal": {
+          "sheet": "riders/ride_seated.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 평소"
+        },
+        "ride_seated_up": {
+          "sheet": "riders/ride_seated.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 상승"
+        },
+        "ride_seated_down": {
+          "sheet": "riders/ride_seated.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 하락"
+        },
+        "ride_seated_surge": {
+          "sheet": "riders/ride_seated.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 급상승"
+        },
+        "ride_seated_crash": {
+          "sheet": "riders/ride_seated.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 급락"
+        },
+        "ride_seated_flat": {
+          "sheet": "riders/ride_seated.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 횡보"
+        },
+        "ride_seated_rebound": {
+          "sheet": "riders/ride_seated.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 반등"
+        },
+        "ride_seated_volatile": {
+          "sheet": "riders/ride_seated.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 변동성"
+        },
+        "ride_seated_burning": {
+          "sheet": "riders/ride_seated.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 버닝"
+        },
+        "ride_seated_invincible": {
+          "sheet": "riders/ride_seated.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 무적"
+        },
+        "ride_seated_fear": {
+          "sheet": "riders/ride_seated.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 공포"
+        },
+        "ride_seated_exhausted": {
+          "sheet": "riders/ride_seated.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ],
+            [
+              107,
+              192
+            ]
+          ],
+          "label": "걸터앉기 · 탈진"
+        },
+        "ride_stand_normal": {
+          "sheet": "riders/ride_stand.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 평소"
+        },
+        "ride_stand_up": {
+          "sheet": "riders/ride_stand.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 상승"
+        },
+        "ride_stand_down": {
+          "sheet": "riders/ride_stand.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 하락"
+        },
+        "ride_stand_surge": {
+          "sheet": "riders/ride_stand.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급상승"
+        },
+        "ride_stand_crash": {
+          "sheet": "riders/ride_stand.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 급락"
+        },
+        "ride_stand_flat": {
+          "sheet": "riders/ride_stand.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 횡보"
+        },
+        "ride_stand_rebound": {
+          "sheet": "riders/ride_stand.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 반등"
+        },
+        "ride_stand_volatile": {
+          "sheet": "riders/ride_stand.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 변동성"
+        },
+        "ride_stand_burning": {
+          "sheet": "riders/ride_stand.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 버닝"
+        },
+        "ride_stand_invincible": {
+          "sheet": "riders/ride_stand.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 무적"
+        },
+        "ride_stand_fear": {
+          "sheet": "riders/ride_stand.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 공포"
+        },
+        "ride_stand_exhausted": {
+          "sheet": "riders/ride_stand.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ],
+            [
+              124,
+              223
+            ]
+          ],
+          "label": "서서 균형 잡기 · 탈진"
+        },
+        "ride_window_normal": {
+          "sheet": "riders/ride_window.png",
+          "row": 0,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 평소"
+        },
+        "ride_window_up": {
+          "sheet": "riders/ride_window.png",
+          "row": 1,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 상승"
+        },
+        "ride_window_down": {
+          "sheet": "riders/ride_window.png",
+          "row": 2,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 하락"
+        },
+        "ride_window_surge": {
+          "sheet": "riders/ride_window.png",
+          "row": 3,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 급상승"
+        },
+        "ride_window_crash": {
+          "sheet": "riders/ride_window.png",
+          "row": 4,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 급락"
+        },
+        "ride_window_flat": {
+          "sheet": "riders/ride_window.png",
+          "row": 5,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 횡보"
+        },
+        "ride_window_rebound": {
+          "sheet": "riders/ride_window.png",
+          "row": 6,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 반등"
+        },
+        "ride_window_volatile": {
+          "sheet": "riders/ride_window.png",
+          "row": 7,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 변동성"
+        },
+        "ride_window_burning": {
+          "sheet": "riders/ride_window.png",
+          "row": 8,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 버닝"
+        },
+        "ride_window_invincible": {
+          "sheet": "riders/ride_window.png",
+          "row": 9,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 무적"
+        },
+        "ride_window_fear": {
+          "sheet": "riders/ride_window.png",
+          "row": 10,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 공포"
+        },
+        "ride_window_exhausted": {
+          "sheet": "riders/ride_window.png",
+          "row": 11,
+          "frames": 8,
+          "ms": 110,
+          "loop": true,
+          "rider_anchor": [
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ],
+            [
+              109,
+              191
+            ]
+          ],
+          "label": "선루프 상체 · 탈진"
+        }
+      }
+    }
+  },
+  "actions": {
+    "move": [
+      110,
+      true,
+      "기본 이동"
+    ],
+    "boost": [
+      80,
+      true,
+      "가속"
+    ],
+    "jump": [
+      65,
+      false,
+      "점프"
+    ],
+    "land": [
+      65,
+      false,
+      "착지"
+    ],
+    "hit": [
+      70,
+      false,
+      "피격"
+    ]
+  }
+}
