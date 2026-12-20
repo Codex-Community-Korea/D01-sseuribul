@@ -353,6 +353,38 @@ function hammerFall(d,r){
   for(let k=-1;k<=1;k++)rect(x+k*12-5,y-4,10,3,'#ff6645');
   c=prev;
 }
+function chairman(mode,age,x,y){
+  const img=images['vulture_'+mode];
+  if(!img?.naturalWidth)return;
+  const ends=mode==='drop'?[140,260,400,480,580]:[140,260,360,440,540];
+  const i=ends.filter(ms=>age*1000>=ms).length;
+  const px=249;
+  c.drawImage(scaledImage(img,px*3,px*2),i%3*px,Math.floor(i/3)*px,px,px,
+    Math.round(x-41),Math.round(y-41),83,83);
+}
+function chairmanAttack(d,r){
+  const a=d.age-d.delay,p=r.p;
+  if(d.mode==='moneyDrop'){
+    const x=d.world==null?Math.min(545,p.x+r.cruise*(d.travel+.72)):d.x;
+    const ground=surface(r,r.at(x)),top=clamp(ground-117,107,168);
+    const exit=clamp((a-.28)/.42,0,1);
+    if(exit<1)chairman('drop',a+.4,x-150*clamp(-a-.4,0,1)+150*exit,top-104*exit);
+    rect(x-18,ground-3,36,3,'#ff3d59');
+    if(a<0)label('돈가방 낙하!',x,top-38,10,gold,'center',3);
+    if(a>=.08){
+      const q=clamp((a-.08)/(d.travel-.08),0,1);
+      projectile('bag',x,top+29+(ground-top-45)*q*q);
+    }
+  }else{
+    const floor=surface(r,r.at(p.x));
+    const left=p.x-d.x;
+    const height=clamp((left-23)/Math.max(40,p.x-63),0,1);
+    const eta=d.speed?left/d.speed:d.travel-a;
+    chairman('dive',.36-eta,
+      d.x+Math.min(0,a)*105,floor-32-80*height);
+    if(a<0)label('급강하!  점프',100,116,10,gold,'center',3);
+  }
+}
 function planted(d,r){
   const ground=enemyFoot(r,46),a=d.age-d.delay;
   if(a<.46&&!r.chase.active)villain(d.thrower,a<-.4?'chase':'throw',a<-.4?r.t:a+.4,46,ground);
@@ -380,6 +412,7 @@ function aimEffect(d,r,a){
   if(a>=0)star(x,top-5,18,'#ffaf35');
 }
 function hazard(d,r){
+  if(d.thrower==='vulture')return chairmanAttack(d,r);
   if(d.kind==='eye')return eyeBeam(d,r);
   if(d.kind==='hammerFall')return hammerFall(d,r);
   if(d.kind==='plant')return planted(d,r);
@@ -519,7 +552,11 @@ function drawRun(r,t,endAge){
   c.restore();
   drawAttraction(r,py);
   impactStar(r);
-  for(const d of r.passedShots)projectile(d.object,d.x,surface(r,d.floor)-d.offset,d.dir,d.angle);
+  for(const d of r.passedShots){
+    const y=surface(r,d.floor)-d.offset;
+    if(d.object==='talon')chairman('dive',.36+(d.x-r.p.x)/d.speed,d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85));
+    else projectile(d.object,d.x,y,d.dir,d.angle);
+  }
   r.dangers.forEach(d=>hazard(d,r));
   rebound(r);
   for(const f of r.fx){
@@ -621,6 +658,7 @@ function rider(r,py,frame){
     c.translate(p.x,y-meta.seat);c.rotate(pitch);c.translate(-p.x,meta.seat-y);
   }
   const index=Math.floor((7-mount.left)/.11)%8;
+  frame={...frame,age:index*.11+.001};
   const [seatX,seatY,k]=mountSeats[id];
   const layerAt=img=>{
     if(!img?.naturalWidth)return false;

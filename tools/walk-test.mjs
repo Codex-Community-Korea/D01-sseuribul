@@ -31,9 +31,9 @@ for(let i=0;i<120*1850;i++){
 }
 assert.ok(cycles>0,'expected recycled quotes');
 assert.ok(r.t>1800&&late>20,'expected regular events past 30 minutes');
-assert.equal(actors.size,3);
+assert.equal(actors.size,4);
 assert.equal(seen.size,Object.keys(EVENTS).length);
-for(let i=0;i+2<orders.length;i+=3)assert.equal(new Set(orders.slice(i,i+3)).size,3);
+for(let i=0;i+3<orders.length;i+=4)assert.equal(new Set(orders.slice(i,i+4)).size,4);
 const other=new RandomWalk(seed(90));
 for(let j=0;j<7200&&!other.end;j++)other.step(STEP);
 assert.equal(other.end,'out');

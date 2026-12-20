@@ -27,12 +27,13 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  for(const id of ['play','home','pause','extra','portrait'])$(id).hidden=true;
+  for(const id of ['play','home','pause','extra','portrait','skin'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);
   if(state==='title'){
     clock=0;
     action('play','매수 시작',164,252,151,34);
+    action('skin','캐릭터 변경 · '+skins[skin],10,283,133,26);
     action('extra','랜덤워크',325,252,151,34);
   }
   if(state==='chapters'){
@@ -77,7 +78,12 @@ function fullscreen(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-for(const [id,action] of Object.entries({play,extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
+function changeSkin(index=(skin+1)%skins.length){
+  skin=index;
+  $('skin').ariaLabel='캐릭터 변경 · '+skins[skin];
+  audio.sfx('coin',1);
+}
+for(const [id,action] of Object.entries({play,skin:()=>changeSkin(),extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
   $(id).onclick=e=>{e.currentTarget.blur();action()};
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
@@ -90,6 +96,7 @@ window.addEventListener('keydown',e=>{
   if(k==='KeyM')mute();
   else if(k==='KeyF')fullscreen();
   else if(k==='Escape'&&['notice','chapters'].includes(state)){audio.unlock();enter('title')}
+  else if(state==='title'&&/^Digit[123]$/.test(k))changeSkin(Number(k.at(-1))-1);
   else if(state==='title'&&k==='KeyR')alternate();
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();

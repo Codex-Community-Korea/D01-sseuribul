@@ -308,7 +308,7 @@ class Run {
     });
   }
   resetMarket(){
-    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};
+    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0,vulture:0};
     this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.phaseStep=0;this.marketCycle=0;
@@ -533,6 +533,13 @@ class Run {
     }
   }
   villainAttack(actor){
+    if(actor==='vulture'){
+      const drop=this.attacksByActor.vulture++%2===0;
+      this.fire(drop?'bag':'talon',true,null,false);
+      Object.assign(this.dangers.at(-1),{thrower:actor,mode:drop?'moneyDrop':'dive',
+        kind:drop?'plant':'shot',x:40,delay:drop ? .82 : .72,travel:drop ? .43 : .68});
+      return;
+    }
     const sequence={
       bear:['plant','low','pair','high'],
       pig:['high','plant','low','pair'],
@@ -688,7 +695,7 @@ class Run {
     if(this.passedShots.length)this.passedShots=this.passedShots.filter(d=>{
       d.x+=d.dir*d.speed*dt;
       d.angle+=d.spin*dt;
-      return d.x>-24&&d.x<W+24;
+      return d.x>-24&&d.x<W+(d.object==='talon'?48:24);
     });
     this.dangers=this.dangers.filter(d=>{
       if(this.end)return true;

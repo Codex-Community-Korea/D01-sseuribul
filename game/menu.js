@@ -129,6 +129,10 @@ function title(t,best){
     speech(e.cast,e.title,'속보','장 시작 전  ·  미리보기',true,290,143,205);
   }else showPortrait(null);
   tickerWalk(t);
+  panel(10,283,133,26,'#152449');
+  label('1 2 3',19,296,8,gold,'left');
+  label(skins[skin],87,296,10,white,'center',2,65);
+  label('▶',131,296,9,gold);
   box(154,230,332,73,'#070e25f5',6);
   label('챕터 01 · 검은 월요일',239,242,9,gold);
   label('무한 생존',400,242,9,'#a8f6ff');

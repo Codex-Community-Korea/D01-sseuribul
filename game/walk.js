@@ -29,7 +29,7 @@ class RandomWalk extends Run{
     this.tiles.length=8;this.revealed=7;this.loot=[];this.fill();
   }
   pickVillain(){
-    if(!this.enemies.length)this.enemies=['pig','bear','reaper'];
+    if(!this.enemies.length)this.enemies=['pig','bear','reaper','vulture'];
     return this.enemies.splice(Math.floor(this.r()*this.enemies.length),1)[0];
   }
   walkMove(i,prev){

@@ -6,7 +6,7 @@
 |---|---|---|
 | D조 | D01 | 쓰리불 |
 
-죽창 페페로 주식 차트 위를 달립니다. 주가가 오르면 돈을 벌지만 눈앞에 벽이 생깁니다. 하락장에는 내리막을 달리는 동안 자산이 줄어듭니다. 100만 원으로 출발해 총자산을 늘리는 도트 러너입니다.
+페페로 주식 차트 위를 달립니다. 주가가 오르면 돈을 벌지만 눈앞에 벽이 생깁니다. 하락장에는 내리막을 달리는 동안 자산이 줄어듭니다. 100만 원으로 출발해 총자산을 늘리는 도트 러너입니다.
 
 ## 실행과 조작
 
@@ -16,6 +16,7 @@
 
 | 키 | 동작 |
 |---|---|
+| 1 / 2 / 3 | 타이틀에서 죽창 페페, 삼성 개미, 턱시도 페페 선택. 왼쪽 아래 캐릭터 버튼을 눌러도 바뀝니다. |
 | Enter 또는 Space | 시작과 재도전 |
 | ← 또는 A | 뒤돌아 후진 |
 | → 또는 D | 오른쪽으로 달리기. 키를 놓으면 정지 |
@@ -43,7 +44,8 @@
 | 잠깐만 여자친구한테 전화가 왔네.gif | [쓰리불 팀 원본](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/164f522/assets/characters) | 팀 확인 기준 행사 당일 10:30 이후 OpenAI 도구로 팀이 제작. 전화·배당 이벤트의 배경 연출에 사용 |
 | 캐릭터 GIF 47개(위 전화 GIF 포함) | [팀 캐릭터 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/57216a9/assets/characters) | 팀 제공. [이벤트 목록](game/roster.js)에 따라 게임 내 대사와 공격·보상에 사용 |
 | 탈것 PNG 4개 | [팀 탈것 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/232c059/assets/mounts) | 팀 제작. 아이템 미리보기와 탑승 연출에 사용 |
-| 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페_스크린샷/README.md), [동작과 표정](game/player.js) | 팀 제공. 기본 플레이어로 사용하며 22개 동작과 7개 시장 상태을 상황에 맞춰 조합 |
+| 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페_스크린샷/README.md), [동작과 표정](game/player.js) | 기본 캐릭터. 삼성 개미와 턱시도 페페도 같은 동작과 표정, 탈것별 자세를 사용 |
+| 독수리 회장 | [공격 시트](assets/villains/vulture/README.md) | 돈가방 낙하와 발톱 급강하 |
 | 곰·돼지 은행장·사신 | [팀 빌런 시트](assets/villains/README.md) | 각 캐릭터의 추격, 투척, 근접 공격 애니메이션을 사용 |
 | 서울·뉴욕, 캔들, UI | [게임 그래픽 코드](game/art.js), [랜드마크](game/cities.js), [주가 표시](game/chart.js) | 팀 자체 구현, Canvas 2D로 렌더링 |
 | 배경음과 효과음 | [오디오 코드](game/sound.js) | 팀 자체 구현, Web Audio로 실시간 합성 |
@@ -68,3 +70,7 @@
 | [지폐 양탄자](assets/mounts/지폐양탄자/지폐양탄자.md) | 초록색 가상 지폐를 타고 떠다니는 탈것 |
 
 각 탈것 폴더에 투명 PNG와 개별 설명을 함께 저장했습니다.
+
+### 캐릭터 시트 갱신
+
+팀 원본 시트를 교체했을 때만 개발 환경에 `pngjs@7`을 설치한 뒤 `node tools/pack-players.cjs`로 세 캐릭터의 사용 프레임을 묶습니다. 이어서 `node tools/build.mjs`로 단일 실행본을 만듭니다.
