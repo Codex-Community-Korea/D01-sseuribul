@@ -93,8 +93,13 @@ class RandomWalk extends Run{
       const n=276,dx=n*TILE;
       this.tiles.splice(0,n);this.market-=n;this.revealed-=n;
       this.scroll-=dx;this.frontier-=dx;this.lastWall-=n;this.lastDrop-=n;this.arcEnd-=n;
-      for(const d of this.dangers)if(d.world!=null)d.world-=dx;
+      for(const d of this.dangers){
+        if(d.world!=null)d.world-=dx;
+        if(d.targetX!=null)d.targetX-=dx;
+      }
+      if(this.event?.liftX!=null)this.event.liftX-=dx;
       if(this.event?.stampX!=null)this.event.stampX-=dx;
+      if(this.event?.firstCut!=null)this.event.firstCut-=dx;
       if(this.impact?.scroll!=null)this.impact.scroll-=dx;
       if(this.jumpRing)this.jumpRing.x-=dx;
       for(const q of this.loot)q.x-=dx;

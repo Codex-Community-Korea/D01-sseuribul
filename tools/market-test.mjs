@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const files=['roster','run','chapter','walk'].map(k=>readFileSync(new URL('../game/'+k+'.js',import.meta.url),'utf8'));
 const {RandomWalk,ChapterRun,EVENTS,STEP,stageNews,TILE}=new Function(files.join('\n')+';return {RandomWalk,ChapterRun,EVENTS,STEP,stageNews,TILE}')();
-for(const spec of Object.values(EVENTS))assert.ok(existsSync(new URL('../'+spec.portrait,import.meta.url)),spec.portrait);
+for(const spec of Object.values(EVENTS)){
+  const path=new URL('../'+spec.portrait,import.meta.url);
+  assert.ok(existsSync(path),spec.portrait);
+  const strip=readFileSync(path);
+  assert.equal(strip.readUInt16LE(6),8*strip.readUInt16LE(8),spec.portrait);
+  assert.ok(spec.origin.length===2&&spec.origin.every(v=>v>0&&v<100),spec.title);
+}
 assert.ok(stageNews(2).some(e=>e.id==='launch'));
 const make=()=>{
   const run=new RandomWalk(()=>.45);
@@ -19,14 +25,23 @@ const frames=(r,n,keys={})=>{
 for(const [id,event] of Object.entries(EVENTS))assert.equal(event.id,id,'preview GIF cache key');
 // A positive headline cannot be the source of a damaging object.
 for(const spec of Object.values(EVENTS)){
-  const r=make();r.pursue=()=>{};r.beginEvent(spec.id);
+  const r=make(),cues=[];r.pursue=()=>{};r.sound=s=>cues.push(s);r.beginEvent(spec.id);
   const e=r.event;
+  assert.equal(cues[0],e.kind==='phone'||e.ring?'ring':e.good?'boost':'alert',spec.title);
+  if(e.skill==='turn'){
+    frames(r,105);assert.ok(r.impact.up);assert.equal(r.phase,'rise');
+    frames(r,220);assert.equal(r.impact.shape,'reversal');assert.equal(r.phase,'fall');
+  }
+  if(e.skill==='dip'){
+    frames(r,100);assert.equal(r.phase,'fall');assert.ok(!r.loot.some(o=>o.launch));
+  }
   if(e.good){
     for(let i=0;i<Math.ceil(e.duration/STEP);i++){
       r.step(STEP,{});
       assert.ok(!r.dangers.some(d=>d.source===e),spec.title);
     }
     if(e.prize)assert.equal(r.loot.filter(o=>o.prize===e.prize&&o.type==='cash').length,5);
+    if(e.skill==='friends')assert.equal(cues.filter(s=>s==='clink').length,4);
   }
   if(e.cast==='rates'&&e.trend<0){
     assert.equal(e.good,false);frames(r,95);
@@ -84,10 +99,49 @@ for(const jump of [false,true]){
   assert.deepEqual(sounds.filter(s=>s.startsWith('laser')),['laserWarn','laserFire','laserWarn','laserFire']);
   assert.equal(beam.hp,jump?3:1);
 }
+for(const spec of Object.values(EVENTS).filter(e=>e.liftIcon)){
+  const r=make();r.beginEvent(spec.id);
+  frames(r,36,{right:true});
+  const x=r.event.liftX;
+  frames(r,30,{left:true});
+  assert.equal(r.impact.x+r.impact.scroll,x,spec.title);
+}
 const hammer=make();hammer.beginEvent('오함마 들기');
 frames(hammer,210,{right:true});assert.equal(hammer.phase,'crash');assert.ok(hammer.impact.broken);
+for(const moving of [true,false]){
+  const stamp=make();stamp.beginEvent(Object.keys(EVENTS)[17]);
+  frames(stamp,160,{right:moving});
+  const x=stamp.event.stampX;
+  const y=stamp.at(x-stamp.scroll).y;
+  frames(stamp,25,{right:moving});
+  assert.equal(stamp.impact.x+stamp.impact.scroll,x);
+  assert.equal(stamp.impact.y,y);
+}
 const wire=make();wire.beginEvent('예의가 없어. 매도 버튼 당장 뽑아');
 frames(wire,120);assert.equal(wire.dangers[0].object,'earbuds');
+for(const [id,shape] of [['call','crater'],['예의가 없어. 매도 버튼 당장 뽑아','wire']]){
+  for(const moving of [true,false])for(const mounted of [true,false]){
+    const r=make();r.pursue=()=>{};r.beginEvent(id);
+    if(mounted)r.board('bull');
+    frames(r,130,{right:moving});
+    const shot=r.dangers[0];assert.equal(shot.speed,0);
+    assert.notEqual(r.impact?.shape,shape);
+    frames(r,30,{right:moving});
+    assert.ok(shot.speed>0&&shot.x>r.p.x);
+    assert.equal(r.impact.shape,shape);
+    assert.equal(r.impact.x+r.impact.scroll,shot.world);
+    assert.equal(r.impact.y,shot.landY);
+    if(!mounted)r.jump();
+    frames(r,135,{hold:true});
+    if(mounted){
+      assert.ok(r.event.replyAt>0);assert.equal(r.impact.shape,shape);
+      assert.equal(r.breaks,1);
+    }else{
+      assert.equal(r.impact.shape,shape);
+      assert.ok(Number.isFinite(r.impact.contactX));
+    }
+  }
+}
 for(const actor of ['bear','pig','reaper']){
   const r=make(),modes=new Set();
   for(let j=0;j<4;j++){r.dangers=[];r.villainAttack(actor);modes.add(r.dangers[0].mode)}

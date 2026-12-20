@@ -25,6 +25,9 @@ const audio=(()=>{
   }
   function sfx(name,k=0){
     switch(name){
+      case 'clink':
+        tone(1568,1568,.18,.16,'sine');tone(2349,2349,.24,.09,'sine',.018);
+        tone(3136,3136,.12,.052,'triangle',.026);break;
       case 'guard':
         tone(210,58,.14,.29,'sine');tone(940,1568,.105,.13,'triangle');
         tone(1568,1568,.19,.065,'square',.038);break;

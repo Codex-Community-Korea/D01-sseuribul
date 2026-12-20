@@ -253,6 +253,14 @@ function drawMarketImpact(r,t){
   const y=screenY(r,impact.y);
   c.save();
   c.beginPath();c.rect(0,62,591,257);c.clip();
+  if(impact.contactX!=null&&age<.24){
+    const start=impact.contactX-(r.scroll-impact.scroll);
+    const edge=start+(x-start)*Math.min(1,age/.14);
+    for(let j=0;j<5;j++){
+      const px=edge-j*5,py=surface(r,r.at(px));
+      rect(px,py-4-j%2*3,5,3,j%2?white:glint);
+    }
+  }
   if(impact.shape){
     // Two expanding pixel shock fronts stay on the candle that took the hit.
     for(const delay of [0,.105]){
@@ -356,22 +364,77 @@ function stampTariff(r){
   const age=r.event.age;
   if(age<.7||age>2.3)return;
   const q=clamp((age-.7)/.75,0,1);
-  const x=r.event.stampX==null?r.p.x+132:r.event.stampX-r.scroll;
-  const y=surface(r,r.at(x))-4;
-  const bottom=clamp(y,167,286),dy=(1-q**4)*90;
-  c.save();c.globalAlpha=type.globalAlpha=clamp((2.3-age)*3,0,1);
+  const hand=propPoint(r.event,r),target=r.event.stampX==null?r.p.x+132:r.event.stampX-r.scroll;
+  const f=Math.min(1,q/.68),scale=.32+.68*f;
+  const x=hand.x+(target-hand.x)*(1-(1-f)**2);
+  const floor=surface(r,r.at(target));
+  const peak=Math.min(floor-30,Math.max(144,floor-76));
+  const bottom=f<1?hand.y+8+(peak-hand.y-8)*f*(2-f):peak+(floor-peak)*((q-.68)/.32)**2;
+  const prev=c;c=type;c.save();c.globalAlpha=clamp((2.3-age)*3,0,1);
   if(age<1.69){
-    box(x-13,bottom-48-dy,26,23,ink,4);box(x-10,bottom-45-dy,20,17,'#fb4b49',3);
-    rect(x-6,bottom-42-dy,8,3,'#ffcb87');
-    rect(x-6,bottom-30-dy,12,14,'#b02b37');
-    box(x-35,bottom-20-dy,70,21,ink,3);rect(x-32,bottom-17-dy,64,9,'#ee4c48');
-    rect(x-32,bottom-8-dy,64,6,'#ffe4a8');
+    c.save();c.translate(x,bottom);c.rotate(-.42*(1-f));c.scale(scale,scale);
+    box(-13,-48,26,23,ink,4);box(-10,-45,20,17,'#fb4b49',3);
+    rect(-6,-42,8,3,'#ffcb87');rect(-6,-30,12,14,'#b02b37');
+    box(-35,-20,70,21,ink,3);rect(-32,-17,64,9,'#ee4c48');
+    rect(-32,-8,64,6,'#ffe4a8');c.restore();
   }
   if(age>=1.45){
     box(x-41,bottom-29,82,29,'#680a26');rect(x-39,bottom-27,78,25,'#ff4338');
     rect(x-37,bottom-25,74,21,'#fff1ba');label('관세 25%',x,bottom-14,13,'#ce1830');
   }
-  c.restore();type.globalAlpha=1;
+  c.restore();c=prev;
+}
+// All portrait effects share the same coordinate space and mirror with the GIF.
+function propPoint(e,r,otherHand=false){
+  const pose=castPose(e,r),[u,v]=e.origin;
+  return {x:pose.x+pose.size*(pose.left!==otherHand?100-u:u)/100,y:pose.y+pose.size*v/100};
+}
+function newsAccent(e,r,py){
+  const age=e.age;
+  const pulse=age-(e.replyAt??e.clinkAt??-10);
+  if(pulse>=0&&pulse<.34){
+    const {x,y}=propPoint(e,r),f=pulse/.34,prev=c;c=type;
+    for(let j=0;j<9;j++){
+      const a=j*2*Math.PI/9,radius=8+f*33;
+      star(x+radius*Math.cos(a),y+radius*Math.sin(a),Math.round(4*(1-f)),j%2?white:gold);
+    }
+    c=prev;
+  }
+  if(age<.2||age>1.18)return;
+  const {x,y}=propPoint(e,r);
+  const prev=c;c=type;c.save();
+  c.beginPath();c.rect(0,110,590,199);c.clip();
+  if(e.skill==='heart'&&age<.55){
+    // The effect reaches the player on the automatic heal beat, unlike the cone pickup.
+    const f=clamp((age-.2)/.28,0,1);
+    const xx=x+(r.p.x-x)*f,yy=y+(py-41-y)*f-100*f*(1-f);
+    if(f<.64&&e.healIcon==='chicken'){
+      line(xx,yy,xx+9,yy+7,white,4);disc(xx+10,yy+9,3,white);
+      disc(xx-3,yy-3,9,ink);disc(xx-3,yy-3,7,'#d86926');rect(xx-8,yy-7,7,3,gold);
+    }else if(f<.64&&e.healIcon==='noodles'){
+      for(let j=0;j<3;j++)line(xx-6+j*6,yy-9,xx-4+j*6,yy-5,white,2);
+      box(xx-11,yy,22,7,ink);rect(xx-8,yy+1,16,5,'#7cafef');
+      rect(xx-11,yy-3,22,4,white);rect(xx-8,yy-2,16,2,gold);
+    }else heart(xx-9,yy-8,2);
+  }else if(e.liftIcon&&age>=.26&&age<.48){
+    // Meet the first affected candle on the same tick as chartWave.
+    const f=(age-.26)/.22,tx=e.liftX-r.scroll;
+    const ty=surface(r,r.at(tx)),dir=tx>x?1:-1;
+    const xx=x+(tx-x)*f,yy=Math.max(120,y+(ty-y)*f-118*f*(1-f));
+    if(e.liftIcon==='planet'){
+      disc(xx,yy,11,ink);disc(xx,yy,9,'#ff724b');
+      rect(xx-7,yy-4,8,3,'#ffb45c');rect(xx,yy+2,7,3,'#b94131');
+      star(xx-dir*15,yy+6,3,gold);
+    }else if(e.liftIcon==='loss')projectile('candle',xx,yy);
+    else projectile('rocket',xx,yy,dir,Math.atan2(ty-y-118+236*f,Math.abs(tx-x)));
+  }else if(age<.72&&!e.liftIcon&&!['laser','hammer','boomerang'].includes(e.skill)){
+    const s=Math.round(Math.sin((age-.2)*Math.PI/.52)*6);
+    star(x,y,s,e.good?gold:'#ff6442');
+    if(e.skill==='chips'){
+      const other=propPoint(e,r,true);star(other.x,other.y,s,gold);
+    }
+  }
+  c.restore();c=prev;
 }
 function eyeBeam(d,r){
   const p=castPose(d.source,r),a=d.age-d.delay;
@@ -406,29 +469,36 @@ function eyeBeam(d,r){
   c.restore();c=prev;
 }
 function hammerFall(d,r){
-  const pose=castPose(d.source,r),u=clamp(d.age/d.delay,0,1);
-  const x=r.p.x+112,y=surface(r,r.at(x));
+  const hand=propPoint(d.source,r),u=clamp(d.age/d.delay,0,1);
+  const x=d.targetX==null?r.p.x+112:d.targetX-r.scroll,y=surface(r,r.at(x));
   // Raise the head over the grip, pause, then accelerate down into the chart.
   const lift=Math.min(1,u/.36),swing=clamp((u-.44)/.56,0,1)**2;
-  const handX=pose.x+pose.size*.29,handY=pose.y+pose.size*.57;
-  let gx=handX+(x+60-handX)*swing,gy=handY-20*lift+(y-8-handY+20)*swing;
-  let angle=-2.52+1.18*lift-1.8*swing;
+  let gx=hand.x,gy=hand.y;
+  const dx=x-gx,dy=y-21-gy;
+  const endAngle=Math.atan2(dy,dx)-(dy>0?2*Math.PI:0);
+  const windup=-1.67+.19*lift;
+  let angle=windup+(endAngle-windup)*swing;
+  // The shaft extends during the downswing, keeping the grip in the original fist.
+  let length=52+10*lift+(Math.hypot(dx,dy)-62)*swing;
   const prev=c;c=type;c.save();
   if(d.bounce){
     const start=screenY(r,d.fromY);
     const hx=(d.world-r.scroll)*(1-u)+x*u;
     const hy=Math.max(121,start+(y-start)*u-320*u*(1-u));
-    angle=Math.PI*(1+2*u);
+    angle=Math.PI*(1+2*u);length=60;
     gx=hx-60*Math.cos(angle);gy=hy-60*Math.sin(angle);
     rect(x-15,y-3,30,3,'#ff354c');
     star(x,y-9,4+Math.sin(26*u)*2,gold);
   }
   for(let i=1;i<=7;i++){
     const a=angle+i*.11;
-    if(swing>.04)rect(gx+60*Math.cos(a),gy+60*Math.sin(a),7,4,'#ffda7b99');
+    if(swing>.04)rect(gx+length*Math.cos(a),gy+length*Math.sin(a),7,4,'#ffda7b99');
   }
   c.translate(gx,gy);c.rotate(angle);
-  rect(-7,-5,71,10,ink);rect(-5,-3,66,6,'#ab512d');rect(-5,-3,66,2,'#ffd274');
+  const start=d.bounce?-7:9;
+  rect(start,-6,length-start+4,12,ink);rect(start,-4,length-start,8,'#ab512d');
+  rect(start,-4,length-start,2,'#ffd274');
+  c.translate(length-60,0);
   box(50,-23,22,46,ink,3);rect(53,-20,16,40,'#6b7395');
   rect(53,-20,4,40,'#d5e4ff');rect(53,13,16,5,'#ff9443');
   c.restore();c=prev;
@@ -473,6 +543,14 @@ function aimEffect(d,r,a){
     for(const k of [-1,1])line(x+k*10,y-14,x,y-4,color,3);
   }
   const top=clamp(y,136,300),k=clamp(1+a/.56,0,1);
+  if(d.source?.landing&&a<0&&k===0){
+    const hand=propPoint(d.source,r),f=clamp(d.age/(d.delay-.56),0,1);
+    const prev=c;c=type;
+    const facing=hand.x>x?-1:1;
+    const angle=-Math.PI/2+facing*Math.PI*(.25*(1-f)-f**3);
+    projectile('rocket',hand.x+(x-hand.x)*f,hand.y+(84-hand.y)*f*(2-f),1+.7*f,angle);
+    c=prev;
+  }
   if(k>0&&a<0){
     const yy=84+(top-103)*k*k;
     c.save();c.translate(x,yy);
@@ -488,7 +566,7 @@ function hazard(d,r){
   if(d.kind==='plant')return planted(d,r);
   if(d.kind==='shot')return incoming(d,r);
   const a=d.age-d.delay,x=d.x;
-  if(d.kind==='drop')return aimEffect(d,r,a);
+  if(d.kind==='drop'||d.source?.landing)return aimEffect(d,r,a);
   if(d.kind==='phone'){
     const b=r.at(x);
     const y=(b===r.tiles[Math.floor((x+r.scroll)/TILE)]&&reveal(b,r.t)?surface(r,b):HORIZON)-18;
@@ -595,8 +673,12 @@ function drawRun(r,t,endAge){
     }
     if(b.wired>t){
       rect(x,y-2,TILE,4,'#ff4635');
-      projectile('earbuds',x+16,y-13,1,.12*Math.sin(t*19));
-      star(x+4,y-21,3+2*Math.sin(t*19),gold);
+      for(let i=0;i<4;i++){
+        const bend=(i%2?1:-1)*Math.sin(23*t)*4;
+        line(x+i*8,y-8+bend,x+i*8+8,y-8-bend,ink,4);
+        line(x+i*8,y-8+bend,x+i*8+8,y-8-bend,'#8bfaff',2);
+      }
+      star(x+4,y-12,3+2*Math.sin(t*19),gold);
     }
     if(b.move>=52&&u>.35&&(!r.event||Math.abs(x-r.p.x)<128)){label('▲',x+TILE/2,y+17,11,white,'center',2);label('▲',x+TILE/2,y+26,11,white,'center',2)}
   }
@@ -615,7 +697,7 @@ function drawRun(r,t,endAge){
     if(o.type==='iceCream'){
       const u=clamp((t-o.launch)/o.flight,0,1);
       if(u<1&&r.event){
-        const pose=castPose(r.event,r),sx=pose.x+pose.size*(pose.left ? .18 : .82),sy=pose.y+pose.size*.42;
+        const {x:sx,y:sy}=propPoint(r.event,r);
         iceCream(sx+(x-sx)*u,sy+(y-sy)*u-156*u*(1-u));
       }else iceCream(x,y);
       continue;
@@ -623,19 +705,19 @@ function drawRun(r,t,endAge){
     if(o.launch&&t<o.launch+.32){
       const h=(t-o.launch)/.32;
       if(h>=0){
-        const pose=r.event&&castPose(r.event,r);
-        if(o.prize&&pose){
-          const hand=o.prize==='wafer' ? .2 : o.prize==='card' ? .27 : o.fromLeft||!r.event.duo ? .3 : .7;
-          const sx=pose.x+pose.size*(pose.left?1-hand:hand),sy=pose.y+pose.size*.58;
+        if(r.event){
+          const {x:sx,y:sy}=propPoint(r.event,r,o.otherHand);
           const prev=c;c=type;
-          const xx=sx+(x-sx)*h,yy=sy+(y-sy)*h-144*h*(1-h);
-          if(o.prize==='card'&&h<.36)coin(xx,yy,t,1.2,true);
+          const arc=r.event.duo?32:128;
+          const xx=sx+(x-sx)*h,yy=Math.max(118,sy+(y-sy)*h-arc*h*(1-h));
+          if(!o.prize||o.prize==='card'&&h<.36){
+            // The coin spray passes behind the face. The actual prop stays in front.
+            if(!o.prize)c=prev;
+            coin(xx,yy,t,1.2,true);
+          }
           else projectile(o.prize,xx,yy,1,h*Math.PI*2);
           c=prev;
-        }else{
-          const from=o.fromLeft||pose?.left?48:484;
-          coin(from+(x-from)*h,121+(y-121)*h-208*h*(1-h),t,1.3,true);
-        }
+        }else coin(x,y,t,1.3,true);
       }
     }else if(o.type==='heart')heart(x-9,y-8,2);
     else if(o.prize)projectile(o.prize,x,y);
@@ -681,6 +763,7 @@ function drawRun(r,t,endAge){
   c.restore();
   drawAttraction(r,py);
   contactEffects(r,py,endAge);
+  if(r.event)newsAccent(r.event,r,py);
   for(const d of r.passedShots){
     const y=surface(r,d.floor)-d.offset;
     if(d.object==='talon')drawFalcon(d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85),.36+(d.x-r.p.x)/d.speed);
@@ -882,16 +965,19 @@ function incoming(d,r){
   }
   const f=clamp(d.age/d.delay,0,1);
   if(f<1){
-    if(!d.echo){
+    if(d.groundEffect){
+      if(d.world!=null){
+        const ground=surface(r,r.at(edge));
+        rect(edge-13,ground-3,26,3,'#ff554b');
+      }
+    }else if(!d.echo){
       const start=rear?86:r.p.x+32,stop=rear?r.p.x-29:400;
       c.save();c.globalAlpha=.38+.32*f;
       for(let x=start;x<stop;x+=13)rect(x,y,7,2,'#ffae59');
       c.restore();
     }
     if(d.source){
-      const pose=castPose(d.source,r);
-      const sx=pose.x+pose.size*(d.turnback ? .78 : d.object==='phone' ? .25 : d.object==='earbuds' ? .76 : .33);
-      const sy=pose.y+pose.size*(d.turnback ? .14 : d.object==='phone' ? .51 : .68);
+      const {x:sx,y:sy}=propPoint(d.source,r);
       const prev=c;c=type;
       for(let j=4;j>=0;j--){
         const u=Math.max(0,f-j*.046);
@@ -904,7 +990,13 @@ function incoming(d,r){
           if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,angle);
           continue;
         }
-        const xx=sx+(edge-sx)*u,yy=sy+(y-sy)*u-155*u*(1-u);
+        // Blend the approach into the locked candle without a jump at target selection.
+        const lock=d.world==null?1:clamp((u*d.delay-d.delay+.18)/.18,0,1);
+        const blend=lock*lock*(3-2*lock);
+        const aim=(d.aimX??edge)*(1-blend)+edge*blend;
+        const target=d.groundEffect?
+          screenY(r,(d.aimY??r.at(edge).y)*(1-blend)+r.at(edge).y*blend)-13:y;
+        const xx=sx+(aim-sx)*u,yy=sy+(target-sy)*u-155*u*(1-u);
         if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,u*6.28);
       }
       c=prev;
@@ -916,6 +1008,10 @@ function incoming(d,r){
   const pop=d.object==='earbuds'?31:actor==='bear'?5:actor==='pig'?32:actor?12:0;
   // End the arc before contact so the sprite matches the indicated lane.
   let yy=y-pop*Math.sin(Math.min(1,q/.8)*Math.PI);
+  if(d.groundEffect){
+    const u=Math.min(1,q/.8),start=screenY(r,d.landY)-13;
+    yy=start+(y-start)*u-4*u*(1-u)*(d.object==='earbuds'?31:23);
+  }
   if(actor){
     const t=clamp((d.age-d.delay)/.28,0,1);
     const blend=clamp((r.p.x-d.x-40)/32,0,1)*(1-t)*(1-t);
@@ -927,14 +1023,17 @@ function incoming(d,r){
   }
   if(d.source){
     const prev=c;c=type;
-    projectile(d.object,d.x,yy,d.dir,d.object==='earbuds'?d.age*7:0);c=prev;
+    const angle=d.groundEffect?Math.min(1,q/.8)*Math.PI*2:0;
+    projectile(d.object,d.x,yy,d.dir,angle);c=prev;
   }else projectile(d.object,d.x,yy,d.dir,d.age*(d.slide?4:8));
 }
 function rebound(r){
   const shot=r.returnShot;
   if(!shot)return;
   const f=clamp((r.t-shot.t)/.32,0,1),y=shot.y-r.cam;
-  const pose=castPose(shot.source,r);
-  const x=shot.x+(pose.x+pose.size/2-shot.x)*f,h=y+(pose.y+62-y)*f-140*f*(1-f);
+  const hand=propPoint(shot.source,r);
+  const x=shot.x+(hand.x-shot.x)*f,h=Math.max(119,y+(hand.y-y)*f-140*f*(1-f));
+  const prev=c;c=type;
   star(x-8,h+4,6,gold);projectile(shot.object,x,h,1,f*9);
+  c=prev;
 }

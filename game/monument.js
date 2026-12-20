@@ -43,8 +43,9 @@ function crag(cx,top,w){
 }
 function carve(img,[,cx,top,sx,sy,sw,sh]){
   const width=118,h=Math.round(width*sh/sw);
-  const source=layer(width,h,()=>c.drawImage(img,sx*img.width/200,sy*img.height/200,
-    sw*img.width/200,sh*img.height/200,0,0,width,h));
+  const frame=img.naturalHeight;
+  const source=layer(width,h,()=>c.drawImage(img,sx*frame/200,sy*frame/200,
+    sw*frame/200,sh*frame/200,0,0,width,h));
   // Local file URLs can draw team GIFs but may not read their pixels.
   let pixels;
   try{pixels=source.getContext('2d').getImageData(0,0,width,h).data}

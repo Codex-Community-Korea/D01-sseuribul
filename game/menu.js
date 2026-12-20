@@ -1,7 +1,41 @@
 'use strict';
-// One GIF element shared by the attract screen and the live news overlay.
+// The packed row has eight original poses, with the prop extended in pose 4.
+function newsFrame(e,previewTime){
+  if(e.age==null)return Math.floor(previewTime*4.5)%8;
+  const t=e.age;
+  if(t<e.replyUntil)return t<e.replyUntil-.7?5:6;
+  let beat=e.liftIcon ? .26 : .48;
+  switch(e.skill){
+    case 'heart': beat=.24;break;
+    case 'laser': beat=1.38+2.06*Math.min((e.volleys??2)-1,Math.floor((t+.14)/2.06));break;
+    case 'salvo': {
+      const count=e.rockets??3;
+      const i=Math.min(count-1,Math.floor((t+.22)/1.31));
+      beat=i===count-1?3.02+(count-3)*1.31:.35+i*1.31;
+      break;
+    }
+    case 'boomerang': beat=.35;break;
+    case 'earbuds': beat=.86;break;
+    case 'hammer': beat=.56;break;
+    case 'stamp': beat=.7;break;
+    case 'friends': beat=.55+.73*Math.min(3,Math.floor((t+.05)/.73));break;
+    case 'duel': if(t>1.9)beat=2.42;break;
+    default: if((e.followUp||e.skill==='turn')&&t>secondBeat-.5)beat=secondBeat;
+  }
+  const delta=t-beat;
+  if(delta<0)return clamp(Math.floor((delta+.44)*4/.44),0,3);
+  // The pressed button is later in the supplied sequence than the raised props.
+  if(e.id==='launch'&&delta<.25)return 6;
+  if(e.skill==='hammer')return t<1.55?4:0;
+  if(e.afterThrow&&delta>=0)return delta<.14?2:delta<.26?3:delta<.86?4:5;
+  if(e.healIcon==='chicken'&&delta>.08)return 7;
+  if(e.skill==='phone'||e.skill==='earbuds')return Math.min(7,4+Math.floor(delta/.06));
+  if(e.skill==='friends')return delta<.23?4:delta<.36?5:6;
+  if(e.skill==='turn'||e.followUp||e.skill==='duel')return delta<.58?4:delta<.95?5:delta<1.28?6:7;
+  return delta<.4?4:delta<.68?5:delta<1.08?6:7;
+}
 function castPose(e,r){
-  const left=e.left&&r.p.x>195&&!r.chase.active;
+  const left=e.left;
   const laser=e.skill==='laser',size=laser?143:e.duo?160:149;
   const lower=laser||e.lower||left;
   const slide=Math.round(42*(1-clamp(e.age/.22,0,1))**3);
@@ -10,19 +44,33 @@ function castPose(e,r){
   const x=left?8-slide:584-size+slide;
   return {x,y,size,left,lower};
 }
-function showPortrait(e,x,y,size,left=false){
+function showPortrait(e,x,y,size,left=false,previewTime=0,opacity=1){
   if(!e?.portrait){portrait.hidden=true;return}
-  if(portrait.dataset.id!==e.id){
+  const sheet=e.afterThrow&&e.age>=.48&&!e.replyAt?EVENTS[e.afterThrow]:e;
+  if(portrait.dataset.id!==e.id||portrait.dataset.sheet!==sheet.id){
     portrait.dataset.id=e.id;
-    portrait.src=e.portrait;portrait.alt='';
+    portrait.dataset.sheet=sheet.id;
+    portrait.src=sheet.portrait;portrait.alt='';
   }
-  // The rocket in the upper corner becomes a live shot at launch.
-  const detached=e.skill==='boomerang'&&e.age>=.35;
-  const pose=[x,y,size,left,detached].join('/');
+  const frame=newsFrame(e,previewTime);
+  if(portrait.style.opacity!==String(opacity))portrait.style.opacity=String(opacity);
+  if(portrait.dataset.frame!==String(frame)){
+    portrait.dataset.frame=String(frame);
+    portrait.style.objectPosition=(frame*100/7)+'% center';
+  }
+  // Hand the visible prop off to the foreground exactly once.
+  let mask='none';
+  if(e.skill==='hammer'&&frame===4&&e.age>=.78)
+    mask='polygon(34% 0,100% 0,100% 100%,0 100%,0 71%,32% 71%,32% 55%,34% 55%)';
+  if(e.skill==='boomerang'&&e.age>=.35)mask='polygon(0 0,67% 0,67% 27%,100% 27%,100% 100%,0 100%)';
+  if(e.id==='mars'&&e.age>=.26)mask='polygon(0 0,69% 0,69% 34%,100% 34%,100% 100%,0 100%)';
+  if(e.id==='stockRocket'&&e.age>=.26)mask='polygon(0 0,69% 0,69% 43%,64% 57%,100% 57%,100% 100%,0 100%)';
+  if(e.skill==='sundae'&&e.age>=.48)mask='polygon(0 0,67% 0,67% 49%,100% 49%,100% 100%,0 100%)';
+  const pose=[x,y,size,left,mask].join('/');
   if(portrait.dataset.pose!==pose){
     portrait.dataset.pose=pose;
     Object.assign(portrait.style,{left:x/W*100+'%',top:y/H*100+'%',width:size/W*100+'%',height:size/H*100+'%',
-      clipPath:detached?'polygon(0 0,67% 0,67% 27%,100% 27%,100% 100%,0 100%)':'none',
+      clipPath:mask,
       transform:left?'scaleX(-1)':'none',filter:'drop-shadow(0 3px 0 #050d21a0)'});
   }
   portrait.hidden=false;
@@ -125,7 +173,7 @@ function title(t,best){
   if(mix===1){
     const reel=['kospi','call','family','steps','rates','mars','우린 깐부잖아','reunion'];
     const e=EVENTS[reel[(Math.floor(t/18)*2+Number(phase>12))%reel.length]];
-    showPortrait(e,165,112,114);
+    showPortrait(e,165,112,114,false,t);
     speech(e.title,290,143,205);
   }else showPortrait(null);
   tickerWalk(t);

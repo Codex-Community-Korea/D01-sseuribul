@@ -202,7 +202,8 @@ function frame(now){
   else {
     if(state==='playing'&&run.event){
       const {x,y,size,left}=castPose(run.event,run);
-      showPortrait(run.event,x,y,size,left);
+      const opacity=left&&(run.chase.active||run.p.x<x+size+25) ? .3 : 1;
+      showPortrait(run.event,x,y,size,left,0,opacity);
     }else showPortrait(null);
     drawRun(run,run.t,.85-knockout);
     if(state==='playing'||state==='knockout')hud(run);

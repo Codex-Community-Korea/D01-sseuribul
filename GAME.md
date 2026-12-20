@@ -112,7 +112,9 @@
 | seoulNear, nyNear | 같은 규격의 근경. 이동 속도 32% |
 | sky, far, near | 모든 도시에 같은 배경을 쓸 때만 지정한다. 도시별 설정에 우선한다. |
 | 추격자 | `assets/villains/`의 3열 2행 시트. 4번째 프레임에서 근접 공격 또는 투척 |
-| 이벤트 초상 | 투명 정사각형 GIF. HTML 이미지로 재생 |
+| 이벤트 초상 | 팀 GIF에서 추출한 8칸 가로 시트. 게임 시간에 맞춰 동작을 재생 |
+
+`tools/pack-portraits.cjs`는 `gifuct-js`와 `gifenc`로 검수용 GIF(`assets/playable/portraits`)와 게임용 시트(`assets/playable/poses`)를 만든다. `origin`에 원본 자세에서 소품이 출발하는 위치를 왼쪽 위 기준 백분율 [x, y]로 기록한다. 좌우 반전 시 출발점도 반전한다. 휴대폰과 이어폰은 착지 직전 캔들을 정한다. 해당 봉에 닿으면 바닥이 꺼지고 소품이 튀어 오른다.
 
 밈 추가 시 `game/roster.js`의 roster에 고유 ID, 인물명, 대사, 패턴 키, GIF 경로를 한 줄로 등록한다. 경로는 작은따옴표로 감싼다. 챕터 속보는 game/chapter.js의 stageNews에서 정한다. GIF 개수를 바꿀 때는 `tools/sim.mjs`의 목록 크기 검사도 갱신한다.
 

@@ -30,17 +30,31 @@ function digits(value,x,y,size,color,width,align='left'){
     pos+=w+1;
   }
 }
+const newsHints={
+  friends:'깐부 회동',earbuds:'이어폰을 뛰어넘기',sundae:'먹으면 하트 +1',
+  laser:'빔마다 점프',fake:'가짜 금화 밑으로 숙이기',boomerang:'돌아오는 로켓',
+  dip:'주가 하락',stairs:'금빛 계단',chips:'칩 배당',heart:'체력 회복',
+  reverse:'주문 번복',turn:'상승 후 급락',swing:'급등락 주의',duel:'금리 공방',
+  phone:'전화기를 뛰어넘기',stamp:'관세 충격',hammer:'균열 주의',
+  beam:'표적 이탈 · 피격 −15%',tax:'세금 −9% · 하트 −1',dividend:'게임 배당'
+};
+function newsHint(e,second){
+  if(e.skill==='doubleCut')return (second?'2차':'1차')+' 금리 인하 · 주가 상승';
+  if(e.skill==='salvo')return (e.rockets??3)+'연발 · 마지막은 낙하';
+  if(e.skill==='turn'&&second)return '하락 반전';
+  if(e.landing)return '착륙 지점 이탈 · 피격 −15%';
+  if(e.fine)return '과속 딱지 −9% · 하트 −1';
+  if(e.id==='dividend')return '게임 배당';
+  return e.hint||newsHints[e.skill];
+}
 function news(e,r){
   const reply=e.age<e.replyUntil,bonus=!reply&&e.age<e.bonusUntil;
   const good=reply||bonus||(e.good??(e.kind==='bull'||e.kind==='cash'));
   const second=e.age>=(e.beat??secondBeat);
   const reward=e.reward||(e.skill==='boomerang'?'용케 피했구만, 동무!':'이걸 피하네? 배당금 받아요!');
   const str=reply?e.reply:bonus?reward:second?e.followUp||e.title:e.lead||e.title;
-  const headline=e.headline||(e.skill==='doubleCut'?(second?'호재 · 2차 인하':'호재 · 1차 인하'):
-    e.skill==='friends'?'호재 · 깐부 회동':e.skill==='earbuds'?'악재 · 이어폰을 뛰어넘기':
-    e.skill==='sundae'?'호재 · 먹으면 하트 +1':e.id==='dividend'?'호재 · 게임 배당':
-    e.skill==='laser'?'악재 · 빔마다 점프':e.skill==='fake'?'악재 · 가짜 금화 밑으로 숙이기':
-    e.skill==='boomerang'?'악재 · 돌아오는 로켓':good?'호재':'악재');
+  const hint=newsHint(e,second);
+  const headline=(good?'호재':'악재')+(hint?' · '+hint:'');
   const color=good?'#d43650':'#2365bf';
   const pose=castPose(e,r),w=pose.left?191:202;
   const x=pose.left?6:587-w;
@@ -49,7 +63,7 @@ function news(e,r){
   box(x-2,y-2,w+4,41,'#070d1d',2);
   rect(x,y,w,37,'#fffef4');rect(x,y,w,13,color);
   for(let i=0;i<6;i++)rect(x+w/2-6+i,y+37+i,12-i*2,1,'#fffef4');
-  label(reply?'반격':bonus?'회피':headline,x+w/2,y+7,9,'#fff','center',1);
+  label(reply?'반격':bonus?'회피':headline,x+w/2,y+7,9,'#fff','center',1,w-8);
   if(e.skill==='duel'){
     // Keep both lines visible. Match the speakers even when the portrait is mirrored.
     const active=e.age<2.42?0:1;
