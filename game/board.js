@@ -49,6 +49,25 @@ function news(e){
 const z2=n=>String(n).padStart(2,'0');
 const stampTime=sec=>z2(Math.floor(sec/60))+':'+z2(Math.floor(sec%60));
 function sessionMins(r){return 540+Math.floor(390*(r.walk?(r.t%900)/900:r.t/r.duration))}
+const lifePattern=[
+  '..oooo...oooo..',
+  '.orrrro.orrrro.',
+  'orwwrrrorrrrrro',
+  'orwrrrrrrrrrrro',
+  'orrrrrrrrrrrrso',
+  'orrrrrrrrrrrsso',
+  '.orrrrrrrrrsso.',
+  '..orrrrrrrsso..',
+  '...orrrrrsso...',
+  '....orrrsso....',
+  '.....orsso.....',
+  '......oso......',
+  '.......o.......'
+];
+const lifeIcons=[
+  {o:'#8292af',r:'#121c30',s:'#121c30',w:'#121c30'},
+  {o:'#ff8093',r:'#ff304e',s:'#b9093c',w:'#fff6dc'}
+].map(colors=>layer(15,13,()=>sprite(lifePattern,colors,0,0)));
 function hud(r){
   const dim='#aac1dd',gain='#4bf6b6',loss='#ff6582',light='#ecf5ff';
   const pnl=r.profit<0?loss:gain;
@@ -72,7 +91,7 @@ function hud(r){
   const wait=Math.ceil((r.walk?Math.min(r.nextEvent,r.nextVillain):r.nextEvent)-r.t);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
   label(status,562,29,9,r.dangers.length?gold:dim,'right',0,105);
-  for(let i=0;i<3;i++)rect(7+i*14,49,12,8,i<r.hp?'#3ce5a5':'#384965');
+  for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
   const ride=r.mount?.ride;
   if(ride==='rocket'||ride==='carpet')label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',79,53,8,'#b0e1ff','center',0,54);
   else{
