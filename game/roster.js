@@ -1,0 +1,69 @@
+'use strict';
+// One local file per event. Files stay separate during development and are
+// embedded once by the offline builder. Load an image only when it is needed.
+const roster=[
+  ['관세는 제가 정합니다','도널드 트럼프','관세는 제가 정합니다','tax','assets/characters/도널드 트럼프/관세는 제가 정합니다.gif'],
+  ['다시 위대하게','도널드 트럼프','다시 위대하게','bull','assets/characters/도널드 트럼프/다시 위대하게.gif'],
+  ['dividend','도널드 트럼프','이 거래는 아주 훌륭합니다','cash','assets/characters/도널드 트럼프/이 거래는 아주 훌륭합니다.gif'],
+  ['잠깐만요. 이건 제가 설명하죠','도널드 트럼프','잠깐만요. 이건 제가 설명하죠','beam','assets/characters/도널드 트럼프/잠깐만요. 이건 제가 설명하죠.gif'],
+  ['차트가 제 얘길 듣고 있군요','도널드 트럼프','차트가 제 얘길 듣고 있군요','swing','assets/characters/도널드 트럼프/차트가 제 얘길 듣고 있군요.gif'],
+  ['광고는 잘 나갑니다. 주가만 쉬는 중이죠','마크 저커버그','광고는 잘 나갑니다. 주가만 쉬는 중이죠','dip','assets/characters/마크 저커버그/광고는 잘 나갑니다. 주가만 쉬는 중이죠.gif'],
+  ['이 수익률, 친구한테만 공개할게요','마크 저커버그','이 수익률, 친구한테만 공개할게요','cash','assets/characters/마크 저커버그/이 수익률, 친구한테만 공개할게요.gif'],
+  ['일단 좋아요부터 눌러주시죠','마크 저커버그','일단 좋아요부터 눌러주시죠','heart','assets/characters/마크 저커버그/일단 좋아요부터 눌러주시죠.gif'],
+  ['잠깐, 알고리즘이 손절부터 추천하네요','마크 저커버그','잠깐, 알고리즘이 손절부터 추천하네요','beam','assets/characters/마크 저커버그/잠깐, 알고리즘이 손절부터 추천하네요.gif'],
+  ['현실 계좌는 아직 베타입니다','마크 저커버그','현실 계좌는 아직 베타입니다','swing','assets/characters/마크 저커버그/현실 계좌는 아직 베타입니다.gif'],
+  ['분명 분산했는데 다 같이 빠지네요','슈카','분명 분산했는데 다 같이 빠지네요','dip','assets/characters/슈카/분명 분산했는데 다 같이 빠지네요.gif'],
+  ['이게 진짜 이렇게 된다고요','슈카','이게 진짜 이렇게 된다고요','swing','assets/characters/슈카/이게 진짜 이렇게 된다고요.gif'],
+  ['일단 한 박자 쉬어갑시다','슈카','일단 한 박자 쉬어갑시다','heart','assets/characters/슈카/일단 한 박자 쉬어갑시다.gif'],
+  ['자 여기서 중요한 건 딱 하나예요','슈카','자 여기서 중요한 건 딱 하나예요','cash','assets/characters/슈카/자 여기서 중요한 건 딱 하나예요.gif'],
+  ['차트가 왜 제 멘탈을 따라가죠','슈카','차트가 왜 제 멘탈을 따라가죠','beam','assets/characters/슈카/차트가 왜 제 멘탈을 따라가죠.gif'],
+  ['반등했다고요？ 제 평단까지 오려면 두 번 더 와야죠','이재명','반등했다고요？ 제 평단까지 오려면 두 번 더 와야죠','bull','assets/characters/이재명/반등했다고요？ 제 평단까지 오려면 두 번 더 와야죠.gif'],
+  ['예의가 없어. 매도 버튼 당장 뽑아','이재명','예의가 없어. 매도 버튼 당장 뽑아','bull','assets/characters/이재명/예의가 없어. 매도 버튼 당장 뽑아.gif'],
+  ['오함마 들기','이재명','오함마 들기','hammer','assets/characters/이재명/오함마 들기.gif'],
+  ['왜 이렇게 극단적이세요','이재명','왜 이렇게 극단적이세요','swing','assets/characters/이재명/왜 이렇게 극단적이세요.gif'],
+  ['잠깐만요. 이 수익률, 소수점 위치부터 다시 봅시다','이재명','잠깐만요. 이 수익률, 소수점 위치부터 다시 봅시다','tax','assets/characters/이재명/잠깐만요. 이 수익률, 소수점 위치부터 다시 봅시다.gif'],
+  ['우린 깐부잖아','이재용 & 젠슨 황','우린 깐부잖아','heart','assets/characters/이재용 & 젠슨 황/우린 깐부잖아.gif'],
+  ['반도체는 잘 굽고 있습니다','이재용','반도체는 잘 굽고 있습니다','gpu','assets/characters/이재용/반도체는 잘 굽고 있습니다.gif'],
+  ['빨간불 들어올 때까지 제가 보겠습니다','이재용','빨간불 들어올 때까지 제가 보겠습니다','bull','assets/characters/이재용/빨간불 들어올 때까지 제가 보겠습니다.gif'],
+  ['이건 장기로 봐주셔야 합니다','이재용','이건 장기로 봐주셔야 합니다','cash','assets/characters/이재용/이건 장기로 봐주셔야 합니다.gif'],
+  ['주주님들, 조금만 더 기다려 주세요','이재용','주주님들, 조금만 더 기다려 주세요','cash','assets/characters/이재용/주주님들, 조금만 더 기다려 주세요.gif'],
+  ['치킨 먹고 다시 얘기하시죠','이재용','치킨 먹고 다시 얘기하시죠','heart','assets/characters/이재용/치킨 먹고 다시 얘기하시죠.gif'],
+  ['그 정도 하락이면 업데이트로 고치죠','일론 머스크','그 정도 하락이면 업데이트로 고치죠','bull','assets/characters/일론 머스크/그 정도 하락이면 업데이트로 고치죠.gif'],
+  ['글 하나 올렸는데 차트가 먼저 반응하네요','일론 머스크','글 하나 올렸는데 차트가 먼저 반응하네요','swing','assets/characters/일론 머스크/글 하나 올렸는데 차트가 먼저 반응하네요.gif'],
+  ['변동성이요 그냥 시험 비행 중입니다','일론 머스크','변동성이요 그냥 시험 비행 중입니다','beam','assets/characters/일론 머스크/변동성이요 그냥 시험 비행 중입니다.gif'],
+  ['자 이제 화성까지 쏩니다','일론 머스크','자 이제 화성까지 쏩니다','bull','assets/characters/일론 머스크/자 이제 화성까지 쏩니다.gif'],
+  ['자율주행은 되는데 주가는 수동이네요','일론 머스크','자율주행은 되는데 주가는 수동이네요','tax','assets/characters/일론 머스크/자율주행은 되는데 주가는 수동이네요.gif'],
+  ['0.25만 움직이죠','제롬 파월','0.25만 움직이죠','beam','assets/characters/제롬 파월/0.25만 움직이죠.gif'],
+  ['데이터를 더 보겠습니다','제롬 파월','데이터를 더 보겠습니다','dip','assets/characters/제롬 파월/데이터를 더 보겠습니다.gif'],
+  ['시장은 너무 앞서갔군요','제롬 파월','시장은 너무 앞서갔군요','tax','assets/characters/제롬 파월/시장은 너무 앞서갔군요.gif'],
+  ['아직은 때가 아닙니다','제롬 파월','아직은 때가 아닙니다','swing','assets/characters/제롬 파월/아직은 때가 아닙니다.gif'],
+  ['오늘은 여기까지 하죠','제롬 파월','오늘은 여기까지 하죠','cash','assets/characters/제롬 파월/오늘은 여기까지 하죠.gif'],
+  ['AI가 다했다. 그래픽카드나 받아라','젠슨 황','AI가 다했다. 그래픽카드나 받아라','gpu','assets/characters/젠슨 황/AI가 다했다. 그래픽카드나 받아라.gif'],
+  ['GPU는 품절인데, 주가는 왜 할인 중이죠','젠슨 황','GPU는 품절인데, 주가는 왜 할인 중이죠','dip','assets/characters/젠슨 황/GPU는 품절인데, 주가는 왜 할인 중이죠.gif'],
+  ['손절이요？ 이 가죽 재킷도 아직 존버중인데','젠슨 황','손절이요？ 이 가죽 재킷도 아직 존버중인데','heart','assets/characters/젠슨 황/손절이요？ 이 가죽 재킷도 아직 존버중인데.gif'],
+  ['잠깐, 차트 거꾸로 보고 있었네','젠슨 황','잠깐, 차트 거꾸로 보고 있었네','swing','assets/characters/젠슨 황/잠깐, 차트 거꾸로 보고 있었네.gif'],
+  ['call','젠슨 황','잠깐만 여자친구한테 전화가 왔네','phone','assets/characters/젠슨 황/잠깐만 여자친구한테 전화가 왔네.gif'],
+];
+const patterns={
+  phone:['전화기 점프 회피 · 발판 급등',0],
+  gpu:['그래픽카드 점프 회피 · 칩 보너스',1],
+  tax:['세금 폭탄 · 경고선 밖으로 이동',0],
+  hammer:['망치가 찍히기 전에 옆으로 이동',-1],
+  beam:['하락빔 · 경고선 밖으로 이동',-1],
+  cash:['황금 발판 위 배당금 수집',0],
+  bull:['급등장 · 높은 벽은 2단 점프',1],
+  dip:['하락장 · 떨어진 배당금 수집',-1],
+  swing:['급등락 · 엇갈리는 발판 주의',0],
+  heart:['긴급 지원 · 하트와 배당금 수집',0]
+};
+const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
+  const [caption,trend]=patterns[pattern];
+  const kind=({heart:'cash',dip:'cash',swing:'cash',gpu:'phone',hammer:'tax'})[pattern]||pattern;
+  return [id,{cast,title,pattern,portrait,caption,trend,kind,duration:kind==='phone'?4.6:4.2}];
+}));
+const rides={
+  bull:{name:'황소',ability:'높은 단차 돌파',height:43,seat:32},
+  limo:{name:'리무진',ability:'피격 1회 방어',height:44,seat:24},
+  rocket:{name:'로켓',ability:'3단 점프',height:40,seat:27},
+  carpet:{name:'지폐 양탄자',ability:'코인 자석',height:34,seat:17}
+};

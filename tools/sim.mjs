@@ -1,0 +1,186 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const catalog=readFileSync(new URL('../game/roster.js',import.meta.url),'utf8');
+const {Run,STEP,TILE,EVENTS,rides}=vm.runInNewContext(catalog+'\n'+readFileSync(new URL('../game/run.js',import.meta.url),'utf8')+';({Run,STEP,TILE,EVENTS,rides})');
+function create(seed=47){
+  return new Run(()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
+}
+function simulate(seed,mode){
+  const r=create(seed);
+  let blocked=0,hit=0,fever=0,n=0;
+  for(;n<16000&&!r.end;n++){
+    const p=r.p;
+    const wall=r.at(p.x+24).y<p.y-8||p.blocked;
+    const phone=r.dangers.some(d=>d.kind==='phone'&&d.x>p.x&&d.x-p.x<85);
+    const beam=r.dangers.find(d=>d.kind!=='phone'&&Math.abs(p.x-d.x)<38);
+    const smart=mode==='smart';
+    if(smart&&((p.ground&&(wall||phone))||(!p.ground&&p.air&&wall&&p.vy>-80)))r.jump();
+    if(mode==='tap'&&n%65===0)r.jump();
+    const hp=r.hp,market=r.market;
+    r.step(STEP,{hold:mode!=='idle',right:mode!=='idle'&&!(smart&&beam?.x>p.x+10),left:smart&&beam?.x>p.x+10});
+    if(r.hp<hp)hit++;
+    if(p.blocked)blocked++;
+    if(r.fever>0)fever++;
+    assert.ok(Number.isFinite(r.total)&&Number.isFinite(p.y));
+    assert.ok(p.y<=r.at(p.x).y+.05,'embedded in wall');
+    assert.ok(r.hp>=0&&r.hp<=3);
+    assert.equal(r.market,Math.max(market,Math.floor((r.scroll+p.x)/TILE)));
+    assert.ok(r.total===r.principal+r.profit);
+  }
+  assert.ok(r.end);
+  return [r.t,r.total,hit,blocked/120,fever/120,r.peak];
+}
+for(const id of Object.keys(EVENTS)){
+  const r=create();r.beginEvent(id);r.p.safe=10;for(let i=0;i<610;i++)r.step(STEP);
+  assert.ok(r.event?.id!==id);
+}
+const a=create();a.hit('chaser');a.hit('phone');assert.equal(a.hp,2);
+const b=create();b.chain(30);assert.equal(b.mult,10);b.hit('beam');assert.equal(b.hp,3);assert.equal(b.mult,1);assert.equal(b.total,850000);
+const z=create();z.jump();z.step(STEP,{hold:true});assert.ok(z.p.vy<0);z.jump();z.step(STEP);assert.equal(z.p.air,false);
+for(const mode of ['idle','tap','smart']){
+  const list=Array.from({length:32},(_,i)=>simulate(i+1,mode));
+  console.log(mode,'clears',list.filter(a=>a[0]===120).length,'time, money, hits, blocked sec, fever sec, peak');
+  console.table(['min','median','max'].map((name,k)=>list[0].map((_,i)=>+list.map(a=>a[i]).sort((a,b)=>a-b)[[0,16,31][k]].toFixed(1))));
+}
+// Movement stress: long left holds during invulnerability used to push the ant offscreen.
+for(let i=0;i<12;i++){
+  const r=create(i+300);let input={};
+  for(let j=0;j<16000&&!r.end;j++){
+    if(j%50===0){
+      input={left:r.r()<.45,right:r.r()<.5,hold:r.r()<.5,down:r.r()<.1};
+      if(r.r()<.5)r.jump();
+    }
+    r.hp=3;r.step(STEP,input);
+    assert.ok(r.p.x>0&&r.p.x<=464&&r.p.y<=r.at(r.p.x).y+.01);
+  }
+  assert.equal(r.end,'clear');
+}
+console.log('Movement stress passed');
+
+// Regression checks for chart generation, visual spring, contact and meme impacts.
+const {spring,reveal,bodyHeight}=vm.runInNewContext('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+readFileSync(new URL('../game/chart.js',import.meta.url),'utf8')+';({spring,reveal,bodyHeight})');
+const c=create(131);
+assert.equal(c.speed,0);
+assert.ok(c.tiles.length*TILE<640);
+const count=c.tiles.length;
+assert.equal(reveal(c.tiles[count],0),0);
+while(c.tiles.length===count&&c.t<1)c.step(STEP,{right:true});
+const opened=c.tiles[count], y=opened.y;
+assert.equal(reveal(opened,c.t),0);
+assert.equal(reveal(opened,c.t+.21),1);
+c.fill();c.fill();assert.equal(c.tiles[count].y,y);
+const contact=create();
+contact.p.x=62;const before={...contact.p};contact.hit('chaser');
+assert.equal(contact.p.x,before.x);assert.equal(contact.p.y,before.y);
+assert.ok(contact.p.vy<0&&contact.p.vx>0);
+for(let i=0;i<120;i++){
+  const x=contact.p.x;contact.step(STEP);
+  assert.ok(Math.abs(contact.p.x-x)<4);
+}
+const jumper=create();jumper.jump();
+for(let j=0;j<180;j++){
+  jumper.step(STEP,{hold:true});
+  if(jumper.p.ground)break;
+}
+assert.ok(jumper.p.ground);
+const landing=jumper.at(jumper.p.x);
+assert.ok(landing.depth>3);
+assert.ok(spring(landing,landing.pressed+.05)>0);
+assert.ok(spring(landing,landing.pressed+.17)<0);
+assert.equal(spring(landing,landing.pressed+.4),0);
+const signal=create(222);
+signal.beginEvent('call');
+while(!signal.lifts.length&&signal.t<2)signal.step(STEP);
+assert.equal(signal.lifts.length,3);
+const first=signal.lifts[0];
+assert.ok(first.amount>0);
+const tile=signal.tiles[first.i], rate=tile.rate;
+for(let j=0;j<40;j++)signal.step(STEP);
+assert.ok(tile.y<first.start&&tile.rate!==rate);
+const closed=create();closed.finish('out');
+const frozen=JSON.stringify(closed);
+closed.step(STEP,{right:true});assert.equal(JSON.stringify(closed),frozen);
+console.log('Reveal, contact, spring, phone strike and final settlement checks passed');
+// Compare half a second of input on the same flat opening. The chart never
+// rewinds, even while the ant's world position moves onto an earlier candle.
+const steer=(keys)=>{
+  const r=create(41),origin=r.p.x;
+  for(let i=0;i<60;i++){
+    const cursor=r.market,scroll=r.scroll;
+    r.step(STEP,keys);
+    assert.ok(r.market>=cursor&&r.scroll>=scroll);
+  }
+  return {travel:r.scroll+r.p.x-origin,x:r.p.x,speed:r.speed,hp:r.hp};
+};
+const backward=steer({left:true}),idle=steer({}),forward=steer({right:true});
+assert.ok(backward.travel<0&&backward.hp===3);
+assert.ok(forward.travel>idle.travel&&forward.speed>idle.speed);
+assert.ok(forward.travel>Math.abs(backward.travel));
+assert.equal(idle.travel,0);
+assert.deepEqual(steer({left:true,right:true}),idle);
+const coast=create();
+for(let i=0;i<60;i++)coast.step(STEP,{left:true});
+for(let i=0;i<50;i++)coast.step(STEP,{});
+assert.equal(coast.speed,0);
+console.table({backward,idle,forward});
+const cueLog=[];
+const retreat=create();retreat.sound=name=>cueLog.push(name);
+assert.ok(!retreat.chase.active&&retreat.chase.x<=-36);
+for(let i=0;i<48;i++)retreat.step(STEP,{left:true});
+assert.ok(retreat.chase.active&&retreat.chase.x===-36);
+for(let i=0;i<55;i++)retreat.step(STEP,{right:true});
+assert.ok(!retreat.chase.active&&retreat.hp===3);
+assert.equal(cueLog.filter(k=>k==='pursuit').length,1);
+assert.ok(cueLog.includes('dash')&&cueLog.includes('skid'));
+const caught=create();
+while(caught.hp===3&&caught.t<2) caught.step(STEP,{left:true});
+assert.equal(caught.hp,2);assert.ok(caught.chase.age>.32&&caught.chase.x>-30);
+assert.ok(caught.p.x-caught.chase.x<=33);
+console.log('Pursuit warning, escape and contact passed');
+for(const top of [120,175,224,260,295,306]){
+  for(const move of [-96,-55,-9,0,7,31,102]){
+    const h=bodyHeight({move},top,1);
+    assert.ok(h>=8&&top+h<=347);
+    assert.equal(h,bodyHeight({move:-move},top,1));
+  }
+}
+assert.ok(bodyHeight({move:59},220,1)>bodyHeight({move:7},220,1));
+assert.equal(create().at(182).y,create().p.y);
+console.log('Variable candle bodies and floor clearance passed');
+const manual=create(46);
+for(let i=0;i<60;i++)manual.step(STEP,{right:true});
+const reached=manual.market,earned=manual.profit;
+for(let i=0;i<28;i++)manual.step(STEP,{left:true});
+const stop=manual.p.x,pan=manual.scroll;
+for(let i=0;i<24;i++)manual.step(STEP);
+assert.equal(manual.p.x,stop);assert.equal(manual.scroll,pan);
+for(let i=0;i<12;i++)manual.step(STEP,{right:true});
+assert.equal(manual.market,reached);assert.equal(manual.profit,earned);
+console.log('Manual stop, return trip and single settlement passed');
+assert.equal(Object.keys(EVENTS).length,41);
+const cycle=create();
+const seen=new Set();
+for(let i=0;i<41;i++){
+  cycle.nextEvent=0;cycle.event=null;cycle.events(STEP);
+  seen.add(cycle.event.id);
+}
+assert.equal(seen.size,41);
+for(const ride of Object.keys(rides)){
+  const r=create();
+  r.board(ride);
+  assert.equal(r.mount.ride,ride);
+  if(ride==='limo'){
+    r.hit('tax');assert.equal(r.hp,3);assert.equal(r.total,1000000);assert.equal(r.mount,null);
+  }else if(ride==='carpet'){
+    r.loot=[{x:r.p.x+70,y:r.p.y-42,type:'coin'}];r.step(STEP);
+    assert.equal(r.loot.length,0);assert.ok(r.total>=1100000);
+  }else if(ride==='rocket'){
+    for(let i=0;i<3;i++){r.jump();r.step(STEP,{hold:true});assert.ok(r.p.vy<0)}
+    assert.equal(r.extraJump,false);
+  }else{
+    for(let i=0;i<200;i++)r.step(STEP,{right:true});
+    assert.ok(r.scroll+r.p.x>18*TILE);
+  }
+}
+console.log('Full event rotation and all four ride checks passed');
