@@ -256,6 +256,17 @@ function drawMarketImpact(r,t){
       rect((i*137)%580,yy,2,8+i%4*5,glint);
     }
   }
+  if(impact.shape&&age<.58){
+    const k=age/.58;
+    for(let j=0;j<3;j++){
+      const x0=x+j*31-(impact.broken?0:r.scroll-impact.scroll);
+      const top=surface(r,r.at(x0));
+      const h=14+24*Math.sin(Math.PI*k);
+      c.globalAlpha=(1-k)*.9;
+      for(const side of [-1,1])line(x0+side*8,top-8-h*.5,x0,top-8-(up?h:0),glint,3);
+    }
+    c.globalAlpha=1;
+  }
   if(impact.broken&&age<.7){
     for(let i=0;i<6;i++){
       const q=(age-i*.05)/.39;
@@ -329,7 +340,7 @@ function eyeBeam(d,r){
   // Connect both pupils to a single low beam. The portrait oscillates independently.
   const join=391;
   for(const u of [.37,.505]){
-    const x=p.x+u*p.size,y=p.y+p.size*.415;
+    const x=p.x+u*p.size,y=p.y+p.size*.45;
     const radius=active?7:hot?5:3;
     disc(x,y,radius,color);star(x,y,radius+2,white);
     if(active){
@@ -374,7 +385,10 @@ function swoop(d,r){
   const height=clamp((left-23)/Math.max(40,p.x-63),0,1);
   const eta=d.speed?left/d.speed:d.travel-a;
   drawFalcon(d.x+Math.min(0,a)*105,floor-32-80*height,.36-eta);
-  if(a<0)label('매 급강하!  점프',100,116,10,gold,'center',3);
+  if(a<0)for(let j=0;j<10;j++){
+    const u=j/10;
+    rect(40+(p.x-40)*u,floor-23-86*(1-u)**2,5,3,'#ffba52');
+  }
 }
 function planted(d,r){
   const ground=enemyFoot(r,46),a=d.age-d.delay;
@@ -444,7 +458,9 @@ function hazard(d,r){
       disc(x,y,15,ink);disc(x,y,12,'#9e2545');label('세금',x,y,9);
     }
   }else{
-    rect(x-20,60,40,310,'#ff165e');rect(x-14,60,28,310,'#ff9d5a');rect(x-8,60,16,310,white);
+    const y=surface(r,r.at(x));
+    rect(x-22,y-18,44,20,'#ff165e');rect(x-16,y-15,32,14,'#ff9d5a');
+    star(x,y-9,19,white);
   }
 }
 function drawRun(r,t,endAge){
@@ -504,6 +520,19 @@ function drawRun(r,t,endAge){
         line(x+16,y-d*k*11,x+22,y+d*(5-k*11),b.tint,2);
       }
       c.globalAlpha=1;
+    }
+    if(b.cracked>t){
+      rect(x,y-3,TILE,4,'#ff592a');
+      for(let n=0;n<3;n++){
+        const xx=x+4+n*10;
+        line(xx,y,xx+5,y+5,ink,3);line(xx+5,y+5,xx+1,y+10,ink,2);
+        if((Math.floor(13*t)+n)%3===0)star(xx,y-6,3,gold);
+      }
+    }
+    if(b.wired>t){
+      rect(x,y-2,TILE,4,'#ff4635');
+      projectile('earbuds',x+16,y-13,1,.12*Math.sin(t*19));
+      star(x+4,y-21,3+2*Math.sin(t*19),gold);
     }
     if(b.move>=52&&u>.35){label('▲',x+TILE/2,y+17,11,white,'center',2);label('▲',x+TILE/2,y+26,11,white,'center',2)}
   }
@@ -674,7 +703,7 @@ function rider(r,py,frame){
     const pitch=clamp(p.vy/1700,-.18,.16);
     c.translate(p.x,y-meta.seat);c.rotate(pitch);c.translate(-p.x,meta.seat-y);
   }
-  const index=Math.floor((7-mount.left)/.11)%8;
+  const index=Math.floor((t-mount.started)/.11)%8;
   frame={...frame,age:index*.11+.001};
   const [seatX,seatY,k]=mountSeats[id];
   const layerAt=img=>{

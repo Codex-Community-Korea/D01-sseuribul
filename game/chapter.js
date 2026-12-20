@@ -106,7 +106,7 @@ class ChapterRun extends Run{
   get fighting(){return this.stage===3||(this.local>=180&&this.local<228)}
   get subphase(){return this.stage<3?this.stage:this.local<48?3:this.local<84?4:this.local<120?5:6}
   get travelCity(){return this.stage<2?this.stage*18+2+this.local%15:36+this.local}
-  get lookAhead(){return this.chapter?clamp(this.cruise*.86+18,172,365):super.lookAhead}
+  get lookAhead(){return this.chapter?clamp(this.cruise*1.24+40,246,365):super.lookAhead}
   stageSpeed(){
     const base=[182,191,201,205][this.stage];
     if(this.mount?.ride==='bull')return this.fever?355:305;
@@ -114,21 +114,17 @@ class ChapterRun extends Run{
   }
   stageMove(i,prev){
     if(i<8)return [-42,16,31,-6,-5,6,5,7][i];
-    if(this.stage===3||this.local>174||this.beats[0]?.at-this.local<2.6||
-      this.throws[0]-this.local<1.25)
-      return clamp(prev-254,-7,7);
     return this.marketMove(i,prev);
   }
   stageLoot(i,y){
     if(this.stage===3||i<10||this.local>=176&&this.local<228)return;
     const x=(i+.5)*TILE;
-    if((i-28)%148===0&&i>=28){
-      const ride=this.stage===1&&this.rideNo%2?'limo':stages[this.stage].ride;
-      this.rideNo++;this.loot.push({x,y:y-23,type:'ride',ride});
-    }else if(i%12<4||this.local>=228){
+    if(this.offerRide(i,y))return;
+    if(i%12<4||this.local>=228){
       const heal=this.hp<3&&this.t-this.lastAid>=38&&this.local<175;
       if(heal)this.lastAid=this.t;
-      this.loot.push({x,y:y-23,type:heal?'heart':this.local>=228?'cash':'coin'});
+      if(heal||this.local>=228||i>this.arcEnd)
+        this.loot.push({x,y:y-23,type:heal?'heart':this.local>=228?'cash':'coin'});
     }
   }
   pursue(dt){
@@ -143,7 +139,7 @@ class ChapterRun extends Run{
   dispatch(beat){
     const {actor,kind,at}=beat;
     const slide=kind==='slide';
-    const object=attacks[actor];
+    const object=kind==='wave'?'wave':slide?(actor==='pig'?'falseGold':'scythe'):attacks[actor];
     this.fire(object,true,null,slide);
     const d=this.dangers.at(-1);
     Object.assign(d,{boss:actor,travel:.62,delay:Math.max(.01,at-this.local-.62),
@@ -162,7 +158,7 @@ class ChapterRun extends Run{
     this.stageEvent(dt);
     if(this.local>=this.throws[0]){
       const beat=this.throws.shift();
-      if(!this.event&&!this.chase.active&&!this.dangers.length){
+      if(!this.event&&!this.dangers.length){
         if(beat===25)this.releaseDove();
         else this.villainAttack(beat===69?'falcon':this.stageActor);
       }

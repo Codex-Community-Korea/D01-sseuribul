@@ -70,6 +70,21 @@ for(const actor of ['bear','pig','reaper']){
   for(let j=0;j<4;j++){r.dangers=[];r.villainAttack(actor);modes.add(r.dangers[0].mode)}
   assert.equal(modes.size,4);
 }
+for(const [id,shape] of [['steps','stairs'],['mars','launch'],['family','chips'],['cut','feint'],['데이터를 더 보겠습니다','rates']]){
+  const r=make();
+  const before=r.tiles.map(b=>b.y);
+  r.beginEvent(id);
+  frames(r,105);
+  assert.equal(r.impact.shape,shape);
+  assert.equal(r.mount,null);
+  assert.ok(before.some((y,i)=>r.tiles[i].y!==y));
+  assert.equal(r.tiles[r.market].y,before[r.market]);
+}
+const bird=make();
+bird.villainAttack('falcon');
+assert.ok(bird.dangers.some(d=>d.mode==='dive'&&d.object==='talon'));
+frames(bird,180);
+assert.equal(bird.hp,2);
 const wall=make();frames(wall,180,{right:true});
 assert.ok(wall.p.blocked);
 for(const run of [new RandomWalk(()=>.45),new ChapterRun(null,()=>{},()=>{})]){

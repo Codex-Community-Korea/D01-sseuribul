@@ -27,6 +27,7 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
+  $('mute').hidden=$('full').hidden=state==='notice';
   for(const id of ['play','home','pause','extra','portrait','skin'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);
@@ -41,7 +42,7 @@ function enter(next){
     action('home','타이틀',28,274,84,26);
     if(saved)action('extra','처음부터 도전',477,274,134,26);
   }
-  if(state==='notice')action('play','메인으로',242,262,156,34);
+  if(state==='notice')action('play','메인으로',230,275,180,34);
   if(state==='paused'||state==='over'){
     const y=state==='paused'?196:251;
     action('play',state==='paused'?'계속하기':'다시 도전',239,y,162,37);
@@ -192,7 +193,7 @@ function frame(now){
     if(state==='playing'||state==='knockout')hud(run);
     else {type.clearRect(0,0,W,H);overlay()}
   }
-  controls(state==='playing');
+  if(state!=='notice')controls(state==='playing');
   requestAnimationFrame(frame);
 }
 enter('notice');requestAnimationFrame(frame);
