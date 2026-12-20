@@ -11,6 +11,8 @@
 
 ## 게임 에셋
 
+[죽창 페페의 동작 16종과 표정 12종](assets/characters/죽창페페/README.md) · 192개 조합의 미리보기와 사용법
+
 [탈것 4종의 미리보기와 설명](assets/mounts/README.md)
 
 | 탈것 | 설명 |

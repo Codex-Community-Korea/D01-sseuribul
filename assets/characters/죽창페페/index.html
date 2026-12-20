@@ -1,0 +1,21 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>죽창 페페</title>
+<style>body{background:#0c1322;color:#e8efff;font:16px system-ui;margin:4vw auto;width:min(94%,960px)}small{color:#56eac0;letter-spacing:2px}main{display:flex;flex-wrap:wrap;gap:20px}section,aside{flex:1;min-width:280px}canvas{width:100%;image-rendering:pixelated;background:#162239;border-radius:14px}button{font:inherit;font-size:14px;background:#202f48;color:inherit;border:none;padding:9px 13px;margin:3px;border-radius:7px;cursor:pointer}button.on,button:hover{background:#62efbb;color:#101c2b}h3{margin:10px 3px}p{color:#95afcd}</style>
+<small>BAMBOO  /  01</small><h1>죽창 페페</h1><main><section><canvas width=288 height=256></canvas><p id=label></p><button id=pause>일시정지</button><button id=step>한 프레임 이동</button><button id=bg>배경 변경</button></section><aside><h3>동작</h3><div id=motions></div><h3>표정</h3><div id=eyes></div></aside></main>
+<script>const [M,A,E,B,T]=[["idle", "run", "sprint", "jump", "fall", "flip", "land", "duck", "slide", "thrust", "guard", "hit", "brake", "ride", "cheer", "knockout"], ["대기", "달리기", "전력질주", "점프", "낙하", "공중회전", "착지", "숙이기", "슬라이딩", "죽창찌르기", "방어", "피격", "급제동", "탑승", "환호", "쓰러짐"], ["classic", "focus", "glance", "up", "down", "shock", "grit", "tears", "laugh", "dizzy", "profit", "love"], ["기본", "집중", "불안·초조", "위보기", "아래보기", "극도의놀람", "극대노", "폭풍오열", "광기어린환희", "기절", "수익", "하트"], [140, 80, 55, 65, 80, 65, 60, 70, 75, 55, 75, 65, 75, 110, 95, 100]];
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),img=new Image();
+let m=1,e=5,t=0,play=true,light=false,last=0;
+function select(){
+ for(const [id,list,val] of [['motions',A,m],['eyes',B,e]]){
+ $(id).replaceChildren(...list.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=i===val?'on':'';b.onclick=()=>{if(id==='motions'){m=i;t=0;img.src='sheets/'+M[m]+'.png'}else e=i;select()};return b}))
+ }}
+function draw(now){
+ if(play&&now-last>=T[m]){last=now;t=(t+1)%8}
+ g.fillStyle=light?'#e1e6ec':'#152239';g.fillRect(0,0,288,256);
+ for(let i=0;i<288;i+=24){g.fillStyle=light?'#cdd6e0':'#1c2c45';g.fillRect(i,0,1,256);g.fillRect(0,i,288,1)}
+ for(let i=0;i<24;i++){g.fillStyle=i%4===1?'#f46472':'#32cb9d';g.fillRect(i*12,224,9,11+i%5*4);g.fillRect(i*12+4,222,1,32)}
+ if(img.complete&&img.naturalWidth)g.drawImage(img,t*288,e*256,288,256,0,0,288,256);
+ $('label').textContent=M[m]+'_'+E[e]+'  ·  '+(t+1)+' / 8  ·  '+T[m]+' ms';requestAnimationFrame(draw)}
+$('pause').onclick=()=>{play=!play;$('pause').textContent=play?'일시정지':'재생'};
+$('step').onclick=()=>{if(play)$('pause').click();t=(t+1)%8};
+$('bg').onclick=()=>light=!light;select();img.src='sheets/run.png';requestAnimationFrame(draw)
+</script></html>
