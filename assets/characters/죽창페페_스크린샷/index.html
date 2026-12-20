@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기본 죽창 페페</title>
+<style>
+  body{background:#10151e;color:#f4f6fb;font:15px system-ui;margin:24px auto;padding:0 18px;max-width:1040px}
+  h1{font-size:27px;margin:0 0 18px}
+  nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+  button{background:#263244;border:0;border-radius:7px;color:inherit;cursor:pointer;padding:9px;font-weight:650}
+  button[aria-pressed=true]{background:#a9eb89;color:#172118}
+  button:focus-visible{outline:2px solid white;outline-offset:2px}
+  .controls{margin-bottom:12px;display:flex;gap:8px}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  figure{margin:0;background:#1c2431;border-radius:10px;padding:8px;text-align:center}
+  canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+  figcaption{padding:4px;font-size:14px}
+</style>
+<h1>기본 죽창 페페</h1>
+<nav aria-label="동작"></nav>
+<div class="controls"><button id="pause">일시정지</button><button id="step">다음 프레임</button></div>
+<main aria-label="표정 및 시장 상태"></main>
+<script>
+const motions=[["run", "달리기", 75, true, 12], ["sprint", "질주", 55, true, 12], ["jump_prepare", "점프 준비", 65, false, 5], ["rise", "상승", 65, false, 6], ["fall", "낙하", 65, false, 5], ["land", "착지", 65, false, 5], ["hit", "피격", 70, false, 6], ["knockout", "쓰러짐", 90, false, 12], ["double_jump", "2단 점프 공중제비", 55, false, 12]];
+const moods=[["normal", "평소"], ["bull", "상승"], ["bear", "하락"], ["surge", "급상승"], ["crash", "급락"], ["burning", "버닝"], ["invincible", "무적"]];
+const nav=document.querySelector('nav');
+const main=document.querySelector('main');
+const pause=document.getElementById('pause');
+const cache=new Map();
+let selected=0,frame=0,playing=true,last=0;
+function sheet(key){
+  if(!cache.has(key)){
+    const image=new Image();
+    image.src='sheets/'+key+'.png';
+    cache.set(key,image);
+  }
+  return cache.get(key);
+}
+const cards=moods.map(([,name])=>{
+  const figure=document.createElement('figure');
+  const canvas=document.createElement('canvas');
+  const caption=document.createElement('figcaption');
+  canvas.width=176;canvas.height=176;canvas.setAttribute('aria-label',name);
+  caption.textContent=name;
+  figure.append(canvas,caption);main.append(figure);
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx;
+});
+function render(){
+  const [key]=motions[selected];
+  const image=sheet(key);
+  for(const [row,ctx] of cards.entries()){
+    ctx.clearRect(0,0,176,176);
+    if(image.complete&&image.naturalWidth){
+      ctx.drawImage(image,frame*288+28,row*256+27,211,211,1,1,174,171);
+    }
+  }
+}
+const buttons=motions.map(([key,label],index)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed',String(index===0));
+  button.onclick=()=>{
+    selected=index;frame=0;last=performance.now();
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    sheet(key);render();
+  };
+  nav.append(button);return button;
+});
+function setPlaying(value){
+  playing=value;last=performance.now();pause.textContent=playing?'일시정지':'재생';
+}
+pause.onclick=()=>setPlaying(!playing);
+document.getElementById('step').onclick=()=>{setPlaying(false);frame=(frame+1)%motions[selected][4];render()};
+function tick(now){
+  const [key,,ms]=motions[selected];
+  const image=sheet(key);
+  if(playing&&image.complete&&now-last>=ms){frame=(frame+1)%motions[selected][4];last=now}
+  render();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>
