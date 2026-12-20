@@ -1491,15 +1491,16 @@ function rider(r,py,frame){
 const throwFaces={wave:0,candle:0,sell:0,hammer:0,tariff:0,
   bag:1,falseGold:1,chip:1,phone:1,skull:2,scythe:2,rocket:2,rate:2};
 const throwSprites=[0,1,2].map(face=>layer(33,33,()=>{
+  const danger='#ff183c';
   c.translate(16,16);
   if(face===2){
     const gradient=c.createLinearGradient(-5,-14,3,7);
     ['#ffcc36','#ff614d','#5687f4','#308bff'].forEach((color,i)=>gradient.addColorStop(i/3,color));
-    for(const pad of [1,0])for(let x=-14;x<=14;x++){
+    for(const pad of [2,0])for(let x=-14;x<=14;x++){
       const t=Math.abs(x)/14;
       const top=Math.round(-14+26*(1-Math.cos(Math.PI*t))/2);
       const bottom=Math.round(13*(1-Math.cos(Math.PI*t))/2);
-      rect(x-pad,top-pad,1+2*pad,bottom-top+1+2*pad,pad?white:gradient);
+      rect(x-pad,top-pad,1+2*pad,bottom-top+1+2*pad,pad?danger:gradient);
     }
     for(let x=-7;x<0;x++){
       const y=Math.round(-14+13*(1-Math.cos(Math.PI*x/14)));
@@ -1508,17 +1509,17 @@ const throwSprites=[0,1,2].map(face=>layer(33,33,()=>{
   }else{
     const tile=face===1;
     if(tile){
-      box(-14,-14,29,29,white,4);
-      rect(-13,-13,27,27,white);
+      box(-15,-15,31,31,danger,4);
+      rect(-14,-14,29,29,danger);
       rect(-12,-12,25,25,'#d86a42');
       box(-13,-13,27,27,'#d86a42',4);
     }
     const rays=[[-6,-12],[2,-12],[8,-10],[13,-2],[13,3],[10,9],[6,11],[-2,13],[-8,11],[-12,7],[-13,0],[-11,-8]];
     const scale=tile ? .8 : 1;
-    for(const pad of tile?[0]:[1,0])for(const [dx,dy] of rays){
+    for(const pad of tile?[0]:[2,0])for(const [dx,dy] of rays){
       const w=pad+1;
       line(-w,-w,Math.round(dx*scale)-w,Math.round(dy*scale)-w,
-        tile||pad?white:'#e5774c',tile?2:2*w+1);
+        tile?white:pad?danger:'#e5774c',tile?2:2*w+1);
     }
   }
 }));
