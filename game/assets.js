@@ -5,10 +5,9 @@ const assets={
   rocket:'assets/mounts/로켓/로켓.png',
   carpet:'assets/mounts/지폐양탄자/지폐양탄자.png',
   sky:'', far:'', near:'',
-  run:'', backstep:'', jump:'', hurt:'', chaser:''
+  seoulSky:'', seoulFar:'', seoulNear:'',
+  nySky:'', nyFar:'', nyNear:'', chaser:''
 };
-// Optional horizontal sprite strips, e.g. run: {frames: 8, fps: 12}.
-// Use the same transparent padding and bottom-center anchor for every player state.
 const strips={};
 const images={};
 for(const [name,path] of Object.entries(assets)){

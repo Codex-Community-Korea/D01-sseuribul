@@ -6,7 +6,7 @@
 |---|---|---|
 | D조 | D01 | 쓰리불 |
 
-주가가 오르면 돈을 벌지만 눈앞에 벽이 생깁니다. 하락장에는 내리막을 달리는 동안 자산이 줄어듭니다. 100만 원으로 출발해 120초 동안 최대한 많은 자산을 남기는 도트 러너입니다.
+죽창 페페로 주식 차트 위를 달립니다. 주가가 오르면 돈을 벌지만 눈앞에 벽이 생깁니다. 하락장에는 내리막을 달리는 동안 자산이 줄어듭니다. 100만 원으로 출발해 120초 동안 최대한 많은 자산을 남기는 도트 러너입니다.
 
 ## 실행과 조작
 
@@ -41,7 +41,8 @@
 | 잠깐만 여자친구한테 전화가 왔네.gif | [쓰리불 팀 원본](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/164f522/assets/characters) | 팀 확인 기준 행사 당일 10:30 이후 OpenAI 도구로 팀이 제작. 전화·배당 이벤트의 배경 연출에 사용 |
 | 캐릭터 GIF 41개(위 전화 GIF 포함) | [팀 캐릭터 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/164f522/assets/characters) | 팀 제공. [이벤트 목록](game/roster.js)에 따라 게임 내 대사와 공격·보상에 사용 |
 | 탈것 PNG 4개 | [팀 탈것 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/232c059/assets/mounts) | 팀 제작. 아이템 미리보기와 탑승 연출에 사용 |
-| 개미, 추격자, 서울·뉴욕, 캔들, UI | [게임 그래픽 코드](game/art.js), [랜드마크](game/cities.js), [주가 표시](game/chart.js) | 팀 자체 구현, Canvas 2D로 렌더링 |
+| 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페/README.md), [동작과 표정](game/player.js) | 팀 제공. 기본 플레이어로 사용하며 16개 동작과 12개 표정을 상황에 맞춰 조합 |
+| 추격자, 서울·뉴욕, 캔들, UI | [게임 그래픽 코드](game/art.js), [랜드마크](game/cities.js), [주가 표시](game/chart.js) | 팀 자체 구현, Canvas 2D로 렌더링 |
 | 배경음과 효과음 | [오디오 코드](game/sound.js) | 팀 자체 구현, Web Audio로 실시간 합성 |
 
 게임에 포함된 외부 라이브러리와 외부 배포 에셋은 없습니다. 팀 제작물에 별도의 공개 재사용 라이선스를 부여하지 않았습니다. 게임 속 인물의 대사와 시세는 게임을 위한 허구입니다.
@@ -51,6 +52,8 @@
 소스에서 실행하려면 `index.html`을 엽니다. Node.js에서 `node tools/build.mjs`로 단일 실행본을 만들고 `node tools/sim.mjs`로 시뮬레이션을 실행합니다. 자세한 규칙과 에셋 교체 방법은 [GAME.md](GAME.md)에 있습니다.
 
 ## 게임 에셋
+
+[죽창 페페의 동작 16종과 표정 12종](assets/characters/죽창페페/README.md) · 192개 조합의 미리보기와 사용법
 
 [탈것 4종의 미리보기와 설명](assets/mounts/README.md)
 

@@ -1,0 +1,1356 @@
+{
+  "width": 288,
+  "height": 256,
+  "pivot": [
+    116,
+    224
+  ],
+  "columns": 8,
+  "rows": 12,
+  "animations": {
+    "idle_classic": {
+      "sheet": "sheets/idle.png",
+      "row": 0,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 기본"
+    },
+    "idle_focus": {
+      "sheet": "sheets/idle.png",
+      "row": 1,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 집중"
+    },
+    "idle_glance": {
+      "sheet": "sheets/idle.png",
+      "row": 2,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 불안·초조"
+    },
+    "idle_up": {
+      "sheet": "sheets/idle.png",
+      "row": 3,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 위보기"
+    },
+    "idle_down": {
+      "sheet": "sheets/idle.png",
+      "row": 4,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 아래보기"
+    },
+    "idle_shock": {
+      "sheet": "sheets/idle.png",
+      "row": 5,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 극도의놀람"
+    },
+    "idle_grit": {
+      "sheet": "sheets/idle.png",
+      "row": 6,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 극대노"
+    },
+    "idle_tears": {
+      "sheet": "sheets/idle.png",
+      "row": 7,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 폭풍오열"
+    },
+    "idle_laugh": {
+      "sheet": "sheets/idle.png",
+      "row": 8,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 광기어린환희"
+    },
+    "idle_dizzy": {
+      "sheet": "sheets/idle.png",
+      "row": 9,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 기절"
+    },
+    "idle_profit": {
+      "sheet": "sheets/idle.png",
+      "row": 10,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 수익"
+    },
+    "idle_love": {
+      "sheet": "sheets/idle.png",
+      "row": 11,
+      "ms": 140,
+      "loop": true,
+      "label": "대기 · 하트"
+    },
+    "run_classic": {
+      "sheet": "sheets/run.png",
+      "row": 0,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 기본"
+    },
+    "run_focus": {
+      "sheet": "sheets/run.png",
+      "row": 1,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 집중"
+    },
+    "run_glance": {
+      "sheet": "sheets/run.png",
+      "row": 2,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 불안·초조"
+    },
+    "run_up": {
+      "sheet": "sheets/run.png",
+      "row": 3,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 위보기"
+    },
+    "run_down": {
+      "sheet": "sheets/run.png",
+      "row": 4,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 아래보기"
+    },
+    "run_shock": {
+      "sheet": "sheets/run.png",
+      "row": 5,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 극도의놀람"
+    },
+    "run_grit": {
+      "sheet": "sheets/run.png",
+      "row": 6,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 극대노"
+    },
+    "run_tears": {
+      "sheet": "sheets/run.png",
+      "row": 7,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 폭풍오열"
+    },
+    "run_laugh": {
+      "sheet": "sheets/run.png",
+      "row": 8,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 광기어린환희"
+    },
+    "run_dizzy": {
+      "sheet": "sheets/run.png",
+      "row": 9,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 기절"
+    },
+    "run_profit": {
+      "sheet": "sheets/run.png",
+      "row": 10,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 수익"
+    },
+    "run_love": {
+      "sheet": "sheets/run.png",
+      "row": 11,
+      "ms": 80,
+      "loop": true,
+      "label": "달리기 · 하트"
+    },
+    "sprint_classic": {
+      "sheet": "sheets/sprint.png",
+      "row": 0,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 기본"
+    },
+    "sprint_focus": {
+      "sheet": "sheets/sprint.png",
+      "row": 1,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 집중"
+    },
+    "sprint_glance": {
+      "sheet": "sheets/sprint.png",
+      "row": 2,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 불안·초조"
+    },
+    "sprint_up": {
+      "sheet": "sheets/sprint.png",
+      "row": 3,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 위보기"
+    },
+    "sprint_down": {
+      "sheet": "sheets/sprint.png",
+      "row": 4,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 아래보기"
+    },
+    "sprint_shock": {
+      "sheet": "sheets/sprint.png",
+      "row": 5,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 극도의놀람"
+    },
+    "sprint_grit": {
+      "sheet": "sheets/sprint.png",
+      "row": 6,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 극대노"
+    },
+    "sprint_tears": {
+      "sheet": "sheets/sprint.png",
+      "row": 7,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 폭풍오열"
+    },
+    "sprint_laugh": {
+      "sheet": "sheets/sprint.png",
+      "row": 8,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 광기어린환희"
+    },
+    "sprint_dizzy": {
+      "sheet": "sheets/sprint.png",
+      "row": 9,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 기절"
+    },
+    "sprint_profit": {
+      "sheet": "sheets/sprint.png",
+      "row": 10,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 수익"
+    },
+    "sprint_love": {
+      "sheet": "sheets/sprint.png",
+      "row": 11,
+      "ms": 55,
+      "loop": true,
+      "label": "전력질주 · 하트"
+    },
+    "jump_classic": {
+      "sheet": "sheets/jump.png",
+      "row": 0,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 기본"
+    },
+    "jump_focus": {
+      "sheet": "sheets/jump.png",
+      "row": 1,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 집중"
+    },
+    "jump_glance": {
+      "sheet": "sheets/jump.png",
+      "row": 2,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 불안·초조"
+    },
+    "jump_up": {
+      "sheet": "sheets/jump.png",
+      "row": 3,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 위보기"
+    },
+    "jump_down": {
+      "sheet": "sheets/jump.png",
+      "row": 4,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 아래보기"
+    },
+    "jump_shock": {
+      "sheet": "sheets/jump.png",
+      "row": 5,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 극도의놀람"
+    },
+    "jump_grit": {
+      "sheet": "sheets/jump.png",
+      "row": 6,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 극대노"
+    },
+    "jump_tears": {
+      "sheet": "sheets/jump.png",
+      "row": 7,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 폭풍오열"
+    },
+    "jump_laugh": {
+      "sheet": "sheets/jump.png",
+      "row": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 광기어린환희"
+    },
+    "jump_dizzy": {
+      "sheet": "sheets/jump.png",
+      "row": 9,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 기절"
+    },
+    "jump_profit": {
+      "sheet": "sheets/jump.png",
+      "row": 10,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 수익"
+    },
+    "jump_love": {
+      "sheet": "sheets/jump.png",
+      "row": 11,
+      "ms": 65,
+      "loop": false,
+      "label": "점프 · 하트"
+    },
+    "fall_classic": {
+      "sheet": "sheets/fall.png",
+      "row": 0,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 기본"
+    },
+    "fall_focus": {
+      "sheet": "sheets/fall.png",
+      "row": 1,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 집중"
+    },
+    "fall_glance": {
+      "sheet": "sheets/fall.png",
+      "row": 2,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 불안·초조"
+    },
+    "fall_up": {
+      "sheet": "sheets/fall.png",
+      "row": 3,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 위보기"
+    },
+    "fall_down": {
+      "sheet": "sheets/fall.png",
+      "row": 4,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 아래보기"
+    },
+    "fall_shock": {
+      "sheet": "sheets/fall.png",
+      "row": 5,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 극도의놀람"
+    },
+    "fall_grit": {
+      "sheet": "sheets/fall.png",
+      "row": 6,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 극대노"
+    },
+    "fall_tears": {
+      "sheet": "sheets/fall.png",
+      "row": 7,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 폭풍오열"
+    },
+    "fall_laugh": {
+      "sheet": "sheets/fall.png",
+      "row": 8,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 광기어린환희"
+    },
+    "fall_dizzy": {
+      "sheet": "sheets/fall.png",
+      "row": 9,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 기절"
+    },
+    "fall_profit": {
+      "sheet": "sheets/fall.png",
+      "row": 10,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 수익"
+    },
+    "fall_love": {
+      "sheet": "sheets/fall.png",
+      "row": 11,
+      "ms": 80,
+      "loop": false,
+      "label": "낙하 · 하트"
+    },
+    "flip_classic": {
+      "sheet": "sheets/flip.png",
+      "row": 0,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 기본"
+    },
+    "flip_focus": {
+      "sheet": "sheets/flip.png",
+      "row": 1,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 집중"
+    },
+    "flip_glance": {
+      "sheet": "sheets/flip.png",
+      "row": 2,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 불안·초조"
+    },
+    "flip_up": {
+      "sheet": "sheets/flip.png",
+      "row": 3,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 위보기"
+    },
+    "flip_down": {
+      "sheet": "sheets/flip.png",
+      "row": 4,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 아래보기"
+    },
+    "flip_shock": {
+      "sheet": "sheets/flip.png",
+      "row": 5,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 극도의놀람"
+    },
+    "flip_grit": {
+      "sheet": "sheets/flip.png",
+      "row": 6,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 극대노"
+    },
+    "flip_tears": {
+      "sheet": "sheets/flip.png",
+      "row": 7,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 폭풍오열"
+    },
+    "flip_laugh": {
+      "sheet": "sheets/flip.png",
+      "row": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 광기어린환희"
+    },
+    "flip_dizzy": {
+      "sheet": "sheets/flip.png",
+      "row": 9,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 기절"
+    },
+    "flip_profit": {
+      "sheet": "sheets/flip.png",
+      "row": 10,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 수익"
+    },
+    "flip_love": {
+      "sheet": "sheets/flip.png",
+      "row": 11,
+      "ms": 65,
+      "loop": false,
+      "label": "공중회전 · 하트"
+    },
+    "land_classic": {
+      "sheet": "sheets/land.png",
+      "row": 0,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 기본"
+    },
+    "land_focus": {
+      "sheet": "sheets/land.png",
+      "row": 1,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 집중"
+    },
+    "land_glance": {
+      "sheet": "sheets/land.png",
+      "row": 2,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 불안·초조"
+    },
+    "land_up": {
+      "sheet": "sheets/land.png",
+      "row": 3,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 위보기"
+    },
+    "land_down": {
+      "sheet": "sheets/land.png",
+      "row": 4,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 아래보기"
+    },
+    "land_shock": {
+      "sheet": "sheets/land.png",
+      "row": 5,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 극도의놀람"
+    },
+    "land_grit": {
+      "sheet": "sheets/land.png",
+      "row": 6,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 극대노"
+    },
+    "land_tears": {
+      "sheet": "sheets/land.png",
+      "row": 7,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 폭풍오열"
+    },
+    "land_laugh": {
+      "sheet": "sheets/land.png",
+      "row": 8,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 광기어린환희"
+    },
+    "land_dizzy": {
+      "sheet": "sheets/land.png",
+      "row": 9,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 기절"
+    },
+    "land_profit": {
+      "sheet": "sheets/land.png",
+      "row": 10,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 수익"
+    },
+    "land_love": {
+      "sheet": "sheets/land.png",
+      "row": 11,
+      "ms": 60,
+      "loop": false,
+      "label": "착지 · 하트"
+    },
+    "duck_classic": {
+      "sheet": "sheets/duck.png",
+      "row": 0,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 기본"
+    },
+    "duck_focus": {
+      "sheet": "sheets/duck.png",
+      "row": 1,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 집중"
+    },
+    "duck_glance": {
+      "sheet": "sheets/duck.png",
+      "row": 2,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 불안·초조"
+    },
+    "duck_up": {
+      "sheet": "sheets/duck.png",
+      "row": 3,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 위보기"
+    },
+    "duck_down": {
+      "sheet": "sheets/duck.png",
+      "row": 4,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 아래보기"
+    },
+    "duck_shock": {
+      "sheet": "sheets/duck.png",
+      "row": 5,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 극도의놀람"
+    },
+    "duck_grit": {
+      "sheet": "sheets/duck.png",
+      "row": 6,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 극대노"
+    },
+    "duck_tears": {
+      "sheet": "sheets/duck.png",
+      "row": 7,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 폭풍오열"
+    },
+    "duck_laugh": {
+      "sheet": "sheets/duck.png",
+      "row": 8,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 광기어린환희"
+    },
+    "duck_dizzy": {
+      "sheet": "sheets/duck.png",
+      "row": 9,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 기절"
+    },
+    "duck_profit": {
+      "sheet": "sheets/duck.png",
+      "row": 10,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 수익"
+    },
+    "duck_love": {
+      "sheet": "sheets/duck.png",
+      "row": 11,
+      "ms": 70,
+      "loop": false,
+      "label": "숙이기 · 하트"
+    },
+    "slide_classic": {
+      "sheet": "sheets/slide.png",
+      "row": 0,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 기본"
+    },
+    "slide_focus": {
+      "sheet": "sheets/slide.png",
+      "row": 1,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 집중"
+    },
+    "slide_glance": {
+      "sheet": "sheets/slide.png",
+      "row": 2,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 불안·초조"
+    },
+    "slide_up": {
+      "sheet": "sheets/slide.png",
+      "row": 3,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 위보기"
+    },
+    "slide_down": {
+      "sheet": "sheets/slide.png",
+      "row": 4,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 아래보기"
+    },
+    "slide_shock": {
+      "sheet": "sheets/slide.png",
+      "row": 5,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 극도의놀람"
+    },
+    "slide_grit": {
+      "sheet": "sheets/slide.png",
+      "row": 6,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 극대노"
+    },
+    "slide_tears": {
+      "sheet": "sheets/slide.png",
+      "row": 7,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 폭풍오열"
+    },
+    "slide_laugh": {
+      "sheet": "sheets/slide.png",
+      "row": 8,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 광기어린환희"
+    },
+    "slide_dizzy": {
+      "sheet": "sheets/slide.png",
+      "row": 9,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 기절"
+    },
+    "slide_profit": {
+      "sheet": "sheets/slide.png",
+      "row": 10,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 수익"
+    },
+    "slide_love": {
+      "sheet": "sheets/slide.png",
+      "row": 11,
+      "ms": 75,
+      "loop": true,
+      "label": "슬라이딩 · 하트"
+    },
+    "thrust_classic": {
+      "sheet": "sheets/thrust.png",
+      "row": 0,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 기본"
+    },
+    "thrust_focus": {
+      "sheet": "sheets/thrust.png",
+      "row": 1,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 집중"
+    },
+    "thrust_glance": {
+      "sheet": "sheets/thrust.png",
+      "row": 2,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 불안·초조"
+    },
+    "thrust_up": {
+      "sheet": "sheets/thrust.png",
+      "row": 3,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 위보기"
+    },
+    "thrust_down": {
+      "sheet": "sheets/thrust.png",
+      "row": 4,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 아래보기"
+    },
+    "thrust_shock": {
+      "sheet": "sheets/thrust.png",
+      "row": 5,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 극도의놀람"
+    },
+    "thrust_grit": {
+      "sheet": "sheets/thrust.png",
+      "row": 6,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 극대노"
+    },
+    "thrust_tears": {
+      "sheet": "sheets/thrust.png",
+      "row": 7,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 폭풍오열"
+    },
+    "thrust_laugh": {
+      "sheet": "sheets/thrust.png",
+      "row": 8,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 광기어린환희"
+    },
+    "thrust_dizzy": {
+      "sheet": "sheets/thrust.png",
+      "row": 9,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 기절"
+    },
+    "thrust_profit": {
+      "sheet": "sheets/thrust.png",
+      "row": 10,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 수익"
+    },
+    "thrust_love": {
+      "sheet": "sheets/thrust.png",
+      "row": 11,
+      "ms": 55,
+      "loop": false,
+      "label": "죽창찌르기 · 하트"
+    },
+    "guard_classic": {
+      "sheet": "sheets/guard.png",
+      "row": 0,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 기본"
+    },
+    "guard_focus": {
+      "sheet": "sheets/guard.png",
+      "row": 1,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 집중"
+    },
+    "guard_glance": {
+      "sheet": "sheets/guard.png",
+      "row": 2,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 불안·초조"
+    },
+    "guard_up": {
+      "sheet": "sheets/guard.png",
+      "row": 3,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 위보기"
+    },
+    "guard_down": {
+      "sheet": "sheets/guard.png",
+      "row": 4,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 아래보기"
+    },
+    "guard_shock": {
+      "sheet": "sheets/guard.png",
+      "row": 5,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 극도의놀람"
+    },
+    "guard_grit": {
+      "sheet": "sheets/guard.png",
+      "row": 6,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 극대노"
+    },
+    "guard_tears": {
+      "sheet": "sheets/guard.png",
+      "row": 7,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 폭풍오열"
+    },
+    "guard_laugh": {
+      "sheet": "sheets/guard.png",
+      "row": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 광기어린환희"
+    },
+    "guard_dizzy": {
+      "sheet": "sheets/guard.png",
+      "row": 9,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 기절"
+    },
+    "guard_profit": {
+      "sheet": "sheets/guard.png",
+      "row": 10,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 수익"
+    },
+    "guard_love": {
+      "sheet": "sheets/guard.png",
+      "row": 11,
+      "ms": 75,
+      "loop": false,
+      "label": "방어 · 하트"
+    },
+    "hit_classic": {
+      "sheet": "sheets/hit.png",
+      "row": 0,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 기본"
+    },
+    "hit_focus": {
+      "sheet": "sheets/hit.png",
+      "row": 1,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 집중"
+    },
+    "hit_glance": {
+      "sheet": "sheets/hit.png",
+      "row": 2,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 불안·초조"
+    },
+    "hit_up": {
+      "sheet": "sheets/hit.png",
+      "row": 3,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 위보기"
+    },
+    "hit_down": {
+      "sheet": "sheets/hit.png",
+      "row": 4,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 아래보기"
+    },
+    "hit_shock": {
+      "sheet": "sheets/hit.png",
+      "row": 5,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 극도의놀람"
+    },
+    "hit_grit": {
+      "sheet": "sheets/hit.png",
+      "row": 6,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 극대노"
+    },
+    "hit_tears": {
+      "sheet": "sheets/hit.png",
+      "row": 7,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 폭풍오열"
+    },
+    "hit_laugh": {
+      "sheet": "sheets/hit.png",
+      "row": 8,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 광기어린환희"
+    },
+    "hit_dizzy": {
+      "sheet": "sheets/hit.png",
+      "row": 9,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 기절"
+    },
+    "hit_profit": {
+      "sheet": "sheets/hit.png",
+      "row": 10,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 수익"
+    },
+    "hit_love": {
+      "sheet": "sheets/hit.png",
+      "row": 11,
+      "ms": 65,
+      "loop": false,
+      "label": "피격 · 하트"
+    },
+    "brake_classic": {
+      "sheet": "sheets/brake.png",
+      "row": 0,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 기본"
+    },
+    "brake_focus": {
+      "sheet": "sheets/brake.png",
+      "row": 1,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 집중"
+    },
+    "brake_glance": {
+      "sheet": "sheets/brake.png",
+      "row": 2,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 불안·초조"
+    },
+    "brake_up": {
+      "sheet": "sheets/brake.png",
+      "row": 3,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 위보기"
+    },
+    "brake_down": {
+      "sheet": "sheets/brake.png",
+      "row": 4,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 아래보기"
+    },
+    "brake_shock": {
+      "sheet": "sheets/brake.png",
+      "row": 5,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 극도의놀람"
+    },
+    "brake_grit": {
+      "sheet": "sheets/brake.png",
+      "row": 6,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 극대노"
+    },
+    "brake_tears": {
+      "sheet": "sheets/brake.png",
+      "row": 7,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 폭풍오열"
+    },
+    "brake_laugh": {
+      "sheet": "sheets/brake.png",
+      "row": 8,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 광기어린환희"
+    },
+    "brake_dizzy": {
+      "sheet": "sheets/brake.png",
+      "row": 9,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 기절"
+    },
+    "brake_profit": {
+      "sheet": "sheets/brake.png",
+      "row": 10,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 수익"
+    },
+    "brake_love": {
+      "sheet": "sheets/brake.png",
+      "row": 11,
+      "ms": 75,
+      "loop": false,
+      "label": "급제동 · 하트"
+    },
+    "ride_classic": {
+      "sheet": "sheets/ride.png",
+      "row": 0,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 기본"
+    },
+    "ride_focus": {
+      "sheet": "sheets/ride.png",
+      "row": 1,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 집중"
+    },
+    "ride_glance": {
+      "sheet": "sheets/ride.png",
+      "row": 2,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 불안·초조"
+    },
+    "ride_up": {
+      "sheet": "sheets/ride.png",
+      "row": 3,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 위보기"
+    },
+    "ride_down": {
+      "sheet": "sheets/ride.png",
+      "row": 4,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 아래보기"
+    },
+    "ride_shock": {
+      "sheet": "sheets/ride.png",
+      "row": 5,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 극도의놀람"
+    },
+    "ride_grit": {
+      "sheet": "sheets/ride.png",
+      "row": 6,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 극대노"
+    },
+    "ride_tears": {
+      "sheet": "sheets/ride.png",
+      "row": 7,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 폭풍오열"
+    },
+    "ride_laugh": {
+      "sheet": "sheets/ride.png",
+      "row": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 광기어린환희"
+    },
+    "ride_dizzy": {
+      "sheet": "sheets/ride.png",
+      "row": 9,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 기절"
+    },
+    "ride_profit": {
+      "sheet": "sheets/ride.png",
+      "row": 10,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 수익"
+    },
+    "ride_love": {
+      "sheet": "sheets/ride.png",
+      "row": 11,
+      "ms": 110,
+      "loop": true,
+      "label": "탑승 · 하트"
+    },
+    "cheer_classic": {
+      "sheet": "sheets/cheer.png",
+      "row": 0,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 기본"
+    },
+    "cheer_focus": {
+      "sheet": "sheets/cheer.png",
+      "row": 1,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 집중"
+    },
+    "cheer_glance": {
+      "sheet": "sheets/cheer.png",
+      "row": 2,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 불안·초조"
+    },
+    "cheer_up": {
+      "sheet": "sheets/cheer.png",
+      "row": 3,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 위보기"
+    },
+    "cheer_down": {
+      "sheet": "sheets/cheer.png",
+      "row": 4,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 아래보기"
+    },
+    "cheer_shock": {
+      "sheet": "sheets/cheer.png",
+      "row": 5,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 극도의놀람"
+    },
+    "cheer_grit": {
+      "sheet": "sheets/cheer.png",
+      "row": 6,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 극대노"
+    },
+    "cheer_tears": {
+      "sheet": "sheets/cheer.png",
+      "row": 7,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 폭풍오열"
+    },
+    "cheer_laugh": {
+      "sheet": "sheets/cheer.png",
+      "row": 8,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 광기어린환희"
+    },
+    "cheer_dizzy": {
+      "sheet": "sheets/cheer.png",
+      "row": 9,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 기절"
+    },
+    "cheer_profit": {
+      "sheet": "sheets/cheer.png",
+      "row": 10,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 수익"
+    },
+    "cheer_love": {
+      "sheet": "sheets/cheer.png",
+      "row": 11,
+      "ms": 95,
+      "loop": true,
+      "label": "환호 · 하트"
+    },
+    "knockout_classic": {
+      "sheet": "sheets/knockout.png",
+      "row": 0,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 기본"
+    },
+    "knockout_focus": {
+      "sheet": "sheets/knockout.png",
+      "row": 1,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 집중"
+    },
+    "knockout_glance": {
+      "sheet": "sheets/knockout.png",
+      "row": 2,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 불안·초조"
+    },
+    "knockout_up": {
+      "sheet": "sheets/knockout.png",
+      "row": 3,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 위보기"
+    },
+    "knockout_down": {
+      "sheet": "sheets/knockout.png",
+      "row": 4,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 아래보기"
+    },
+    "knockout_shock": {
+      "sheet": "sheets/knockout.png",
+      "row": 5,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 극도의놀람"
+    },
+    "knockout_grit": {
+      "sheet": "sheets/knockout.png",
+      "row": 6,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 극대노"
+    },
+    "knockout_tears": {
+      "sheet": "sheets/knockout.png",
+      "row": 7,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 폭풍오열"
+    },
+    "knockout_laugh": {
+      "sheet": "sheets/knockout.png",
+      "row": 8,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 광기어린환희"
+    },
+    "knockout_dizzy": {
+      "sheet": "sheets/knockout.png",
+      "row": 9,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 기절"
+    },
+    "knockout_profit": {
+      "sheet": "sheets/knockout.png",
+      "row": 10,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 수익"
+    },
+    "knockout_love": {
+      "sheet": "sheets/knockout.png",
+      "row": 11,
+      "ms": 100,
+      "loop": false,
+      "label": "쓰러짐 · 하트"
+    }
+  }
+}

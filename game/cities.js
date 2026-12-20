@@ -150,6 +150,12 @@ const landmarks=[
   layer(640,H,()=>{empire();bridge();liberty()})
 ];
 function skylineScene(k,offset,time,running){
+  const prefix=k?'ny':'seoul';
+  if(paintBackground(prefix+'Sky',0)){
+    paintBackground(prefix+'Far',offset*.12);
+    paintBackground(prefix+'Near',offset*.32);
+    return;
+  }
   c.drawImage(k?sunset:sky,0,0);
   c.save();if(k)c.globalAlpha=.24;
   scrollLayer(clouds,time*2.8);c.restore();
@@ -172,7 +178,7 @@ function city(offset,time,period=18){
     const k=cityIndex(time,period),fade=clamp((time%period)/1.1,0,1);
     if(time>=period&&fade<1){
       skylineScene(1-k,offset,time,period===18);
-      c=blendLayer.getContext('2d');skylineScene(k,offset,time,period===18);c=back;
+      c=blendLayer.getContext('2d');c.imageSmoothingEnabled=false;skylineScene(k,offset,time,period===18);c=back;
       c.globalAlpha=fade;c.drawImage(blendLayer,0,0);c.globalAlpha=1;
     }else skylineScene(k,offset,time,period===18);
   }

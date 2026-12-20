@@ -8,6 +8,7 @@ class Run {
     this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
     this.chase={x:-36,age:0,active:false,cooldown:0};
+    this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
     this.motionCue=0;this.coinPulse=0;this.speedFX=0;this.shock=null;
     this.hp=3; this.principal=this.total=1000000; this.paid=0;
     this.combo=0; this.peak=0; this.fever=0; this.mult=1;
@@ -126,7 +127,7 @@ class Run {
     const p=this.p;
     if(p.safe>0)return;
     if(this.mount?.ride==='limo'){
-      this.mount=null;p.safe=1.25;
+      this.mount=null;p.safe=1.25;this.guardedAt=this.t;
       this.pop(p.x,p.y-62,'방어 성공!','#71efff');
       this.sound('dodge');this.burst(p.x,p.y-16,'#47f4ff',18,130);
       return;
@@ -320,6 +321,7 @@ class Run {
       if(!d.done&&dist<width+15&&dy<42)d.close=true;
       if((phone&&d.x<p.x-38)||(!phone&&a>.21)){
         if(!d.done&&!this.end){
+          if(d.close)this.perfectAt=this.t;
           this.chain(d.close?3:1); this.sound('dodge');
           this.pop(p.x,p.y-46,d.close?'PERFECT!':'DODGE!','#87ffff');
         }
@@ -342,6 +344,8 @@ class Run {
       this.sound(input===1?'dash':'skid');
       this.motionCue=.24;
     }
+    if(input<0&&this.axis>=0)this.backAt=this.t;
+    this.down=!!keys.down;
     this.axis=input;
     this.cruise+=((START_SPEED+this.t*.24)*speedFactor-this.cruise)*dt*5;
     this.updateLifts(dt);
@@ -372,7 +376,7 @@ class Run {
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);
       if(o.type==='ride'&&dx<25&&dy<45){this.board(o.ride);return false}
       if((dx<19&&dy<25)||(magnet&&dx<90&&dy<122)){
-        if(o.type==='heart'){this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'+1 HP','#ff94ad')}
+        if(o.type==='heart'){this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'+1 HP','#ff94ad')}
         else{
           this.addCash(o.type==='cash'?300000:100000);this.chain();this.sound('coin',this.combo);
           this.coinPulse=.15;

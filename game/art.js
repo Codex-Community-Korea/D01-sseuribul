@@ -118,38 +118,6 @@ function coin(x,y,t,s=1,cash=false){
 function heart(x,y,s=1,on=true){
   sprite(['.ooo.ooo.','orrrorrro','owrrrrrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],{o:ink,r:on?'#ff3e59':'#4e5074',w:on?'#fff5da':'#4e5074'},x,y,s);
 }
-const face=[
-'...oo........oo..','..obbo......obbo.','...ooo.....ooo...','.....o.....o.....',
-'.....oooooooo....','...oobbhhhhboo...','..obhhbbbbbbbbo..','.obhhbbbbboobboo.',
-'.ohhbbbboowwowwo.','.ohbbbboowwwowwo.','.obbbbboowwbowbo.','.obbbbboowwbowbo.',
-'.obbbbboowwwowwo.','..obppbbooowowoo.','...oobbbbbbbooo..','.....oooooooo....'];
-const palette={o:'#090d28',b:'#29294f',h:'#555781',w:'#fffdfa',p:'#fa7655',r:'#ff3743',y:'#ffc52b'};
-function ant(x,y,t,s=1,air=false,squash=0,hurt=false,backing=false){
-  const pose=hurt&&assets.hurt?'hurt':air&&assets.jump?'jump':backing&&assets.backstep?'backstep':'run';
-  if(paintAsset(pose,x,y,26*s,t))return;
-  c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
-  const step=Math.floor(t*13)%4;
-  const bob=air?-1:step%2;
-  function limb(a,b,d,e){
-    line(a,b,d,e,palette.o,2);
-    box(d-1,e-1,6,4,palette.o,1);rect(d,e,4,2,palette.y);rect(d,e+2,4,1,white);
-  }
-  const stretch=air?4:backing?[2,0,-2,0][step]:[4,1,-3,1][step];
-  limb(-2,-6,stretch,air?-4:-3);limb(-2,-6,-stretch-3,air?-2:step%2?-5:-3);
-  c.translate(backing?-1:0,bob+(squash>0?2:0)+(backing&& !air?1:0));
-  box(-11,-10,8,7,ink);box(-10,-9,5,4,palette.b,1);rect(-9,-9,3,1,palette.h);
-  box(-6,-11,10,8,palette.o);rect(-4,-9,6,4,palette.b);
-  rect(-3,-7,4,1,gold);
-  const wave=Math.floor(Math.sin(t*13)*1.6);
-  line(-6,-13,-13,-14+wave,'#9e2044',4);line(-12,-14+wave,-17,-13+wave,'#ff3743',3);
-  line(-6,-13,-13,-14+wave,'#ff3743',3);rect(-16,-14+wave,4,1,'#ffad55');
-  sprite(face,palette,-7,-26);
-  box(-5,-12,10,3,'#da1739',1);rect(-4,-12,8,1,'#ff693f');
-  const hand=air?-14:backing?-11:step===2?-7:-10;
-  line(1,-9,6,hand,ink,2);box(5,hand-1,5,5,palette.o,1);rect(6,hand,3,3,white);
-  line(-3,-9,-6,-6,ink,2);box(-8,-7,5,4,palette.o,1);rect(-7,-6,3,2,white);
-  c.restore();
-}
 function bear(x,y,t,s=1){
   if(paintAsset('chaser',x,y,16*s,t))return;
   c.save();c.translate(Math.round(x),Math.round(y+Math.sin(13*t)*2));c.scale(s,s);
@@ -205,7 +173,7 @@ function title(t,best){
   for(let i=0;i<5;i++)coin(228+i*46,222+[0,15,27,19,5][i]+2*Math.sin(t*4+i),t,1.17);
   coin(475,214,t,1.35);coin(516,164,t,1.35);coin(560,143,t,1.35);
   for(let i=0;i<6;i++)rect(132-(t*90+i*7)%45,262-i%3*4,5+i%3*5,2,'#fff2c5');
-  ant(154,277,t,3);
+  paintPlayer(154,277,{pose:'run',face:'classic',age:t},120);
   coin(44,202,t,1.12);coin(76,189,t,1.12);
   c.drawImage(logo,140,37);
   star(161,49,5+Math.round(2*Math.sin(t*3)));star(456,109,5);
@@ -325,7 +293,7 @@ function hud(r){
     label(e.title,513,66,Math.min(11,218/e.title.length));label(e.caption,513,81,9,gold);
   }
 }
-function drawRun(r,t){
+function drawRun(r,t,endAge){
   city(r.scroll,t);c=back;
   rect(0,0,W,H,'#17225622');
   chartGrid(r);
@@ -391,9 +359,10 @@ function drawRun(r,t){
     }
     c.globalAlpha=1;
   }
-  if(!r.mount&&r.axis>0)for(let j=0;j<r.trail.length;j++){
+  const frame=playerFrame(r,endAge);
+  if(!r.end&&!r.mount&&r.axis>0)for(let j=0;j<r.trail.length;j++){
     const q=r.trail[j];c.globalAlpha=.32*(1-j/r.trail.length);
-    ant(q.x-r.scroll,q.y-r.cam,r.stride,1.5,!p.ground);
+    paintPlayer(q.x-r.scroll,q.y-r.cam,frame);
   }
   c.globalAlpha=1;
   if(r.axis<0&&r.speed>5&&p.ground&&!p.blocked){
@@ -406,15 +375,11 @@ function drawRun(r,t){
     for(let i=0;i<3;i++)rect(p.x-36-((t*126+i*19)%24),py-10-i*6,10+3*i,1,'#fffcdf');
   }
   c.save();
-  if(p.safe>0&&Math.floor(t*14)%2===0)c.globalAlpha=.48;
-  if(r.mount)rider(r,py);
-  else{
-    const backing=r.axis<0&&r.speed>0;
-    const gait=r.speed<1&&p.ground?.08:backing?(4-r.stride%4):r.stride;
-    ant(p.x,py,gait,1.5,!p.ground,p.squash,p.safe>1.15,backing);
-  }
+  if(!r.end&&p.safe>0&&Math.floor(t*14)%2===0)c.globalAlpha=.48;
+  if(r.mount&&!r.end)rider(r,py,frame);
+  else paintPlayer(p.x,py,frame);
   c.restore();
-  if(p.blocked)label('SPACE!',Math.max(42,p.x),py-52,10,gold,'center',3);
+  if(p.blocked)label('SPACE!',Math.max(42,p.x),py-62,10,gold,'center',3);
   impactStar(r);
   r.dangers.forEach(d=>hazard(d,r));
   for(const f of r.fx){
@@ -433,7 +398,7 @@ function drawRun(r,t){
 }
 
 // Edge cues track the pursuer's actual hitbox. The bear stays hidden during
-// the first warning, then climbs toward the ant for the final lunge.
+// the first warning, then climbs toward the player for the final lunge.
 function drawPursuit(r,py){
   const h=r.chase;
   if(!h.active&&h.x<=-36)return;
@@ -497,7 +462,7 @@ function ridePickup(id,x,y,t){
   rideImage(id,x,y+8+bob,16);
   star(x+17,y-12+bob,3);
 }
-function rider(r,py){
+function rider(r,py,frame){
   const {p,t,mount}=r;
   const id=mount.ride,meta=rides[id];
   const bob=p.ground?Math.sin(r.stride*12)*1.5:0;
@@ -507,6 +472,6 @@ function rider(r,py){
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
   if(id!=='limo')rideImage(id,p.x,y,meta.height);
-  ant(p.x+(id==='rocket'?2:-4),y-meta.seat,.08,1.22,true,0,p.safe>1.15);
+  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,56);
   if(id==='limo')rideImage(id,p.x,y,meta.height);
 }

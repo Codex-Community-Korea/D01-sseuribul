@@ -96,8 +96,7 @@ function frame(now){
     if(run.end){
       high=run.total>best;best=Math.max(best,run.total);
       try{localStorage.setItem('maga.d01.best',best)}catch{}
-      if(run.end==='out'){knockout=.34;enter('knockout')}
-      else enter('over');
+      knockout=.85;enter('knockout');
     }else audio.music(run);
   }
   if(state==='knockout'){
@@ -110,7 +109,7 @@ function frame(now){
     const src=run.event?.portrait;
     if(src&&portrait.dataset.id!==run.event.id){portrait.src=src;portrait.dataset.id=run.event.id}
     portrait.hidden=!src||state!=='playing';
-    drawRun(run,run.t);
+    drawRun(run,run.t,.85-knockout);
     if(state==='playing'||state==='knockout')hud(run);
     else {type.clearRect(0,0,W,H);overlay()}
   }
