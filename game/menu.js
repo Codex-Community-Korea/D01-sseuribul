@@ -17,7 +17,7 @@ function arcadeButton(x,y,w,name,color='#29dda1'){
   rect(x+4,y+4,w-8,23,color);rect(x+6,y+4,w-12,2,'#ffffff8a');
   rect(x+5,y+24,w-10,3,'#0b162432');
   for(let j=0;j<6;j++)rect(x+15+j,y+10+j,2,12-2*j,ink);
-  label(name,x+w/2+6,y+16,13,ink);
+  label(name,x+w/2+6,y+16,13,ink,'center',0,w-38);
 }
 function secondary(x,y,w,text){
   panel(x,y,w,26,'#1b2c51');label(text,x+w/2,y+13,10,white);
@@ -46,9 +46,8 @@ function speech(name,str,tag,sub,good,x,y,w){
   }
   box(x+7,y+6,46,13,accent,2);
   label(tag,x+30,y+12.5,9,'#fff');
-  label(name,x+58,y+12,9,ink,'left');
-  const s=fitText(str,12,w-17);
-  label(str,x+8,y+29,s,ink,'left');
+  label(name,x+58,y+12,9,ink,'left',0,w-64);
+  label(str,x+8,y+29,12,ink,'left',0,w-17);
   rect(x+8,y+38,w-16,1,'#ded5ba');
   label(sub,x+8,y+46,9,accent,'left');
 }
@@ -104,7 +103,7 @@ function title(t,best){
   if(mix>0)rect(0,0,W,314,'rgba(6,11,32,'+(mix*.22)+')');
   titleLogo(t);
   panel(11,11,142,25,'#182650');trophy(20,16);
-  label('BEST',43,24,9,gold,'left');label(won(best),145,24,9,white,'right');
+  label('BEST',43,24,9,gold,'left');label(won(best),145,24,9,white,'right',0,68);
   if(mix===1){
     const reel=['kospi','call','family','steps','rates','mars','우린 깐부잖아','reunion'];
     const e=EVENTS[reel[(Math.floor(t/28)*2+Number(phase>22.5))%reel.length]];
@@ -142,7 +141,7 @@ function chapterMenu(t,save){
       }
     }
     label(meta.name,cx,y+107,12,white);
-    label(meta.skill,cx,y+125,9,meta.tint);
+    label(meta.skill,cx,y+125,9,meta.tint,'center',0,134);
     label(stampTime(i*240)+' — '+stampTime(Math.min(900,(i+1)*240)),cx,y+143,9,'#b3c6ee');
     if(i<3){box(x+138,y+70,15,15,ink);label('▶',x+146,y+77,8,gold)}
     if(save&&i<save.stage)label('완료',x+120,y+14,8,'#79facd');

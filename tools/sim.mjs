@@ -224,7 +224,7 @@ for(const ride of Object.keys(rides)){
   r.board(ride);
   assert.equal(r.mount.ride,ride);
   if(ride==='limo'){
-    r.hit('tax');assert.equal(r.hp,3);assert.equal(r.total,1000000);assert.equal(r.mount,null);
+    r.hit('tax');assert.equal(r.hp,3);assert.equal(r.total,1000000);assert.equal(r.mount.ride,'limo');
   }else if(ride==='carpet'){
     r.loot=[{x:r.p.x+70,y:r.p.y-42,type:'coin'}];r.step(STEP,{right:true});
     assert.equal(r.loot.length,0);assert.ok(r.total>=1100000);
@@ -314,7 +314,7 @@ console.log('Post-run stop, jump heights and portrait response passed',heights);
 
 // A fatal vertical strike and a breakable projectile can share a physics tick.
 const lethal=create();
-lethal.hp=1;lethal.board('bull');
+lethal.hp=1;lethal.board('bull');lethal.mount.left=STEP;
 let settled;
 lethal.sound=name=>{if(name==='out')settled=lethal.total};
 lethal.dangers=[

@@ -62,7 +62,6 @@ function playerFrame(r,endAge=0){
   if(r.end)return {pose:r.end==='out'?'knockout':'cheer',face:r.end==='out'?'crash':'surge',age:endAge};
   if(r.mount)pose='ride';
   else if(t-(r.shock?.t??-10)<.35)pose='hit';
-  else if(t-r.guardedAt<.32)pose='guard';
   else if(t-(r.counterAt??-10)<.32)pose='thrust';
   else if(!p.ground){
     if(!p.air&&r.jumpRing&&t-r.jumpRing.t<.56)pose='double_jump';
@@ -78,7 +77,7 @@ function playerFrame(r,endAge=0){
   else if(['run','sprint','reverse_run'].includes(r.lastPose))pose='brake';
   else if(r.lastPose==='brake'&&t-r.poseStart<.16)pose='brake';
   const move=r.at(p.x).move;
-  const face=p.safe>0?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
+  const face=r.mount||p.safe>0?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
     move>0?'bull':move<0?'bear':'normal';
   if(r.lastPose!==pose){r.lastPose=pose;r.poseStart=t}
   let age=t-r.poseStart;

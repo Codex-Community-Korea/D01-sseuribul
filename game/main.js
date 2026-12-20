@@ -130,14 +130,14 @@ function overlay(){
   if(state==='paused'){
     panel(155,74,330,207,'#1b2349');
     label('일시정지',320,109,20,gold);
-    label('← 후진   → 전진   SPACE 2단 점프   ↓ 급강하',320,146,11);
-    label(run.walk?'랜덤워크  ·  생존 '+stampTime(run.t)+'  /  최고 '+stampTime(walkBest.time):stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00',320,171,11,'#c7d9ff');
+    label('← 후진   → 전진   SPACE 2단 점프   ↓ 급강하',320,146,11,white,'center',0,308);
+    label(run.walk?'랜덤워크  ·  생존 '+stampTime(run.t)+'  /  최고 '+stampTime(walkBest.time):stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00',320,171,11,'#c7d9ff','center',0,308);
     button(196,'계속하기');label('타이틀로',320,249,11);
   }else{
     panel(142,21,356,316,'#182448');
     label(run.walk?'랜덤워크  ·  생존 종료':run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
     label(high?'NEW BEST':run.walk?'생존 시간':'최종 자산',320,79,10,gold);
-    label(run.walk?stampTime(run.t):won(run.total),320,104,23,gold);
+    label(run.walk?stampTime(run.t):won(run.total),320,104,23,gold,'center',0,315);
     rect(173,125,294,1,'#626997');
     const rows=run.walk?[
       ['최장 생존',stampTime(walkBest.time)],['종료 자산',won(run.total)],
@@ -145,7 +145,7 @@ function overlay(){
     ]:[['투입 원금',won(run.principal)],['수익금',signed(won(run.profit),run.profit)],['수익률',pct(run)],['생존 시간',run.t.toFixed(1)+'초'],run.chapter?['무피격 반격',run.perfect+' / 31']:['최대 콤보',run.peak+' COMBO']];
     rows.forEach(([a,b],i)=>{
       label(a,175,143+i*21,11,'#c6d8ff','left');
-      label(b,465,143+i*21,12,!run.walk&&(i===1||i===2)?(run.profit>=0?'#ff9498':'#78dcff'):white,'right');
+      label(b,465,143+i*21,12,!run.walk&&(i===1||i===2)?(run.profit>=0?'#ff9498':'#78dcff'):white,'right',0,191);
     });
     button(251,run.chapter&&run.end==='out'&&run.checkpoint?'구간 재도전':'다시 도전');label('타이틀로',320,304,11);
   }

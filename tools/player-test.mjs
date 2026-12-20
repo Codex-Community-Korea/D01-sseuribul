@@ -39,8 +39,9 @@ for(const id of ['bull','rocket','carpet','limo']){
   assert.equal(playerFrame(r).pose,'ride');
 }
 r.hit('chaser');
-assert.equal(playerFrame(r).pose,'guard');
-r.p.safe=0;
+assert.equal(playerFrame(r).pose,'ride');
+assert.equal(playerFrame(r).face,'invincible');
+r.mount=null;
 r.hit('chaser');
 assert.equal(playerFrame(r).pose,'hit');
 r.finish('out');

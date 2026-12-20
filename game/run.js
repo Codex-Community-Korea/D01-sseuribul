@@ -128,14 +128,16 @@ class Run {
   board(ride){
     this.mount={ride,left:7};
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
-    this.pop(this.p.x,this.p.y-74,rides[ride].name+' 돌파 모드!');
+    this.pop(this.p.x,this.p.y-74,rides[ride].name+' 무적!');
   }
   hit(kind){
     const p=this.p;
     if(p.safe>0)return;
-    if(this.mount?.ride==='limo'){
-      this.mount=null;p.safe=1.25;this.guardedAt=this.t;
-      this.pop(p.x,p.y-62,'방어 성공!','#71efff');
+    if(this.mount){
+      // One melee swing can overlap for several physics ticks.
+      if(this.t-this.guardedAt<.24)return;
+      this.guardedAt=this.t;
+      this.pop(p.x,p.y-82,'무적!','#71efff');
       this.sound('dodge');this.burst(p.x,p.y-16,'#47f4ff',18,130);
       return;
     }

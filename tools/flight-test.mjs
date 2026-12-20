@@ -71,3 +71,24 @@ assert.ok(scroll-bull.scroll>32&&bull.p.x>110);
 assert.equal(bull.market,market);
 assert.equal(bull.paid,paid);
 console.log('Bull sprint, reverse camera and single payment passed');
+for(const ride of ['bull','limo','rocket','carpet']){
+  const r=testRun(ride);
+  r.chain(10);
+  for(const kind of ['chaser','tax','beam','phone','shot']){
+    r.hit(kind);r.hit(kind);
+    assert.equal(r.hp,3);
+    assert.equal(r.total,1000000);
+    assert.equal(r.combo,10);
+    assert.equal(r.mount.ride,ride);
+    assert.equal(r.p.bounce,0);
+    assert.equal(r.freeze,0);
+    step(r,32);
+  }
+  r.mount.left=STEP;
+  step(r,1);
+  assert.equal(r.mount,null);
+  r.hit('tax');
+  assert.equal(r.hp,2);
+  assert.equal(r.total,910000);
+}
+console.log('All four mounts block damage until dismount');

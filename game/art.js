@@ -21,11 +21,12 @@ function disc(x,y,r,color){
     rect(x-w,y+j,w*2+1,1,color);
   }
 }
-function label(str,x,y,size=10,color=white,align='center',stroke=0){
-  type.font=(size>=10?'700 ':'400 ')+size+'px Galmuri,"Malgun Gothic",sans-serif';
+function label(str,x,y,size=10,color=white,align='center',stroke=0,maxWidth=640){
+  const px=Math.round(size*(size<10?1.23:1.14));
+  type.font=(px>=10?'700 ':'400 ')+px+'px Galmuri,"Malgun Gothic",sans-serif';
   type.textAlign=align;type.textBaseline='middle';type.lineJoin='round';
-  if(stroke){type.lineWidth=stroke;type.strokeStyle=ink;type.strokeText(str,x,y)}
-  type.fillStyle=color;type.fillText(str,x,y);
+  if(stroke){type.lineWidth=stroke;type.strokeStyle=ink;type.strokeText(str,x,y,maxWidth)}
+  type.fillStyle=color;type.fillText(str,x,y,maxWidth);
 }
 function sprite(data,palette,x,y,s=1){
   data.forEach((row,j)=>[...row].forEach((a,i)=>{if(palette[a])rect(x+i*s,y+j*s,s,s,palette[a])}));
@@ -325,7 +326,7 @@ function drawPursuit(r,py){
     const warningY=clamp(py-82,119,231);
     box(-3,warningY,65,19,ink,3);
     box(-3,warningY+2,63,15,'#ba1c3f',2);
-    label(r.stalled>=1.25?'전진하세요!':'!  추격 주의',29,warningY+10,9,'#ffffff');
+    label(r.stalled>=1.25?'전진하세요!':'!  추격 주의',29,warningY+10,9,'#ffffff','center',0,57);
   }
   c.globalAlpha=1;
   if(h.x>-30){
@@ -370,6 +371,14 @@ function rider(r,py,frame){
   const id=mount.ride,meta=rides[id];
   const bob=p.ground?Math.sin(r.stride*12)*1.5:0;
   const y=py+bob;
+  const shield=mount.left<1?'#ffe27e':'#86f9ff';
+  c.save();
+  c.globalAlpha=t-r.guardedAt<.18?1:.52+.18*Math.sin(t*(mount.left<1?24:6));
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24+t*.5;
+    rect(p.x+50*Math.cos(a),y-32+39*Math.sin(a),3,2,shield);
+  }
+  c.restore();
   c.save();
   if(id==='rocket'||id==='carpet'){
     const pitch=clamp(p.vy/1700,-.18,.16);
@@ -462,7 +471,7 @@ function incoming(d,r){
     const x=d.boss||d.thrower?144:rear?2:300,top=d.boss||d.thrower?87:clamp(y-46,123,270);
     const action=mounted?'격파':d.slide?'숙이기!':d.high?'지상 유지':d.double?'2단 점프':eta>.37?'낮은 공격':'점프!';
     box(x,top,91,21,'#060c21',3);rect(x+2,top+2,87,16,mounted?'#125546':d.high?'#195099':'#ae173e');
-    label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white);
+    label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white,'center',0,86);
     rect(x+2,top+18,Math.ceil(87*clamp(1-eta/(d.delay+.72),0,1)),2,gold);
   }
   if(f<1){

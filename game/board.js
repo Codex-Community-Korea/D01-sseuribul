@@ -14,7 +14,7 @@ function digits(value,x,y,size,color,width,align='left'){
   const chars=[...value.replace('−','-')];
   const span=ch=>ch===','?3:ch===':'||ch==='.'?2:6;
   const count=chars.reduce((n,ch)=>n+span(ch),-1);
-  const scale=Math.min(size,width/count);
+  const scale=Math.min(size*1.16,width/count);
   const start=x-(align==='center'?.5:align==='right'?1:0)*scale*count;
   let pos=0;
   type.fillStyle=color;
@@ -36,18 +36,15 @@ function news(e){
   const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
   const color=good?'#13b781':'#ff4168';
   const x=402,y=166,w=167;
+  type.clearRect(x-2,y-2,w+4,49);
   box(x-2,y-2,w+4,49,'#070d1d',2);
   rect(x,y,w,45,'#fffef4');rect(x,y,w,12,color);
   for(let i=0;i<6;i++)rect(x+78+i,y-1-i,12-i*2,1,'#fffef4');
-  label(e.cast,x+5,y+6,8,'#fff','left',1);
+  label(e.cast,x+5,y+6,8,'#fff','left',1,w-38);
   label(reply?'반격':bonus?'회피':good?'호재':'악재',x+w-5,y+6,8,'#fff','right',1);
-  label(str,x+6,y+22,fitText(str,12,w-12),'#10182a','left');
+  label(str,x+6,y+22,12,'#10182a','left',0,w-12);
   const sub=reply?'반격 성공!  +2 콤보':bonus?'보너스 금화 +30만 원':e.caption;
-  label(sub,x+6,y+37,fitText(sub,9,w-12),good?'#007551':'#bd244f','left');
-}
-function fitText(text,size,width){
-  type.font='700 '+size+'px Galmuri';
-  return Math.min(size,Math.floor(size*width/type.measureText(text).width*3)/3);
+  label(sub,x+6,y+37,9,good?'#007551':'#bd244f','left',0,w-12);
 }
 const z2=n=>String(n).padStart(2,'0');
 const stampTime=sec=>z2(Math.floor(sec/60))+':'+z2(Math.floor(sec%60));
@@ -61,23 +58,23 @@ function hud(r){
   rect(0,0,W,45,'#0f1a2b');rect(0,45,W,17,'#0a1322');rect(0,44,W,1,'#2a3950');
   for(const x of [116,238,354])rect(x,5,1,34,'#304059');
   label('매매 수익률',10,8,8,dim,'left');
-  digits((r.roi===0?'+':'')+pct(r),10,23,2.15,pnl,99);
+  digits((r.roi===0?'+':'')+pct(r),10,22,2.15,pnl,99);
   label(signed(shortWon(r.profit),r.profit),10,37,8,dim,'left');
-  label('계좌잔액',124,9,9,dim,'left');
-  label('원금 '+shortWon(r.principal),231,9,7.5,dim,'right');
+  label('잔액',124,9,9,dim,'left');
+  label('원금 '+shortWon(r.principal),231,9,8,dim,'right',0,80);
   digits(won(r.total),124,28,1.85,r.coinPulse>0?gold:light,106);
   digits(stampTime(remaining),296,18,2.55,light,98,'center');
   const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
   label(progress,296,36,8,gold);
   label('개미전자  ·  가상',364,10,8,dim,'left');
-  label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right');
+  label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right',0,114);
   label(r.walk?'랜덤워크':stages[r.stage].name,364,29,12,white,'left',2);
   const wait=Math.ceil((r.walk?Math.min(r.nextEvent,r.nextVillain):r.nextEvent)-r.t);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
-  label(status,562,29,9,r.dangers.length?gold:dim,'right');
+  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,105);
   for(let i=0;i<3;i++)rect(7+i*14,49,12,8,i<r.hp?'#3ce5a5':'#384965');
   const ride=r.mount?.ride;
-  if(ride==='rocket'||ride==='carpet')label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',77,53,8,'#b0e1ff');
+  if(ride==='rocket'||ride==='carpet')label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',79,53,8,'#b0e1ff','center',0,54);
   else{
     const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air);
     for(let i=0;i<2;i++)rect(54+i*8,49,6,8,i<jumps?'#b0e1ff':'#34405b');
@@ -86,9 +83,9 @@ function hud(r){
   const o=quote(r.tiles[r.market-1].y);
   const spread=Math.max(25,Math.round(Math.abs(current.move)*3));
   const ticker='O '+o+'   H '+(Math.max(o,price)+spread)+'   L '+Math.max(1,Math.min(o,price)-spread)+'   C '+price;
-  label(ticker,111,53,fitText(ticker,8,215),current.move>=0?gain:loss,'left');
-  const info=r.stalled>=1.25?'전진 경고!':r.mount?rides[r.mount.ride].name+'  '+r.mount.left.toFixed(1)+'s':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
-  label(info,388,53,8,r.mount||r.fever?gold:white);
+  label(ticker,111,53,8,current.move>=0?gain:loss,'left',0,211);
+  const info=r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'전진 경고!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
+  label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
   for(const [x,n,color] of [[535,5,'#ffde36'],[579,12,'#ff962c']]){
     rect(x,52,9,2,color);label('MA'+n,x+12,53,8,dim,'left');
