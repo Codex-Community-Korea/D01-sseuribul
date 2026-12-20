@@ -24,7 +24,7 @@ class Run {
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
-  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,338)}
+  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,378)}
   fill(force=-1){
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
@@ -198,7 +198,7 @@ class Run {
     p.buffer=Math.max(0,p.buffer-dt);
     const axis=this.axis;
     // Input drives world velocity. The camera only follows earned progress.
-    const target=axis>0?this.cruise:axis<0?-125:0;
+    const target=axis>0?this.cruise:axis<0?-175:0;
     if(p.bounce>0)p.vx=126+axis*64;
     else if(p.safe>1.41)p.vx=-120;
     else if(!axis)p.vx=0;
@@ -210,14 +210,16 @@ class Run {
     let x=clamp(oldX+p.vx*dt,36,464);
     const floor=this.at(x);
     p.blocked=false;
-    const stepHeight=this.mount?.ride==='bull'&&p.ground?60:x<oldX&&p.ground?32:8;
+    const stepHeight=x<oldX&&p.ground?80:this.mount?.ride==='bull'&&p.ground?72:8;
     if(floor.y<p.y-stepHeight&&floor!==oldFloor){
       const right=x>oldX;
       const edge=(Math.floor((this.scroll+x)/TILE)+(right?0:1))*TILE-this.scroll;
       x=edge+(right?-.01:.01); p.blocked=true;p.vx=0;
     }
     const advance=x-oldX;
-    const pan=Math.max(0,advance)*clamp((x-176)/54,0,1);
+    // Follow the player back through history without rewinding settlements.
+    const pan=advance<0?Math.max(-this.scroll,advance*clamp((176-x)/54,0,1)):
+      advance*clamp((x-176)/54,0,1);
     this.scroll+=pan;
     p.x=x-pan;
     this.speed=Math.abs(advance)/dt;
@@ -474,8 +476,10 @@ class Run {
     if(input<0&&this.axis>=0)this.backAt=this.t;
     this.down=!!keys.down;
     this.axis=input;
-    const targetSpeed=Math.min(this.fever>0?330:285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
-    this.cruise+=(targetSpeed-this.cruise)*dt*7;
+    const bull=this.mount?.ride==='bull';
+    const limit=bull?(this.fever>0?365:320):(this.fever>0?330:285);
+    const targetSpeed=Math.min(limit,(START_SPEED+this.t*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
+    this.cruise+=(targetSpeed-this.cruise)*dt*(bull?13:7);
     this.updateLifts(dt);
     const previousScroll=this.scroll;
     this.move(dt,keys);

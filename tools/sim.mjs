@@ -286,7 +286,7 @@ for(const rear of [true,false]){
   for(const ride of Object.keys(rides)){
     const r=intercept(rear,false,false,ride);
     assert.equal(r.breaks,1);assert.equal(r.hp,3);
-    assert.ok(r.cruise>215&&r.cruise<=(r.fever?330:285));
+    assert.ok(r.cruise>215&&r.cruise<=(r.mount?.ride==='bull'?(r.fever?365:320):r.fever?330:285));
   }
 }
 console.log('Front/rear attack height, timed jumps, ride acceleration and smash checks passed');
