@@ -5,6 +5,14 @@ const signed=(v,n)=>(n>0?'+':'')+v;
 const pct=r=>signed(r.roi.toFixed(1)+'%',r.roi);
 const portrait=$('portrait');
 let state='title',run,clock=0,best=0,acc=0,keys={},high=false;
+const pressed=new Set(),jumpPointers=new Set();
+function clearControls(){
+  pressed.clear();jumpPointers.clear();keys={};
+}
+function readControls(){
+  keys={hold:jumpPointers.size>0};
+  for(const code of pressed)keys[map[code]]=true;
+}
 try{best=Number(localStorage.getItem('maga.d01.best'))||0}catch{}
 function place(id,x,y,w,h){
   const el=$(id);el.hidden=false;
@@ -12,7 +20,8 @@ function place(id,x,y,w,h){
 }
 place('mute',573,11,25,25);place('full',603,11,25,25);
 function enter(next){
-  state=next;keys={};acc=0;
+  if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
+  state=next;acc=0;
   $('play').hidden=$('pause').hidden=$('home').hidden=true;
   if(state==='knockout')return;
   if(state==='playing')place('pause',543,11,25,25);
@@ -54,17 +63,26 @@ window.addEventListener('keydown',e=>{
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
   else if(state==='playing'&&map[k]){
-    keys[map[k]]=true;
+    pressed.add(k);readControls();
     if(map[k]==='hold')run.jump();
   }
 });
-window.addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=false});
+window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
-  if(state==='playing'){keys.hold=true;run.jump();e.target.setPointerCapture(e.pointerId)}
+  if(state==='playing'){
+    jumpPointers.add(e.pointerId);readControls();run.jump();
+    e.target.setPointerCapture(e.pointerId);
+  }
 };
-window.onpointerup=window.onpointercancel=()=>{keys.hold=false};
-window.onblur=()=>{if(state==='playing')enter('paused')};
-document.onvisibilitychange=()=>{if(document.hidden&&state==='playing')enter('paused')};
+window.onpointerup=window.onpointercancel=$('world').onlostpointercapture=e=>{
+  if(jumpPointers.delete(e.pointerId))readControls();
+};
+function loseFocus(){
+  clearControls();
+  if(state==='playing')enter('paused');
+}
+window.onblur=loseFocus;
+document.onvisibilitychange=()=>{if(document.hidden)loseFocus()};
 function overlay(){
   rect(0,0,W,H,'#080b25b8');
   if(state==='paused'){

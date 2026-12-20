@@ -484,7 +484,7 @@ function incoming(d,r){
   const mounted=(r.mount?.left??0)>eta&&!d.high;
   if(eta>0){
     const x=rear?2:498,top=clamp(y-(d.thrower?68:46),122,270);
-    const action=mounted?'격파':d.high?'지상 유지':eta>.37?'낮은 공격':'점프!';
+    const action=mounted?'격파':d.high?'지상 유지':eta>.37?'낮은 공격':'꾹 점프';
     box(x,top,91,21,'#060c21',3);rect(x+2,top+2,87,16,mounted?'#125546':d.high?'#195099':'#ae173e');
     label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white);
     rect(x+2,top+18,Math.ceil(87*clamp(1-eta/(d.delay+.72),0,1)),2,gold);
