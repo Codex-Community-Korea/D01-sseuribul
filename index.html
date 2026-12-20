@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MAGA — Make Ant Great Again</title>
+<title>MAGA — Make Ants Great Again</title>
 <style>
 @font-face{font-family:Galmuri;src:url("assets/fonts/Galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Galmuri;src:url("assets/fonts/Galmuri11-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
@@ -19,6 +19,7 @@ button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
 <canvas id="world" width="1920" height="1080" aria-label="좌우 방향키로 이동, 스페이스로 2단 점프, 아래 방향키로 급강하, P로 일시정지"></canvas>
 <img hidden id="portrait" alt="">
 <canvas id="type" width="1920" height="1080"></canvas>
+<button id="classic" hidden aria-label="120초 도전"></button>
 <button id="extra" hidden></button>
 <button id="play" aria-label="게임 시작"></button>
 <button id="home" aria-label="타이틀로" hidden></button>
@@ -37,6 +38,7 @@ button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
 <script src="game/board.js"></script>
 <script src="game/monument.js"></script>
 <script src="game/chapter.js"></script>
+<script src="game/walk.js"></script>
 <script src="game/menu.js"></script>
 <script src="game/main.js"></script>
 </html>

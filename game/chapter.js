@@ -60,7 +60,7 @@ const headlines=[
 ];
 function stageNews(stage){
   if(stage===3)return [];
-  const tags=[/이재명|이재용|슈카/,/트럼프|파월|저커버그/,/머스크|젠슨 황|리사 수/][stage];
+  const tags=[/이재몽|이재룡|슈캐/,/트럼펫|파워|저금버그/,/머쓱|존슨황|리사 슈/][stage];
   const reserved=[...headlines.flat(),'reunion','우린 깐부잖아'];
   const pool=Object.keys(EVENTS).filter(id=>tags.test(EVENTS[id].cast)&&!reserved.includes(id)&&id!=='자 여기서 중요한 건 딱 하나예요');
   const ids=headlines[stage];

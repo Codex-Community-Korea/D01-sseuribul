@@ -22,6 +22,36 @@ function arcadeButton(x,y,w,name,color='#29dda1'){
 function secondary(x,y,w,text){
   panel(x,y,w,26,'#1b2c51');label(text,x+w/2,y+13,10,white);
 }
+const logo=layer(360,103,()=>{
+  function stamp(pad,dy,color){
+    [...'MAGA'].forEach((ch,k)=>letters[ch].forEach((row,j)=>[...row].forEach((b,i)=>{
+      if(b==='1')rect(16+k*84+i*8-pad+Math.floor((8-j)*.7),9+j*8-pad+dy,8+pad*2,8+pad*2,color);
+    })));
+  }
+  stamp(6,10,'#101234');stamp(6,4,'#101234');stamp(6,0,'#101234');
+  stamp(2,8,'#a52a40');stamp(2,4,'#ee6130');stamp(2,0,'#fff0a5');
+  const grad=c.createLinearGradient(0,9,0,81);
+  ['#fffdeb','#fff8bd','#ffe979','#ffcc27','#ffad13'].forEach((color,i)=>grad.addColorStop(i/4,color));
+  stamp(0,0,grad);
+  c.globalCompositeOperation='source-atop';
+  for(let i=0;i<4;i++)rect(0,55+i*8,360,2,'#ff651a26');
+});
+function speech(name,str,tag,sub,good,x,y,w){
+  const accent=good?'#db2948':'#175ed0',paper='#fffae4';
+  box(x-1,y+2,w+2,59,'#080e2b99',6);
+  box(x,y,w,58,ink,5);box(x+2,y+2,w-4,54,paper,4);
+  for(let j=0;j<6;j++){
+    rect(x-2*j-2,y+30+j*2,4,20-2*j,ink);
+    rect(x-2*j,y+32+j*2,4,16-2*j,paper);
+  }
+  box(x+7,y+6,46,13,accent,2);
+  label(tag,x+30,y+12.5,9,'#fff');
+  label(name,x+58,y+12,9,ink,'left');
+  const s=fitText(str,12,w-17);
+  label(str,x+8,y+29,s,ink,'left');
+  rect(x+8,y+38,w-16,1,'#ded5ba');
+  label(sub,x+8,y+46,9,accent,'left');
+}
 // Keep the button targets still while the chart moves behind them.
 const logoLight=layer(360,103,()=>{});
 function titleLogo(t){
@@ -42,7 +72,7 @@ function titleLogo(t){
     c.drawImage(logoLight,169,y,302,86);c.restore();
   }
   star(184,28+y,4+Math.round(2*Math.sin(t*3)));star(453,66+y,4,gold);
-  label('MAKE ANT GREAT AGAIN',320,93,13,white,'center',3);
+  label('MAKE ANTS GREAT AGAIN',320,93,13,white,'center',3);
 }
 function tickerWalk(t){
   const heights=[286,286,280,275,286,291,287,269,269,274,284,294,286,277,270,278];
@@ -54,7 +84,6 @@ function tickerWalk(t){
   for(let j=-1;j<=21;j++){
     const i=offset+j,xx=Math.round((i-pos)*TILE),y=top(i);
     const h=Math.abs(y-top(i-1))+11;
-    rect(xx+15,y-5,2,h+11,y<top(i-1)?'#ff5f75':'#598fff');
     candle(xx+1,y,29,h,y<top(i-1));
     if(i%3===1&&i>step)coin(xx+15,y-19+Math.sin(t*4+i)*2,t);
   }
@@ -83,14 +112,17 @@ function title(t,best){
     speech(e.cast,e.title,'속보','장 시작 전  ·  미리보기',true,290,143,205);
   }else showPortrait(null);
   tickerWalk(t);
-  box(165,230,310,75,'#070e25ec',6);
-  label('챕터 01  ·  검은 월요일',259,243,10,gold);
-  label('수동 러너',405,243,10,'#c3d8ff');
-  arcadeButton(179,256,160,'매수 시작');
-  secondary(349,260,112,'120초 도전');
+  box(124,230,392,73,'#070e25f5',6);
+  label('챕터 01 · 검은 월요일',200,242,9,gold);
+  label('무한 생존',334,242,9,'#a8f6ff');
+  label('수동 러너',454,242,9,'#c3d8ff');
+  arcadeButton(134,252,132,'매수 시작');
+  arcadeButton(271,252,126,'랜덤워크','#7fcaff');
+  secondary(402,256,104,'120초 도전');
+  label('랜덤워크 최고 기록    '+stampTime(walkBest.time)+'   /   '+won(walkBest.assets),320,296,8,'#ffe5a2');
   rect(0,313,W,47,'#080f21');rect(0,313,W,2,'#364674');
   label('←  →  이동       SPACE  점프 · 2단 점프       ↓  숙이기 · 급강하       P  일시정지       M  소리',320,329,10,'#f1f4ff');
-  label('ENTER   챕터 선택      /      1인 플레이  ·  가상거래',320,349,8,'#9db6dd');
+  label('ENTER   챕터 선택      /      R   랜덤워크      /      1인 플레이  ·  가상거래',320,349,8,'#9db6dd');
 }
 function chapterMenu(t,save){
   city(t*16,t,28);rect(0,0,W,H,'#060e28aa');
@@ -128,11 +160,10 @@ function notice(t){
     rect(x,44,6,3,'#425576');rect(x,314,6,3,'#425576');
   }
   for(const x of [42,598])for(const y of [71,288])star(x,y,4,gold);
-  label('M A G A     /     개 장   안 내',320,77,11,gold);
+  label('M A G A     /     시 작 전   안 내',320,77,11,gold);
   label('이 게임의 인물과 대사, 시세는',320,118,15,white);
   label('풍자를 위해 각색한 허구입니다.',320,143,15,white);
   label('혹시라도 어떤 인물이 생각나신다면…',320,184,15,'#b5ceef');
   label('당신의 착각입니다!',320,222,28,gold,'center',4);
-  arcadeButton(242,262,156,'게임 시작');
+  arcadeButton(242,262,156,'메인으로');
 }
-

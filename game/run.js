@@ -36,6 +36,7 @@ class Run {
       // They are visible context only, never included in the opening balance.
       let move=[-42,16,31,-6,-5,6,5,7][i]??0;
       if(this.chapter)move=this.stageMove(i,prev);
+      else if(this.walk)move=this.walkMove(i,prev);
       else if(i>=8) {
         if(this.streak<=0){
           this.trend=this.r()<.69?1:-1; this.streak=3+Math.floor(this.r()*6);
@@ -111,7 +112,7 @@ class Run {
     }
     if(!h.active&&h.cooldown<=0&&p.safe<=0&&(p.x<130||this.stalled>=1.25)){
       h.active=true;h.age=0;h.meleeAt=-10;
-      h.actor=this.chapter?this.stageActor:['bear','pig','reaper'][h.count++%3];
+      h.actor=this.walk?['bear','pig','reaper'][Math.floor(this.r()*3)]:this.chapter?this.stageActor:['bear','pig','reaper'][h.count++%3];
       this.sound('pursuit');
     }
     if(!h.active){
@@ -305,7 +306,7 @@ class Run {
   fire(object,rear,source=null,high=this.shotCount>0&&this.r()<.42){
     this.shotCount++;
     const dir=rear?1:-1;
-    const thrower=!this.chapter&&rear&&!source&&!this.chase.active&&this.p.x>145?
+    const thrower=!this.walk&&!this.chapter&&rear&&!source&&!this.chase.active&&this.p.x>145?
       ['bear','pig','reaper'][this.throwCount++%3]:null;
     if(thrower)object={bear:'sell',pig:'bag',reaper:'skull'}[thrower];
     this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:607,age:0,
@@ -423,7 +424,7 @@ class Run {
       if(e.age>=e.duration){
         this.regime=0;this.event=null;
         this.nextShot=this.t+.22;
-        this.nextEvent=this.t+(2+this.r()*5)*(this.fever>0?.6:1)*(1-this.t/230);
+        this.nextEvent=this.t+(2+this.r()*5)*(this.fever>0?.6:1)*(1-Math.min(this.t,120)/230);
       }
     }
     const p=this.p;
@@ -482,7 +483,7 @@ class Run {
     this.axis=input;
     const bull=this.mount?.ride==='bull';
     const limit=bull?(this.fever>0?365:320):(this.fever>0?330:285);
-    const targetSpeed=this.chapter?this.stageSpeed():Math.min(limit,(START_SPEED+this.t*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
+    const targetSpeed=this.chapter?this.stageSpeed():Math.min(limit,(START_SPEED+Math.min(this.t,450)*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
     this.cruise+=(targetSpeed-this.cruise)*dt*(bull?13:7);
     this.updateLifts(dt);
     const previousScroll=this.scroll;

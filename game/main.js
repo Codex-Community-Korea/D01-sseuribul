@@ -20,26 +20,27 @@ function place(id,x,y,w,h){
   Object.assign(el.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
 }
 place('mute',573,11,25,25);place('full',603,11,25,25);
-let saved=getCheckpoint();
+let saved=getCheckpoint(),walkBest=walkRecords();
 function action(id,text,x,y,w,h){
   place(id,x,y,w,h);$(id).ariaLabel=text;
 }
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  for(const id of ['play','home','pause','extra','portrait'])$(id).hidden=true;
-  if(state==='playing')action('pause','일시정지',543,11,25,25);
+  for(const id of ['play','home','pause','extra','classic','portrait'])$(id).hidden=true;
+  if(state==='playing')action('pause','일시정지',600,322,31,25);
   if(state==='title'){
     clock=0;
-    action('play','매수 시작',179,256,160,34);
-    action('extra','120초 도전',349,260,112,26);
+    action('play','매수 시작',134,252,132,34);
+    action('extra','랜덤워크',271,252,126,34);
+    action('classic','120초 도전',402,256,104,26);
   }
   if(state==='chapters'){
     action('play',saved?'이어하기':'장 시작',224,268,192,34);
     action('home','타이틀',28,274,84,26);
     if(saved)action('extra','처음부터 도전',477,274,134,26);
   }
-  if(state==='notice')action('play','게임 시작',242,262,156,34);
+  if(state==='notice')action('play','메인으로',242,262,156,34);
   if(state==='paused'||state==='over'){
     const y=state==='paused'?196:251;
     action('play',state==='paused'?'계속하기':'다시 도전',239,y,162,37);
@@ -50,7 +51,7 @@ function begin(mode,point){
   if(mode==='chapter'){
     saved=point;persistStage(point);
     run=new ChapterRun(point,audio.sfx,s=>{saved=s;persistStage(s)});
-  }else run=new Run(Math.random,audio.sfx);
+  }else run=mode==='walk'?new RandomWalk(Math.random,audio.sfx):new Run(Math.random,audio.sfx);
   audio.sfx('start');enter('playing');
 }
 
@@ -60,13 +61,14 @@ function play(){
   if(state==='title')enter('chapters');
   else if(state==='chapters')begin('chapter',saved);
   else if(state==='paused')enter('playing');
-  else if(state==='over')begin(run.chapter?'chapter':'classic',run.end==='out'?run.checkpoint:null);
+  else if(state==='over')begin(run.walk?'walk':run.chapter?'chapter':'classic',run.end==='out'?run.checkpoint:null);
 }
 function alternate(){
   audio.unlock();
-  if(state==='title')begin('classic',null);
-  else if(state==='chapters')begin('chapter',null);
+  if(state==='title')begin('walk');
+  else if(state==='chapters')begin('chapter');
 }
+function classic(){audio.unlock();begin('classic')}
 function pauseGame(){
   if(state==='playing')enter('paused');
   else if(state==='paused')play();
@@ -76,7 +78,7 @@ function fullscreen(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-for(const [id,action] of Object.entries({play,extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
+for(const [id,action] of Object.entries({play,classic,extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
   $(id).onclick=e=>{e.currentTarget.blur();action()};
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
@@ -89,6 +91,7 @@ window.addEventListener('keydown',e=>{
   if(k==='KeyM')mute();
   else if(k==='KeyF')fullscreen();
   else if(k==='Escape'&&['notice','chapters'].includes(state))enter('title');
+  else if(state==='title'&&k==='KeyR')alternate();
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
   else if(state==='playing'&&map[k]){
@@ -100,7 +103,7 @@ window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
   if(state==='notice'){enter('title');return}
   if(state==='playing'){
-    const bounds=run.chapter&&e.target.getBoundingClientRect();
+    const bounds=(run.chapter||run.walk)&&e.target.getBoundingClientRect();
     const down=bounds&&e.pointerType!=='mouse'&&e.clientX-bounds.left<bounds.width*.38;
     touches.set(e.pointerId,down?'down':'hold');readControls();
     if(!down)run.jump();
@@ -121,19 +124,22 @@ function overlay(){
   if(state==='paused'){
     panel(155,74,330,207,'#1b2349');
     label('일시정지',320,109,20,gold);
-    label(run.chapter?'← 후진    SPACE 2단 점프    ↓ 숙이기 · 급강하':'← 후진   → 달리기   SPACE 2단 점프   ↓ 급강하',320,146,11);
-    label(run.chapter?stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00':'120초 동안 살아남아 총자산을 늘리세요.',320,171,11,'#c7d9ff');
+    label(run.chapter||run.walk?'← 후진    SPACE 2단 점프    ↓ 숙이기 · 급강하':'← 후진   → 달리기   SPACE 2단 점프   ↓ 급강하',320,146,11);
+    label(run.walk?'랜덤워크  ·  생존 '+stampTime(run.t)+'  /  최고 '+stampTime(walkBest.time):run.chapter?stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00':'120초 동안 살아남아 총자산을 늘리세요.',320,171,11,'#c7d9ff');
     button(196,'계속하기');label('타이틀로',320,249,11);
   }else{
     panel(142,21,356,316,'#182448');
-    label(run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
-    label(high?'NEW BEST':'최종 자산',320,79,10,gold);
-    label(won(run.total),320,104,23,gold);
+    label(run.walk?'랜덤워크  ·  생존 종료':run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
+    label(high?'NEW BEST':run.walk?'생존 시간':'최종 자산',320,79,10,gold);
+    label(run.walk?stampTime(run.t):won(run.total),320,104,23,gold);
     rect(173,125,294,1,'#626997');
-    const rows=[['투입 원금',won(run.principal)],['수익금',signed(won(run.profit),run.profit)],['수익률',pct(run)],['생존 시간',run.t.toFixed(1)+'초'],run.chapter?['무피격 반격',run.perfect+' / 31']:['최대 콤보',run.peak+' COMBO']];
+    const rows=run.walk?[
+      ['최장 생존',stampTime(walkBest.time)],['종료 자산',won(run.total)],
+      ['최고 종료 자산',won(walkBest.assets)],['빌런 출현',run.encounters+'회'],['최대 콤보',run.peak+' COMBO']
+    ]:[['투입 원금',won(run.principal)],['수익금',signed(won(run.profit),run.profit)],['수익률',pct(run)],['생존 시간',run.t.toFixed(1)+'초'],run.chapter?['무피격 반격',run.perfect+' / 31']:['최대 콤보',run.peak+' COMBO']];
     rows.forEach(([a,b],i)=>{
       label(a,175,143+i*21,11,'#c6d8ff','left');
-      label(b,465,143+i*21,12,i===1||i===2?(run.profit>=0?'#ff9498':'#78dcff'):white,'right');
+      label(b,465,143+i*21,12,!run.walk&&(i===1||i===2)?(run.profit>=0?'#ff9498':'#78dcff'):white,'right');
     });
     button(251,run.chapter&&run.end==='out'&&run.checkpoint?'구간 재도전':'다시 도전');label('타이틀로',320,304,11);
   }
@@ -145,8 +151,12 @@ function frame(now){
     acc+=dt;
     while(acc>=STEP&&!run.end){run.step(STEP,keys);acc-=STEP}
     if(run.end){
-      high=run.total>best;best=Math.max(best,run.total);
-      try{localStorage.setItem('maga.d01.best',best)}catch{}
+      if(run.walk){
+        high=run.t>walkBest.time;walkBest=saveWalk(run,walkBest);
+      }else{
+        high=run.total>best;best=Math.max(best,run.total);
+        try{localStorage.setItem('maga.d01.best',best)}catch{}
+      }
       knockout=.85;enter('knockout');
     }else audio.music(run);
   }
@@ -160,7 +170,7 @@ function frame(now){
   else if(state==='chapters')chapterMenu(clock,saved);
   else if(state==='notice')notice(clock);
   else {
-    showPortrait(state==='playing'?run.event:null,299,63,76);
+    showPortrait(state==='playing'?run.event:null,434,65,98);
     drawRun(run,run.t,.85-knockout);
     if(state==='playing'||state==='knockout')hud(run);
     else {type.clearRect(0,0,W,H);overlay()}

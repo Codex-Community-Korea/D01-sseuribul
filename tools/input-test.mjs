@@ -10,7 +10,7 @@ const $=id=>{
 const window={addEventListener:(name,fn)=>handlers[name]=fn};
 const context={window,document:{},$,HTMLButtonElement:class{},performance,
   requestAnimationFrame(){},audio:{unlock(){},sfx(){}}};
-const code=['roster','run','chapter','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
+const code=['roster','run','chapter','walk','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
 const game=vm.runInNewContext(code+';({get keys(){return keys},get run(){return run},get state(){return state}})',context);
 const down=(code,repeat=false)=>handlers.keydown({code,repeat,preventDefault(){}});
 const up=code=>handlers.keyup({code});
@@ -20,7 +20,9 @@ assert.equal(game.state,'title');
 down('Enter');up('Enter');
 assert.equal(game.state,'chapters');
 down('Escape');up('Escape');
-$('extra').onclick({currentTarget:{blur(){}}});
+down('KeyR');up('KeyR');assert.ok(game.run.walk);
+down('KeyP');up('KeyP');$('home').onclick({currentTarget:{blur(){}}});
+$('classic').onclick({currentTarget:{blur(){}}});
 assert.equal(game.state,'playing');
 const r=game.run;
 const step=()=>r.step(1/120,game.keys);

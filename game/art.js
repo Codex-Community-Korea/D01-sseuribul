@@ -94,13 +94,12 @@ function scrollLayer(cv,offset){
 }
 // Adjacent tops share the same edge. The dark support spans height changes.
 function candle(x,y,w,h,up){
-  const [shadow,body,lip,edge]=up?
-    ['#991e46','#f53855','#ffe1a3','#ff8168']:
-    ['#123895','#2274f5','#bdfbff','#4fbfff'];
-  x=Math.round(x);y=Math.round(y);h=Math.max(9,Math.round(h));
-  rect(x,y,w,h,body);rect(x,y,w,2,lip);rect(x,y+2,w,2,edge);
-  rect(x+w-2,y+4,2,h-4,shadow);rect(x,y+h-3,w,3,shadow);
-  rect(x+2,y+5,2,h-9,edge);
+  const body=up?'#21e297':'#ff4169';
+  x=Math.round(x);y=Math.round(y);h=Math.max(4,Math.round(h));
+  const wick=Math.min(11,3+Math.round(h*.16));
+  rect(x+w/2-1,y-wick,2,h+wick*2,body);
+  rect(x,y,w-1,h,body);
+  rect(x,y,w-1,1,up?'#69ffc0':'#ff85a2');
 }
 function coin(x,y,t,s=1,cash=false){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
@@ -132,20 +131,6 @@ const letters={
   A:['001111100','011111110','111000111','110000011','110000011','111111111','111111111','110000011','110000011'],
   G:['001111110','011111111','111000011','110000000','110011111','110011111','111000011','011111111','001111110']
 };
-const logo=layer(360,103,()=>{
-  function stamp(pad,dy,color){
-    [...'MAGA'].forEach((ch,k)=>letters[ch].forEach((row,j)=>[...row].forEach((b,i)=>{
-      if(b==='1')rect(16+k*84+i*8-pad+Math.floor((8-j)*.7),9+j*8-pad+dy,8+pad*2,8+pad*2,color);
-    })));
-  }
-  stamp(6,10,'#101234');stamp(6,4,'#101234');stamp(6,0,'#101234');
-  stamp(2,8,'#a52a40');stamp(2,4,'#ee6130');stamp(2,0,'#fff0a5');
-  const grad=c.createLinearGradient(0,9,0,81);
-  ['#fffdeb','#fff8bd','#ffe979','#ffcc27','#ffad13'].forEach((color,i)=>grad.addColorStop(i/4,color));
-  stamp(0,0,grad);
-  c.globalCompositeOperation='source-atop';
-  for(let i=0;i<4;i++)rect(0,55+i*8,360,2,'#ff651a26');
-});
 function panel(x,y,w,h,bg=ink){
   box(x,y,w,h,'#090e27',4);box(x+2,y+2,w-4,h-4,'#475381',3);box(x+3,y+3,w-6,h-6,bg,2);
 }
@@ -159,7 +144,7 @@ function trophy(x,y){
   sprite(['.yyyyyyyyy.','yoayyyyyboy','yoayyyyyboy','.yoyyyyyoy.','..ybyyaby..','....yyy....','.....b.....','....yyy....','...yyyyy...'],{y:gold,b:'#f48b1c',a:'#fff6ba'},x,y,1.5);
 }
 function controls(playing){
-  if(playing){panel(543,11,25,25);rect(551,18,3,11,white);rect(557,18,3,11,white)}
+  if(playing){panel(600,322,31,25);rect(610,328,4,13,white);rect(618,328,4,13,white)}
   panel(573,11,25,25);
   rect(579,21,5,5,white);
   for(let j=0;j<4;j++)rect(582+j,21-j,1,5+j*2,white);
@@ -194,11 +179,11 @@ function hazard(d,r){
     const y=(b===r.tiles[Math.floor((x+r.scroll)/TILE)]&&reveal(b,r.t)?surface(r,b):HORIZON)-18;
     const f=clamp(d.age/d.delay,0,1);
     // The throw starts at the handset in the supplied portrait.
-    const px=347+(x-347)*f,py=121+(y-121)*f-220*f*(1-f);
+    const px=484+(x-484)*f,py=121+(y-121)*f-220*f*(1-f);
     if(a<0){
       for(let i=0;i<5;i++){
         const h=f*i/5;
-        rect(347+(x-347)*h,121+(y-121)*h-220*h*(1-h),3,3,gold);
+        rect(484+(x-484)*h,121+(y-121)*h-220*h*(1-h),3,3,gold);
       }
       rect(x-19,y+14,38,4,gold);
       label('!',x,y-8,18,gold,'center',3);
@@ -253,10 +238,10 @@ function drawRun(r,t,endAge){
   for(let j=Math.floor(r.scroll/TILE);j*TILE-r.scroll<W;j++){
     const b=r.tiles[j],x=Math.round(j*TILE-r.scroll),u=reveal(b,t);
     const y=upcomingTop(r,b,u);
-    const h=u?bodyHeight(b,y,u):15;
+    const h=u?bodyHeight(b,y,u):5;
     if(lastTop!==undefined&&y!==lastTop){
-      rect(x-1,Math.min(y,lastTop),3,Math.abs(y-lastTop)+5,'#5677ad');
-      rect(x,Math.min(y,lastTop),1,Math.abs(y-lastTop)+2,'#d4e5ff');
+      rect(x-1,Math.min(y,lastTop),2,Math.abs(y-lastTop)+3,'#415578');
+      rect(x,Math.min(y,lastTop),1,Math.abs(y-lastTop)+1,'#8496ae');
     }
     lastTop=y;
     if(u<1)blankCandle(x,y,h);
@@ -266,7 +251,7 @@ function drawRun(r,t,endAge){
     c.globalAlpha=1;
     if(b.glow>t){
       c.globalAlpha=(b.glow-t)*.85;
-      rect(x+3,y+2,TILE-6,height-3,b.tint);
+      rect(x+3,y+2,TILE-6,h-3,b.tint);
       rect(x,y-3,TILE,5,white);
       for(let k=0;k<3;k++)line(x+10,y+5-k*11,x+16,y-k*11,b.tint,2);
       for(let k=0;k<3;k++)line(x+16,y-k*11,x+22,y+5-k*11,b.tint,2);
@@ -281,7 +266,7 @@ function drawRun(r,t,endAge){
     if(o.type==='ride'){ridePickup(o.ride,x,y,t);continue}
     if(o.launch&&t<o.launch+.32){
       const h=(t-o.launch)/.32;
-      if(h>=0)coin(347+(x-347)*h,121+(y-121)*h-245*h*(1-h),t,1.3,true);
+      if(h>=0)coin(484+(x-484)*h,121+(y-121)*h-245*h*(1-h),t,1.3,true);
     }else if(o.type==='heart')heart(x-9,y-8,2);
     else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash');
   }
@@ -474,8 +459,8 @@ function incoming(d,r){
   const eta=f<1?d.delay-d.age+(d.travel??(.72-Math.min(120,r.t)*.00125)):(r.p.x-d.x)*d.dir/d.speed;
   const mounted=(r.mount?.left??0)>eta&&(!d.high||d.slide);
   if(eta>0&&!d.echo&&(!d.boss||first===d)){
-    const x=d.boss?144:rear?2:498,top=d.boss?87:clamp(y-(d.thrower?68:46),149,270);
-    const action=mounted?'격파':d.slide?'숙이기!':d.high?'지상 유지':d.double?'2단 점프':eta>.37?'낮은 공격':'꾹 점프';
+    const x=d.boss||d.thrower?144:rear?2:300,top=d.boss||d.thrower?87:clamp(y-46,123,270);
+    const action=mounted?'격파':d.slide?'숙이기!':d.high?'지상 유지':d.double?'2단 점프':eta>.37?'낮은 공격':'점프!';
     box(x,top,91,21,'#060c21',3);rect(x+2,top+2,87,16,mounted?'#125546':d.high?'#195099':'#ae173e');
     label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white);
     rect(x+2,top+18,Math.ceil(87*clamp(1-eta/(d.delay+.72),0,1)),2,gold);
@@ -484,10 +469,10 @@ function incoming(d,r){
     if(d.boss)return;
     if(d.source){
       const u=Math.min(1,f*1.32);
-      const x=347+(edge-347)*u,h=121+(y-121)*u-166*u*(1-u);
+      const x=484+(edge-484)*u,h=121+(y-121)*u-166*u*(1-u);
       for(let i=0;i<5;i++){
         const a=Math.max(0,u-.03*i);
-        rect(347+(edge-347)*a,121+(y-121)*a-166*a*(1-a),3,3,gold);
+        rect(484+(edge-484)*a,121+(y-121)*a-166*a*(1-a),3,3,gold);
       }
       projectile(d.object,x,h,1,u*6.28);
     }
@@ -503,6 +488,6 @@ function rebound(r){
   const shot=r.returnShot;
   if(!shot)return;
   const f=clamp((r.t-shot.t)/.32,0,1),y=shot.y-r.cam;
-  const x=shot.x+(347-shot.x)*f,h=y+(121-y)*f-140*f*(1-f);
+  const x=shot.x+(484-shot.x)*f,h=y+(121-y)*f-140*f*(1-f);
   star(x-8,h+4,6,gold);projectile(shot.object,x,h,1,f*9);
 }

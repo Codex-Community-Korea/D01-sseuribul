@@ -33,25 +33,17 @@ function digits(value,x,y,size,color,width,align='left'){
 function news(e){
   const reply=e.age<e.replyUntil,bonus=!reply&&e.age<e.bonusUntil;
   const good=reply||bonus||e.kind==='bull'||e.kind==='cash';
-  const title=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
-  const caption=reply?(e.bonus?'반격 성공!  +15만 원  ·  +2 콤보':'반격 성공!  +2 콤보'):bonus?'보너스 금화  +30만 원':e.caption;
-  speech(e.cast,title,reply?'반송 완료':bonus?'회피 성공':good?'호재':'속보',caption,good,376,69,210);
-}
-function speech(name,str,tag,sub,good,x,y,w){
-  const accent=good?'#db2948':'#175ed0',paper='#fffae4';
-  box(x-1,y+2,w+2,59,'#080e2b99',6);
-  box(x,y,w,58,ink,5);box(x+2,y+2,w-4,54,paper,4);
-  for(let j=0;j<6;j++){
-    rect(x-2*j-2,y+30+j*2,4,20-2*j,ink);
-    rect(x-2*j,y+32+j*2,4,16-2*j,paper);
-  }
-  box(x+7,y+6,46,13,accent,2);
-  label(tag,x+30,y+12.5,9,'#fff');
-  label(name,x+58,y+12,9,ink,'left');
-  const s=fitText(str,12,w-17);
-  label(str,x+8,y+29,s,ink,'left');
-  rect(x+8,y+38,w-16,1,'#ded5ba');
-  label(sub,x+8,y+46,9,accent,'left');
+  const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
+  const color=good?'#13b781':'#ff4168';
+  const x=402,y=166,w=167;
+  box(x-2,y-2,w+4,49,'#070d1d',2);
+  rect(x,y,w,45,'#fffef4');rect(x,y,w,12,color);
+  for(let i=0;i<6;i++)rect(x+78+i,y-1-i,12-i*2,1,'#fffef4');
+  label(e.cast,x+5,y+6,8,'#fff','left',1);
+  label(reply?'반격':bonus?'회피':good?'호재':'악재',x+w-5,y+6,8,'#fff','right',1);
+  label(str,x+6,y+22,fitText(str,12,w-12),'#10182a','left');
+  const sub=reply?'반격 성공!  +2 콤보':bonus?'보너스 금화 +30만 원':e.caption;
+  label(sub,x+6,y+37,fitText(sub,9,w-12),good?'#007551':'#bd244f','left');
 }
 function fitText(text,size,width){
   type.font='700 '+size+'px Galmuri';
@@ -59,56 +51,53 @@ function fitText(text,size,width){
 }
 const z2=n=>String(n).padStart(2,'0');
 const stampTime=sec=>z2(Math.floor(sec/60))+':'+z2(Math.floor(sec%60));
-function sessionMins(r){return 540+Math.floor(390*r.t/r.duration)}
+function sessionMins(r){return 540+Math.floor(390*(r.walk?(r.t%900)/900:r.t/r.duration))}
 function hud(r){
-  const dim='#a8c4e2',gain='#ff637a',loss='#65aeff',light='#f2f6ff';
-  const pnl=r.profit===0?light:r.profit>0?gain:loss;
-  const left=Math.max(0,Math.ceil(r.duration-r.t));
-  const price=quote(r.tiles[r.market].y),diff=price-70000,up=diff>=0;
-  const marketColor=diff===0?light:up?gain:loss;
-  rect(0,0,W,42,'#101a34');rect(0,42,W,18,'#081228');rect(0,41,W,1,'#334967');
-  for(const x of [157,272,375,459,536])rect(x,6,1,29,'#324665');
-  label('개미전자',10,11,10,light,'left');
-  label('KOSPI · 가상',149,11,8,dim,'right');
-  digits(price.toLocaleString('ko-KR'),10,28,2.25,marketColor,79);
-  label((diff===0?'':up?'▲ ':'▼ ')+Math.abs(diff/700).toFixed(2)+'%',148,28,9,marketColor,'right');
-  label('총자산',167,11,8,gold,'left');
-  label('원금 '+shortWon(r.principal),265,11,7.5,dim,'right');
-  digits(won(r.total),167,28,1.95,r.coinPulse>0?gold:light,98);
-  label('수익률',282,11,8,dim,'left');
-  label(signed(shortWon(r.profit),r.profit),367,11,8,pnl,'right');
-  digits(pct(r),282,28,1.9,pnl,84);
-  label(left<=10?'장 마감 임박':'남은 시간',417,10,8,left<=10?gold:dim);
-  digits(stampTime(left),417,28,2.2,left<=10?gain:light,74,'center');
-  label('체력',498,10,8,dim);
-  for(let i=0;i<3;i++)heart(466+i*22,18,2,i<r.hp);
-  label(r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO',10,51,9,white,'left');
-  const charge=r.fever?r.fever/7:r.combo/30;
-  for(let i=0;i<15;i++){
-    rect(73+5*i,47,4,7,'#2a3c53');
-    rect(73+5*i,47,Math.ceil(4*clamp(charge*15-i,0,1)),7,r.fever?gold:'#55e4dc');
-  }
-  label('×'+r.mult,170,51,10,gold);
+  const dim='#aac1dd',gain='#4bf6b6',loss='#ff6582',light='#ecf5ff';
+  const pnl=r.profit<0?loss:gain;
+  const current=r.tiles[r.market],price=quote(current.y),diff=price-70000;
+  const trend=diff<0?loss:gain;
+  const remaining=r.walk?r.t:Math.ceil(r.duration-r.t);
+  rect(0,0,W,45,'#0f1a2b');rect(0,45,W,17,'#0a1322');rect(0,44,W,1,'#2a3950');
+  for(const x of [116,238,354])rect(x,5,1,34,'#304059');
+  label('매매 수익률',10,8,8,dim,'left');
+  digits((r.roi===0?'+':'')+pct(r),10,23,2.15,pnl,99);
+  label(signed(shortWon(r.profit),r.profit),10,37,8,dim,'left');
+  label('계좌잔액',124,9,9,dim,'left');
+  label('원금 '+shortWon(r.principal),231,9,7.5,dim,'right');
+  digits(won(r.total),124,28,1.85,r.coinPulse>0?gold:light,106);
+  digits(stampTime(remaining),296,18,2.55,light,98,'center');
+  const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.chapter?(r.stage===3?'FINAL':'STAGE '+(r.stage+1)):'120초');
+  label(progress,296,36,8,gold);
+  label('개미전자  ·  가상',364,10,8,dim,'left');
+  label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right');
+  label(r.walk?'랜덤워크':r.chapter?stages[r.stage].name:'120초 도전',364,29,12,white,'left',2);
+  const wait=Math.ceil((r.walk?Math.min(r.nextEvent,r.nextVillain):r.nextEvent)-r.t);
+  const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
+  label(status,562,29,9,r.dangers.length?gold:dim,'right');
+  for(let i=0;i<3;i++)rect(7+i*14,49,12,8,i<r.hp?'#3ce5a5':'#384965');
   const ride=r.mount?.ride;
-  if(ride==='rocket'||ride==='carpet'){
-    label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',222,51,8,'#92e4ff');
-  }else{
-    label('점프',198,51,8,dim,'left');
+  if(ride==='rocket'||ride==='carpet')label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',77,53,8,'#b0e1ff');
+  else{
     const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air);
-    for(let i=0;i<2;i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
+    for(let i=0;i<2;i++)rect(54+i*8,49,6,8,i<jumps?'#b0e1ff':'#34405b');
+    label('점프',80,53,8,dim,'left');
   }
-  if(r.stalled>=1.25)label(r.chapter?'점프로 벽을 넘으세요':'소득 정지  ·  앞으로 이동',341,51,8,gain);
-  else if(r.mount){
-    const meta=rides[r.mount.ride];
-    label(meta.name+'  ·  '+meta.ability+'  '+r.mount.left.toFixed(1)+'s',335,51,8,gold);
-  }else label(r.chapter?(r.stage===3?'FINAL':'STAGE 0'+(r.stage+1))+'  '+stages[r.stage].name:r.event?'속보 진행 중':'다음 속보까지 '+Math.max(0,Math.ceil(r.nextEvent-r.t))+'초',335,51,9,r.chapter?stages[r.stage].tint:dim);
-  for(const [x,n,color] of [[438,5,'#ffde36'],[480,12,'#ff962c']]){
-    rect(x,50,8,2,color);label('MA'+n,x+11,51,8,dim,'left');
+  const o=quote(r.tiles[r.market-1].y);
+  const spread=Math.max(25,Math.round(Math.abs(current.move)*3));
+  const ticker='O '+o+'   H '+(Math.max(o,price)+spread)+'   L '+Math.max(1,Math.min(o,price)-spread)+'   C '+price;
+  label(ticker,111,53,fitText(ticker,8,215),current.move>=0?gain:loss,'left');
+  const info=r.stalled>=1.25?'전진 경고!':r.mount?rides[r.mount.ride].name+'  '+r.mount.left.toFixed(1)+'s':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
+  label(info,388,53,8,r.mount||r.fever?gold:white);
+  label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
+  for(const [x,n,color] of [[535,5,'#ffde36'],[579,12,'#ff962c']]){
+    rect(x,52,9,2,color);label('MA'+n,x+12,53,8,dim,'left');
   }
-  label('장중 '+stampTime(sessionMins(r)),628,51,9,'#92edcf','right');
-  rect(0,60,W,2,'#253449');rect(0,60,W*r.t/r.duration,2,gold);
+  rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
+  const cityTime=r.chapter?r.travelCity:r.t;
+  label(cityIndex(cityTime,18)?'NEW YORK  ·  월스트리트':'SEOUL  ·  남산타워',9,72,8,'#c3d6ea','left',2);
   if(r.chapter)chapterHud(r);
-  else if(r.t<3.5&&!r.event&&r.scroll<50&&r.p.ground)label('→ 달리기    ← 후진    SPACE 2단 점프',320,89,10,white,'center',3);
+  else if(r.t<3.5&&!r.event&&!r.dangers.length)label(r.walk?'무한 생존   ·   SPACE 점프   ↓ 숙이기':'→ 달리기    ← 후진    SPACE 2단 점프',320,89,10,white,'center',3);
   if(r.event)news(r.event);
 }
 function chapterHud(r){
