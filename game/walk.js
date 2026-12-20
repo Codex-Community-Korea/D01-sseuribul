@@ -34,7 +34,6 @@ class RandomWalk extends Run{
   }
   walkMove(i,prev){
     if(i<8)return 0;
-    if(this.nextVillain-this.t<1.4)return clamp(prev-254,-7,6);
     return this.marketMove(i,prev);
   }
   events(dt){
@@ -59,14 +58,15 @@ class RandomWalk extends Run{
     super.step(dt,keys);
     // Limit the capital exposed to compounding on very long runs.
     this.bank=Math.max(this.bank,this.total-5000000);
-    // Discard old quotes in whole periods of the 92-tile pickup cycle.
+    // Discard old quotes without resetting the active terrain pattern.
     // Shift world coordinates together so live objects keep their screen positions.
     if(this.scroll>=384*TILE){
       const n=276,dx=n*TILE;
       this.tiles.splice(0,n);this.market-=n;this.revealed-=n;
-      this.scroll-=dx;this.frontier-=dx;this.lastWall-=n;this.lastDrop-=n;
+      this.scroll-=dx;this.frontier-=dx;this.lastWall-=n;this.lastDrop-=n;this.arcEnd-=n;
       for(const d of this.dangers)if(d.world!=null)d.world-=dx;
       if(this.event?.stampX!=null)this.event.stampX-=dx;
+      if(this.impact?.scroll!=null)this.impact.scroll-=dx;
       if(this.jumpRing)this.jumpRing.x-=dx;
       for(const q of this.loot)q.x-=dx;
       for(const q of this.lifts)q.i-=n;

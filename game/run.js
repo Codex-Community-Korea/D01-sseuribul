@@ -3,10 +3,46 @@ const HORIZON=224;
 const W=640,H=360,TILE=32,START_SPEED=195,DURATION=120, STEP=1/120;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const range=(a,b)=>a+Math.random()*(b-a);
-// [minimum landing strip, up step, drop]. Distances are in candles, heights in world pixels.
-const terrain={
-  flat:[13,35,37],rise:[9,51,30],rally:[8,65,45],fall:[10,42,64],
-  crash:[9,53,88],rebound:[8,66,29],chop:[8,56,67]
+// Adjacent changes in candle heights. Short steps are walkable, larger steps require a jump.
+const slopes={
+  breakout:[-5,6,-4,34,6,7,4,-9,-6,-11,5],
+  staircase:[5,7,6,23,7,5,6,4,-8,-11,-5],
+  cliff:[-8,-14,-6,-22,-34,-13,5,7,48,5,-7,5,6],
+  valley:[-8,-12,-18,-27,-15,5,7,7,40,7,5,6],
+  doubleTop:[6,5,38,7,-7,-18,-16,-6,6,4,47,5,-13,-19],
+  doubleBottom:[-26,-21,6,7,7,-4,-14,-21,6,7,53,5,6],
+  pennant:[-17,6,7,-11,5,-6,6,4,56,6,-6,-5],
+  fakeout:[4,7,31,5,-8,-53,-17,-10,7,7,6,4],
+  squeeze:[-5,7,-9,6,-4,5,62,5,4,-9,-18],
+  waterfall:[-6,-16,-12,-36,-22,-8,4,-16,7,6,32,5,-6],
+  shelf:[-9,6,4,43,5,7,-8,6,5,4,27,7,-8,-7],
+  whipsaw:[-15,5,7,39,-6,-19,-28,6,4,-11,5,6,28,5,-7],
+  rally:[5,6,7,4,32,7,6,5,5,4,7,-7,-6],
+  rebound:[-23,-31,-18,5,7,6,57,7,6,5,7,-8],
+  flag:[-12,7,5,29,7,-7,-6,-8,4,5,7,6,43,4,6],
+  selloff:[-42,-12,4,-7,-21,-18,-6,4,5,33,6,-12]
+};
+const formations={
+  flat:['breakout','doubleTop','valley','pennant','whipsaw'],
+  rise:['staircase','flag','shelf','breakout','rally'],
+  rally:['rally','squeeze','flag','staircase','shelf'],
+  fall:['cliff','waterfall','fakeout','doubleBottom','valley'],
+  crash:['selloff','waterfall','cliff','fakeout','doubleBottom'],
+  rebound:['rebound','valley','squeeze','rally','flag'],
+  chop:['whipsaw','doubleTop','doubleBottom','fakeout','pennant']
+};
+const impulses={
+  stairs:[22,7,7,6,7,6,5,-8,-17,-21],
+  launch:[52,6,7,6,6,-5,-15,-19,-17],
+  chips:[34,6,-16,-22,-8,7,7,33,5,-14],
+  split:[-26,-12,6,7,38,5,-19,-23],
+  rates:[-18,-24,-12,-16,6,5,7,31],
+  cut:[30,7,7,-14,-12,-6,6,7],
+  wire:[-18,-24,5,6,7,29,5,-6],
+  crater:[-38,-18,6,7,7,6,34,5],
+  recoil:[-16,-14,-8,5,6,7,5,6],
+  feint:[27,7,6,4,-6,-7,-7,-7],
+  reversal:[-19,-32,-19,-7,5,6,6,42]
 };
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
@@ -29,12 +65,11 @@ class Run {
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
-  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,378)}
+  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*1.22+39,244,378)}
   fill(force=-1){
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
     const front=this.p.x+this.lookAhead;
-    const firstRide=this.walk?27:15;
     const last=Math.floor((this.scroll+front)/TILE);
     while(this.tiles.length<=Math.max(last,force)) {
       const i=this.tiles.length, prev=this.tiles.at(-1)?.y??254;
@@ -67,15 +102,18 @@ class Run {
       }
       const y=prev-move;
       const rate=i<8||move===0?0:Math.sign(move)*.22*(.004+Math.abs(move)*.00021+this.r()*.005);
-      this.tiles.push({y,move,rate,show:null,golden:this.event?.skill==='stairs'&&this.phase==='rise'});
-      if(this.chapter){this.stageLoot(i,y)}else if(i>=firstRide&&(i-firstRide)%92===0){
+      this.tiles.push({y,move,rate,profile:this.profile,show:null,golden:this.event?.skill==='stairs'&&this.phase==='rise'});
+      if(this.chapter)this.stageLoot(i,y);
+      else if(this.walk&&this.offerRide(i,y))continue;
+      else if(!this.walk&&i>=15&&(i-15)%92===0){
         const ride=Object.keys(rides)[this.rideNo++%4];
         this.loot.push({x:(i+.5)*TILE,y:y-23,type:'ride',ride});
-      }else if(i>=8&&(i%10<3||this.r()<.09)){
+      }else if(i>=8&&(!this.walk||i>this.arcEnd)&&(i%10<3||this.r()<.09)){
         const heart=this.hp<3&&this.t-this.lastAid>22&&this.r()<.26;
         if(heart)this.lastAid=this.t;
         this.loot.push({x:(i+.5)*TILE,y:y-(i%10===1?54:31),type:heart?'heart':'coin'});
       }
+      if(this.chapter||this.walk)this.traceCoins(i,move);
     }
     while(this.revealed<last){
       const b=this.tiles[++this.revealed];
@@ -132,7 +170,8 @@ class Run {
     if(this.t-h.meleeAt>=.38&&this.t-h.meleeAt<.46&&p.x-h.x<=33)this.hit('chaser');
   }
   board(ride){
-    this.mount={ride,left:7};
+    if(this.walk||this.chapter)this.nextRideAt=Math.max(this.nextRideAt,this.t+38);
+    this.mount={ride,left:this.chapter||this.walk?5.4:7,started:this.t};
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
     this.pop(this.p.x,this.p.y-74,rides[ride].name+' 무적!');
   }
@@ -148,9 +187,9 @@ class Run {
       return;
     }
     if(this.event?.skill==='salvo')this.event.failed=true;
-    const loss=kind==='beam'?.15:kind==='tax'?.09:0;
+    const loss=kind==='beam'?.15:kind==='tax'?.09:kind==='collapse'?.06:0;
     if(loss)this.total=Math.round(this.total*(1-loss));
-    if(kind!=='beam')this.hp--;
+    if(kind!=='beam'&&kind!=='collapse')this.hp--;
     p.safe=1.5; this.resetCombo(); this.flash=.2; this.shake=9; this.freeze=.08;
     this.shock={t:this.t,x:p.x,y:p.y-19,kind};
     this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',10,138);
@@ -256,6 +295,11 @@ class Run {
       }
       p.y=base.y;p.vy=0;p.ground=true;p.air=true;
     }else p.ground=false;
+    if(p.ground&&(base.cracked>this.t||base.wired>this.t)){
+      const fault=base.cracked>this.t;
+      base.wired=base.cracked=0;
+      this.hit(fault?'collapse':'wire');
+    }
     // Only intentional, first-time progress pays. A knockback consumes ground
     // without credit, so it cannot be cashed in later by walking back and forth.
     const position=this.scroll+p.x;
@@ -299,7 +343,7 @@ class Run {
       const delta=tile.y-old;
       for(const item of this.loot)if(Math.floor(item.x/TILE)===l.i)item.y+=delta;
       if(this.at(this.p.x)===tile&&this.p.ground)this.p.y+=delta;
-      for(let i=l.i;i<=l.i+1;i++){
+      for(let i=l.i;i<=l.i+1&&i<this.tiles.length;i++){
         const b=this.tiles[i];
         b.move=this.tiles[i-1].y-b.y;
         if(i>this.market)b.rate=Math.sign(b.move)*(.002+Math.abs(b.move)*.00009);
@@ -308,15 +352,17 @@ class Run {
     });
   }
   resetMarket(){
-    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
+    this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
+    this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
+    this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
     this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
-    this.phaseStep=0;this.marketCycle=0;
+    this.marketCycle=0;
   }
   changeMarket(name,seconds=9,force=false){
     if(this.fighting)return;
     if(this.phase===name&&!force)return;
-    this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;this.phaseStep=0;
+    this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;
     if(name==='flat')return;
     const up=['rise','rally','rebound'].includes(name);
     this.song=up?'up':'down';
@@ -335,7 +381,8 @@ class Run {
   }
   marketClock(){
     if(this.fighting){
-      this.phase='flat';this.song='down';return;
+      this.phase=['chop','fall','rise','chop'][Math.floor(this.local/8)%4];
+      this.song=this.phase==='rise'?'up':'down';return;
     }
     if(this.phase==='crash'&&this.t>=this.phaseUntil){
       this.changeMarket('rebound',4.5);return;
@@ -348,25 +395,87 @@ class Run {
     const phase=choices[k%choices.length];
     this.changeMarket(phase,phase==='crash'?5:8+k%5,true);
   }
+  // Protect only the contact beat. A wall must not force a jump into a high shot.
+  contactWindow(i){
+    const eta=(i*TILE-this.scroll-this.p.x)/this.cruise;
+    if(this.chapter&&this.beats.some(b=>Math.abs(b.at-this.local-eta)<.72))return true;
+    const upcoming=this.chapter?this.throws[0]-this.local:this.nextVillain-this.t;
+    if(Math.abs(upcoming+1.55-eta)<.65)return true;
+    if(this.dangers.some(d=>{
+      const time=d.kind==='plant'?d.delay+d.travel+.72:d.delay+(d.travel||0);
+      return Math.abs(time-d.age-eta)<.68;
+    }))return true;
+    // The tape is revealed more than a second ahead. Reserve the first volley
+    // even if the event portrait has not entered the screen yet.
+    const firstCue=this.nextEvent-this.t;
+    if(!this.event&&firstCue>=0&&Math.abs(firstCue+1.45-eta)<.57)return true;
+    const e=this.event;
+    if(e&&['fake','earbuds','phone','gpu','tax','beam'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
+    if(e?.skill==='laser'||e?.skill==='salvo'){
+      const a=e.age+eta;
+      return e.skill==='laser'?Math.abs(a-1.38)<.62||Math.abs(a-3.44)<.62:
+        Math.abs(a-1.51)<.62||Math.abs(a-2.82)<.72;
+    }
+    return false;
+  }
   marketMove(i,prev){
-    const [spacing,up,drop]=terrain[this.phase];
-    const n=this.phaseStep++,since=i-this.lastWall;
-    const precise=this.dangers.length||['salvo','laser','hammer','earbuds','fake'].includes(this.event?.skill)&&this.event.age<3.6;
-    if(precise)return clamp(prev-248,-6,5);
-    const distance=Math.max(spacing,Math.ceil(this.cruise*.84/TILE));
-    const down=this.phase==='crash'||this.phase==='fall';
-    // Reserve enough runway on both sides of each cliff, including at fever speed.
-    if((since>=distance||i===11)&&i-this.lastDrop>=3){
-      this.lastWall=i;this.wallCount++;
-      const height=i===11?34:this.wallCount%3===0?Math.min(68,up+14):up;
-      return Math.min(height,Math.max(31,prev-92));
+    if(!this.path.length||this.pathPhase!==this.phase){
+      const choices=formations[this.phase].filter(k=>!this.recent.includes(k));
+      this.profile=i===8?'breakout':choices[Math.floor(this.r()*choices.length)];
+      this.recent=[this.profile,...this.recent.slice(0,2)];
+      this.path=slopes[this.profile].slice();
+      this.pathPhase=this.phase;
     }
-    if(i>=14&&(since===Math.ceil(distance*.5)||down&&n===0&&since>2)&&i-this.lastDrop>3){
-      this.lastDrop=i;
-      return -clamp(drop+Math.round((243-prev)*.32),18,90);
+    let move=this.path.shift();
+    const approach=this.contactWindow(i);
+    const space=Math.max(6,Math.ceil(this.cruise*.91/TILE));
+    const since=i-this.lastWall;
+    // Avoid steep climbs when near the top and deep drops when near the bottom.
+    if(prev<162&&move>0)move=-Math.min(18,move+5);
+    if(prev>326&&move<0)move=6;
+    if(approach)move=clamp(move,-8,7);
+    if(since>=space+7&&prev>=169&&!approach&&this.phase!=='crash')move=32;
+    if(move>8){
+      if(since<space||i-this.lastDrop<3)return 7;
+      this.lastWall=i;
+      const level=this.chapter?this.stage:Math.min(3,Math.floor(this.t/100));
+      const power=i===11?34:move+Math.round(this.r()*10-6)+level*2;
+      return clamp(power,19,Math.min(66,prev-95));
     }
-    const bias=down?-4:this.phase==='flat'?0:this.phase==='chop'?-1:3;
-    return clamp(Math.round(Math.sin(i*.97)*7+(prev-248)*.105)+bias,-13,7);
+    if(move<-8&&since<=2)move=-7;
+    if(move<-14)this.lastDrop=i;
+    return clamp(move,prev-380,prev-96);
+  }
+  offerRide(i,y){
+    if(this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
+       this.fighting||this.tiles[i].move>8)return false;
+    if(this.chapter&&(this.local>163||this.throws.some(at=>[25,69].includes(at)&&at-this.local>0&&at-this.local<6)))return false;
+    const ride=this.walk?Object.keys(rides)[this.rideNo%4]:
+      this.stage===1&&this.rideNo%2?'limo':stages[this.stage].ride;
+    this.rideNo++;
+    this.nextRideAt=this.t+40+Math.floor(this.r()*9);
+    this.loot.push({x:(i+.5)*TILE,y:y-23,type:'ride',ride});
+    return true;
+  }
+  traceCoins(i,move){
+    if(this.fighting||this.local>=228)return;
+    if(i===this.arcEnd){
+      if(!this.loot.some(o=>Math.floor(o.x/TILE)===i))this.loot.push({x:(i+.5)*TILE,y:this.tiles[i].y-23,type:'coin'});
+      return;
+    }
+    const rise=move>8;
+    if(!rise&&move>-20)return;
+    const offsets=rise?[[-2,26],[-1,Math.min(80,move+22)],[0,36]]:[[0,34]];
+    const start=i+offsets[0][0];
+    this.arcEnd=i+1;
+    this.loot=this.loot.filter(o=>o.type!=='coin'||o.launch!=null||o.fallAt!=null||Math.floor(o.x/TILE)<start);
+    for(const [dx,height] of offsets){
+      const tile=this.tiles[i+dx];
+      if(!tile)continue;
+      const x=(i+dx+.5)*TILE;
+      if(x>this.scroll+this.p.x+24&&!this.loot.some(o=>Math.abs(o.x-x)<18))
+        this.loot.push({x,y:tile.y-height,type:'coin'});
+    }
   }
   // Break the next six candles in sequence. Compute the final landing heights
   // first so the exit is reachable even if a regular wall was already there.
@@ -389,11 +498,72 @@ class Run {
       this.lifts.push({i,start:b.y,amount:b.y-heights[j],age:-j*.05});
     }
     this.lastWall=first+6;
+    if(this.event?.skill==='hammer'||this.event?.skill==='stamp'){
+      this.tiles[first].cracked=this.t+1.12;
+      this.tiles[first+1].cracked=this.t+1.12;
+    }
     const hit=(first+.5)*TILE-this.scroll;
     this.impact={t:this.t,x:hit,y:base,scroll:this.scroll,hard:true,up:false,broken:true};
     this.freeze=Math.max(this.freeze,.068);this.shake=7;
     this.sound('crack');this.burst(hit,base,'#6ae5ff',23,164);
     this.burst(hit,base,'#ffcc68',14,116);
+  }
+  // A gesture changes the upcoming landing planes, price and pickups together.
+  // Heights are relative to the first untouched candle. Blend back into the live tape.
+  chartWave(shape,x=this.p.x+126){
+    const moves=impulses[shape];
+    const first=Math.max(this.market+1,Math.floor((this.scroll+x)/TILE));
+    const after=first+moves.length;
+    this.fill(after);
+    const start=this.tiles[first-1].y;
+    let y=start;
+    const targets=moves.map(step=>y=clamp(y-step,80,412));
+    // Smooth the join if another steep move was already queued there.
+    let next=this.tiles[after].y;
+    for(let j=targets.length-1;j>=0;j--){
+      const cap=j===targets.length-1?46:Math.max(8,moves[j+1]);
+      targets[j]=clamp(targets[j],next-74,next+cap);
+      next=targets[j];
+    }
+    if(shape==='recoil'){
+      // The second laser needs a walkable takeoff even at the seam of the wave.
+      let top=start;
+      for(let j=0;j<targets.length;j++)top=targets[j]=clamp(targets[j],top-7,top+8);
+      for(let i=after;i<this.tiles.length;i++){
+        const b=this.tiles[i],delta=clamp(b.y,top-7,top+8)-b.y;
+        if(!delta)break;
+        this.lifts.push({i,start:b.y,amount:-delta,age:0});
+        top=b.y+delta;
+      }
+    }
+    const up=targets[0]<start;
+    const tint=up?'#ffe264':'#6bfaff';
+    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=after);
+    for(let j=0;j<moves.length;j++){
+      const i=first+j,b=this.tiles[i];
+      if(b.show===null)b.show=this.t-.2;
+      b.kick=this.t+j*.04;b.bias=up?-1:1;b.tint=tint;b.glow=this.t+.88;
+      b.golden=shape==='stairs';
+      if(shape==='wire'&&j===1)b.wired=this.t+2.6;
+      this.lifts.push({i,start:b.y,amount:b.y-targets[j],age:-.035*j});
+    }
+    this.lastWall=Math.max(this.lastWall,after-1);
+    const hit=(first+.5)*TILE-this.scroll;
+    this.impact={t:this.t,x:hit,y:start,scroll:this.scroll,up,broken:!up,shape};
+    this.shake=Math.max(this.shake,up?3.5:5);this.freeze=Math.max(this.freeze,.034);
+    this.sound(up?'impact':'crack');this.burst(hit,start,tint,18,124);
+  }
+  // Direct hits also leave a mark on the chart behind the runner.
+  scorch(x,depth){
+    const first=Math.floor((this.scroll+x)/TILE);
+    for(let j=0;j<3;j++){
+      const i=first-j,b=this.tiles[i];
+      if(!b||i<1||i>=this.market)continue;
+      b.tint='#ff9741';b.glow=this.t+.65;
+      this.lifts=this.lifts.filter(l=>l.i!==i);
+      this.lifts.push({i,start:b.y,age:-.04*j,amount:-depth*(1-j*.28)});
+    }
+    this.burst(x,this.at(x).y,'#ff9134',10,110);
   }
   prepareNews(e){
     e.cues=new Set();
@@ -404,7 +574,7 @@ class Run {
     else if(e.id==='reunion')e.skill='peace';
     else if(e.id==='kospi'||e.id==='steps')e.skill='stairs';
     else if(e.id==='family')e.skill='chips';
-    else if(e.id==='mars')e.skill='mars';
+    else if(e.id==='mars'||e.cast==='mars'&&e.pattern==='bull')e.skill='mars';
     else if(e.id==='rates')e.skill='duel';
     // Use both sides of the stage. Leave the near side clear for bosses.
     const order=this.newsIndex++;
@@ -424,7 +594,7 @@ class Run {
     }
   }
   target(e,kind,delay){
-    this.dangers.push({kind,pattern:e.skill,source:e,x:this.p.x,age:0,delay,lock:delay-.76});
+    this.dangers.push({kind,pattern:e.skill,source:e,x:this.p.x+.76*this.p.vx,age:0,delay,lock:delay-.76});
     this.sound('alert');
   }
   playNews(dt){
@@ -454,12 +624,14 @@ class Run {
         reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
         cash:'rise',dividend:'flat',heart:'flat',salvo:'flat',laser:'flat',hammer:'flat',fake:'flat',earbuds:'flat'})[e.skill];
       if(phase)this.changeMarket(phase,8,true);
-      if(e.skill==='friends'){
-        this.magnetUntil=this.t+5;this.shieldUntil=this.t+5;
-        this.strike(this.p.x+155,45);
-      }
-      if(e.skill==='stairs'&&e.id==='steps')this.board('bull');
-      if(e.skill==='mars')this.board('rocket');
+      if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
+
+      if(['stairs','chips'].includes(e.skill))this.chartWave(e.skill);
+      if(['mars','bull','peace','friends'].includes(e.skill))this.chartWave('launch');
+      if(['duel','swing'].includes(e.skill))this.chartWave('split');
+      if(['reverse','fake'].includes(e.skill))this.chartWave('feint');
+      if(e.skill==='rates')this.chartWave(e.trend<0?'rates':'cut');
+      if(e.skill==='dip')this.chartWave('rates');
       if(e.skill==='heart'){
         this.hp=Math.min(3,this.hp+1);this.healedAt=this.t;this.sound('heal');
         this.pop(this.p.x,this.p.y-63,'하트 회복','#ff839d');
@@ -485,7 +657,13 @@ class Run {
       this.changeMarket('crash',5.4,true);
       this.fracture(this.p.x+132,90);
     }
-    if(e.skill==='reverse'&&cue(2.28)){
+    if(e.skill==='duel'&&cue(2.42))this.chartWave('chips');
+    if(e.skill==='gpu'&&cue(2.1))this.chartWave('chips');
+    if(e.skill==='phone'&&cue(2.14))this.chartWave('crater');
+    if(e.skill==='laser'&&cue(3.65))this.changeMarket('fall',5,true);
+    if(e.skill==='earbuds'&&cue(2.12))this.chartWave('wire');
+    if((e.skill==='reverse'||e.skill==='fake')&&cue(2.28)){
+      this.chartWave('reversal');
       this.changeMarket('fall',6,true);
     }
     if(e.skill==='salvo'){
@@ -624,7 +802,7 @@ class Run {
   updateShot(d,dt){
     const p=this.p;
     if(d.age<d.delay){
-      if(d.thrower&&this.chase.active){d.x=-15}
+      if(d.thrower&&d.thrower!=='falcon'&&this.chase.active){d.x=-15}
       return true;
     }
     if(!d.speed){
@@ -637,11 +815,17 @@ class Run {
     const pace=banker? .55+.9*clamp((d.age-d.delay)/d.travel,0,1):1;
     d.x+=d.dir*d.speed*pace*dt;
     const dx=(d.x-p.x)*d.dir;
+    if(d.mode==='dive'&&!d.impact&&dx>=-14){
+      d.impact=true;this.scorch(p.x-38,36);this.shake=3;this.sound('impact');
+    }
+    if(d.source?.skill==='salvo'&&!d.impact&&dx>=-14){
+      d.impact=true;this.scorch(p.x-42,48);
+      this.sound('impact');this.shake=4;
+    }
     const height=this.at(p.x).y-p.y;
     const dy=Math.abs(height-(d.high?53:0));
-    // A marked low ceiling is exclusive to the chapter. The original shot
-    // and mount hitboxes stay the same in both modes.
-    const overhead=d.slide&&Math.abs(dx)<18&&!(this.down&&p.ground);
+    // A high sweep clears a crouching player on a small descending step.
+    const overhead=d.slide&&Math.abs(dx)<18&&!(this.down&&(p.ground||height<8));
     if(overhead||Math.abs(dx)<(this.mount?39:18)&&dy<(d.high?27:24)){
       if(this.mount)this.smash(d);
       else if(!p.safe)this.hit('shot');
@@ -650,7 +834,7 @@ class Run {
     if(Math.abs(dx)<22&&dy<(d.high?39:42))d.close=true;
     if(dx>34){
       d.speed*=pace;
-      this.letPass(d);
+      if(d.object!=='earbuds')this.letPass(d);
       this.chain(d.close?3:1);this.sound('dodge');
       if(d.close)this.perfectAt=this.t;
       this.dodgeReward(d);
@@ -735,6 +919,8 @@ class Run {
         if(age<0)return true;
         if(!d.struck){
           d.struck=true;this.sound('laserFire');this.shake=3;
+          this.scorch(p.x-36,42);
+          this.chartWave('recoil',p.x+68);
           this.burst(p.x+48,this.at(p.x).y-12,'#ff386a',8,88);
         }
         if(!d.done&&this.at(p.x).y-p.y<23){
@@ -750,10 +936,7 @@ class Run {
         this.fracture(p.x+112,95);
         return false;
       }
-      if(d.lock!=null&&d.age<d.lock){
-        // Lock the rocket onto the predicted landing candle, then let it scroll.
-        d.x=p.x+(d.kind==='drop'?Math.min(276,this.speed*(d.delay-d.lock)):0);
-      }
+      if(d.lock!=null&&d.age<d.lock)d.x=p.x+clamp(p.vx,0,this.cruise)*(d.delay-d.lock);
       const a=d.age-d.delay, phone=d.kind==='phone';
       if(a<0)return true;
       if(!d.struck){
@@ -765,13 +948,13 @@ class Run {
         else{
           if(d.kind==='drop'){
             this.changeMarket('fall',6,true);
-            this.fracture(d.x,84);
-          }else this.strike(clamp(d.x+180,337,540),d.kind==='beam'?-62:-33);
+            this.fracture(Math.max(d.x,this.p.x+64),84);
+          }else this.chartWave(d.kind==='beam'?'rates':'crater',p.x+108);
         }
       }
       if(phone)d.x-=dt*d.speed;
       const dist=Math.abs(d.x-p.x);
-      const dy=phone?Math.abs(this.at(d.x).y-18-(p.y-17)):0;
+      const dy=phone?Math.abs(this.at(d.x).y-18-(p.y-17)):Math.max(0,this.at(d.x).y-p.y);
       const width=phone?(this.mount?39:17):26;
       if(!d.done&&dist<width&&dy<24){
         if(phone&&this.mount){this.smash(d);return false}
@@ -847,7 +1030,10 @@ class Run {
       if(o.launch&&this.t<o.launch+.32)return true;
       const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);
-      if(o.type==='ride'&&dx<25&&dy<45){this.board(o.ride);return false}
+      if(o.type==='ride'&&dx<25&&dy<45){
+        if(!this.mount)this.board(o.ride);
+        return false;
+      }
       if((dx<19&&dy<25)||(magnet&&dx<90&&dy<122)){
         if(o.type==='heart'){this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'하트 +1','#ff94ad')}
         else{

@@ -91,23 +91,21 @@ function titleLogo(t){
   label('MAKE ANTS GREAT AGAIN',320,95,13,white,'center',3);
 }
 function tickerWalk(t){
-  const heights=[286,286,280,275,286,291,287,269,269,274,284,294,286,277,270,278];
-  const top=i=>heights[(i%heights.length+heights.length)%heights.length];
-  const pos=t*1.45,offset=Math.floor(pos);
-  const x=68+Math.sin(t*.6)*(skin===1?10:21);
-  const u=pos+x/TILE,step=Math.floor(u),phase=u-step;
-  const hopping=top(step)-top(step+1)>7;
-  for(let j=-1;j<=21;j++){
-    const i=offset+j,xx=Math.round((i-pos)*TILE),y=top(i);
-    const h=Math.abs(y-top(i-1))+11;
-    candle(xx+1,y,29,h,y<top(i-1));
-    if(i%3===1&&i>step)coin(xx+15,y-19+Math.sin(t*4+i)*2,t,1,false,i);
+  // Anchor the runner to one contact line and drive the cycle from ground travel.
+  const distance=t*108,x=70,y=262;
+  const frame=Math.floor(distance/8)%12;
+  const feet=[[111,112,112,112,112,112,111,112,112,112,112,112],
+    [112,112,112,112,112,112,112,112,111,110,110,111],
+    [111,111,111,111,111,111,111,111,111,111,111,111]];
+  for(let j=0;j<=21;j++){
+    const xx=j*TILE-Math.round(distance%TILE),slot=Math.floor(distance/TILE)+j;
+    const up=(slot*7%11)<6;
+    rect(xx,y,TILE-1,11,up?'#ed3c61':'#267adc');
+    rect(xx,y,TILE-1,2,up?'#ffa6ad':'#90e5ff');
+    for(let k=0;k<3;k++)rect(xx+15-k,y+(up?4+k:8-k),2+2*k,2,up?'#a31445':'#124eac');
   }
-  const jump=hopping?clamp((phase-.14)/.86,0,1):0;
-  const f=hopping?jump:clamp((phase-.79)*5,0,1);
-  const feet=top(step)+(top(step+1)-top(step))*f-4*jump*(1-jump)*32;
-  const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'crouch':'run';
-  paintPlayer(x,Math.min(feet,282),{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},119);
+  const scale=skin===0?1:skin===1?1.23:1.30;
+  paintPlayer(x,y+(112-feet[skin][frame])*119*scale/128,{pose:'run',face:'normal',age:(frame+.01)*motions.run.ms/1000},119);
 }
 function title(t,best){
   const phase=t%18;
@@ -173,15 +171,10 @@ function chapterMenu(t,save){
   label(save?'♥'.repeat(save.hp)+'♡'.repeat(3-save.hp)+'   ·   저장 자산 '+won(save.total):'→ 누르면 전진   ·   ← 후진   ·   SPACE 점프   ·   ↓ 급강하',320,328,10,'#e5efff','center',3);
 }
 function notice(t){
-  city(t*4,t,30);rect(0,0,W,H,'#04091af2');
-  for(let x=20;x<620;x+=12){
-    rect(x,44,6,3,'#425576');rect(x,314,6,3,'#425576');
-  }
-  for(const x of [42,598])for(const y of [71,288])star(x,y,4,gold);
-  label('M A G A     /     시 작 전   안 내',320,77,11,gold);
-  label('이 게임의 인물과 대사, 시세는',320,118,15,white);
-  label('풍자를 위해 각색한 허구입니다.',320,143,15,white);
-  label('혹시라도 어떤 인물이 생각나신다면…',320,184,15,'#b5ceef');
-  label('우연의 일치입니다!',320,222,28,gold,'center',4);
-  arcadeButton(242,262,156,'메인으로');
+  rect(0,0,W,H,'#000');
+  label('이 게임의 인물과 대사, 시세는',320,118,13,'#eeeeef');
+  label('풍자를 위해 각색한 허구입니다.',320,142,13,'#eeeeef');
+  label('혹시라도 어떤 인물이 생각나신다면…',320,187,13,'#eeeeef');
+  label('우연의 일치입니다!',320,215,17,'#ffe5a0');
+  label('클릭 또는 Enter로 계속',320,292,10,'#adb1bc');
 }

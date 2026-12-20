@@ -8,17 +8,20 @@ for(let s=0;s<3;s++)for(const n of stageNews(s))assert.ok(EVENTS[n.id],String(n.
 const visitors=new Set();
 const saves=[],modes=new Set(),rides=new Set(),villains=new Set();
 const r=new ChapterRun(null,()=>{},s=>saves.push(s));
-let lastSpeed=0,hits=0;
+let lastSpeed=0,hits=0,rideSeconds=0,bossWalls=0,lastBoard=-100;
+const patterns=new Set();
 const pilot=r=>{
   const p=r.p;
   const shots=r.dangers.filter(d=>d.kind==='shot');
   const eta=d=>d.speed?(p.x-d.x)*d.dir/d.speed:d.delay-d.age+d.travel;
   const urgent=shots.find(d=>eta(d)>-.11&&eta(d)<.31);
   const low=shots.find(d=>!d.high&&eta(d)>0&&eta(d)<.24);
-  const wall=r.at(p.x+27).y<p.y-8||p.blocked;
+  const tile=r.at(p.x+27);
+  const wall=tile.y<p.y-8||p.blocked||tile.wired>r.t||tile.cracked>r.t;
+  const target=r.dangers.some(d=>d.lock!=null&&d.delay-d.age<.24&&d.delay>d.age);
   const eye=r.dangers.some(d=>d.kind==='eye'&&d.delay-d.age>0&&d.delay-d.age<.22);
   const trap=r.dangers.some(d=>d.kind==='plant'&&d.landed&&d.x>p.x&&d.x-p.x<r.cruise*.24);
-  if(p.ground&&(wall||low||eye||trap))r.jump();
+  if(p.ground&&(wall||low||eye||trap||target))r.jump();
   else if(!p.ground&&p.air&&p.vy>-45&&(wall||low||shots.some(d=>d.echo&&eta(d)>.08&&eta(d)<.4)))r.jump();
   return {right:true,hold:true,down:!!urgent?.slide};
 };
@@ -28,6 +31,16 @@ for(let k=0;k<112000&&!r.end;k++){
   r.step(STEP,keys);
   if(r.hp<hp){console.log('hit',r.t.toFixed(3),r.dangers.map(d=>d.object),r.lastHit);hits++}
   modes.add(r.stage);
+  const tile=r.at(r.p.x);
+  if(tile.profile)patterns.add(tile.profile);
+  if(r.stage===3&&tile.move>8&&!tile.counted){tile.counted=true;bossWalls++}
+  if(r.mount){
+    rideSeconds+=STEP;
+    if(r.mount.started!==lastBoard){
+      assert.ok(r.t-lastBoard>=38);
+      lastBoard=r.mount.started;
+    }
+  }
   if(r.dove)visitors.add('dove');
   if(r.chase.active)assert.equal(r.chase.actor,r.stageActor);
   if(r.mount){rides.add(r.mount.ride);lastSpeed=Math.max(lastSpeed,r.cruise)}
@@ -41,6 +54,10 @@ for(let k=0;k<112000&&!r.end;k++){
 }
 console.log('end',r.end,r.t,r.hp,r.perfect,r.total,r.counterNo,hits,lastSpeed,rides,villains);
 assert.equal(r.end,'clear');
+assert.ok(rideSeconds<90&&rideSeconds>10);
+assert.ok(bossWalls>10);
+assert.ok(patterns.size>=15);
+console.log('Patterns, final walls, mounted seconds',patterns.size,bossWalls,rideSeconds.toFixed(1));
 assert.equal(r.t,900);
 assert.equal(r.counterNo,13);
 assert.equal(modes.size,4);

@@ -8,16 +8,20 @@ const $=id=>{
   return elements.get(id);
 };
 const window={addEventListener:(name,fn)=>handlers[name]=fn};
-const context={window,document:{},$,Image:class{async decode(){}},HTMLButtonElement:class{},performance,
+const context={window,document:{},$,HTMLButtonElement:class{},performance,
   requestAnimationFrame(){},audio:{unlock(){},sfx(){}}};
 const code=['roster','run','chapter','walk','player','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
-const game=vm.runInNewContext(code+';({get keys(){return keys},get run(){return run},get state(){return state}})',context);
+const game=vm.runInNewContext(code.replace('\nloadPlayer();','')+';({get skin(){return skin},get keys(){return keys},get run(){return run},get state(){return state}})',context);
 const down=(code,repeat=false)=>handlers.keydown({code,repeat,preventDefault(){}});
 const up=code=>handlers.keyup({code});
 assert.equal(game.state,'notice');
 down('Enter');up('Enter');
 assert.equal(game.state,'title');
 assert.equal($('portrait').style.zIndex,'auto');
+for(const n of [2,3,1]){
+  down('Digit'+n);up('Digit'+n);
+  assert.equal(game.skin,n-1);
+}
 down('Enter');up('Enter');
 assert.equal(game.state,'chapters');
 down('Escape');up('Escape');
