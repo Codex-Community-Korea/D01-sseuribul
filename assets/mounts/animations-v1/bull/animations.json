@@ -1,0 +1,56 @@
+{
+  "id": "bull",
+  "name": "황소",
+  "width": 512,
+  "height": 320,
+  "columns": 8,
+  "rows": 1,
+  "logical_width": 128,
+  "logical_height": 80,
+  "pixel_scale": 4,
+  "anchor_coordinates": "frame pixels; origin top-left; x right; y down",
+  "animations": {
+    "move": {
+      "sheet": "move.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "황소 · 제자리 달리기",
+      "seat_anchor": [
+        [
+          228,
+          120
+        ],
+        [
+          228,
+          124
+        ],
+        [
+          228,
+          128
+        ],
+        [
+          228,
+          124
+        ],
+        [
+          228,
+          124
+        ],
+        [
+          228,
+          124
+        ],
+        [
+          228,
+          124
+        ],
+        [
+          228,
+          124
+        ]
+      ]
+    }
+  }
+}

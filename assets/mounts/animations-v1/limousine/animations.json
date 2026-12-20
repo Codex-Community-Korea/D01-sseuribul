@@ -1,0 +1,57 @@
+{
+  "id": "limousine",
+  "name": "리무진",
+  "width": 512,
+  "height": 320,
+  "columns": 8,
+  "rows": 1,
+  "logical_width": 128,
+  "logical_height": 80,
+  "pixel_scale": 4,
+  "anchor_coordinates": "frame pixels; origin top-left; x right; y down",
+  "animations": {
+    "move": {
+      "sheet": "move.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "리무진 · 기본 주행",
+      "seat_anchor": [
+        [
+          208,
+          108
+        ],
+        [
+          208,
+          120
+        ],
+        [
+          208,
+          124
+        ],
+        [
+          208,
+          120
+        ],
+        [
+          208,
+          120
+        ],
+        [
+          208,
+          112
+        ],
+        [
+          208,
+          112
+        ],
+        [
+          208,
+          112
+        ]
+      ],
+      "foreground": "foreground.png"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "carpet",
+  "name": "지폐 양탄자",
+  "width": 512,
+  "height": 320,
+  "columns": 8,
+  "rows": 1,
+  "logical_width": 128,
+  "logical_height": 80,
+  "pixel_scale": 4,
+  "anchor_coordinates": "frame pixels; origin top-left; x right; y down",
+  "animations": {
+    "move": {
+      "sheet": "move.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "지폐 양탄자 · 물결 비행",
+      "seat_anchor": [
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          204
+        ],
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          208
+        ],
+        [
+          256,
+          208
+        ]
+      ]
+    }
+  }
+}

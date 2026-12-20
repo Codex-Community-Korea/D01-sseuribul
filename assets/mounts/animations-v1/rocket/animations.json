@@ -1,0 +1,56 @@
+{
+  "id": "rocket",
+  "name": "로켓",
+  "width": 512,
+  "height": 320,
+  "columns": 8,
+  "rows": 1,
+  "logical_width": 128,
+  "logical_height": 80,
+  "pixel_scale": 4,
+  "anchor_coordinates": "frame pixels; origin top-left; x right; y down",
+  "animations": {
+    "move": {
+      "sheet": "move.png",
+      "row": 0,
+      "frames": 8,
+      "ms": 110,
+      "loop": true,
+      "label": "로켓 · 기본 추진",
+      "seat_anchor": [
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ],
+        [
+          280,
+          156
+        ]
+      ]
+    }
+  }
+}
