@@ -455,7 +455,7 @@ class Run {
     const firstCue=this.nextEvent-this.t;
     if(!this.event&&firstCue>=0&&Math.abs(firstCue+1.45-eta)<.57)return true;
     const e=this.event;
-    if(e&&['fake','earbuds','phone','gpu','tax','beam'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
+    if(e&&['fake','earbuds','phone','tax','beam','boomerang'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
     if(e?.skill==='hammer'&&e.bounces&&Math.abs(e.age+eta-1.55)<=e.bounces*1.05+.5)return true;
     if(e?.skill==='laser'||e?.skill==='salvo'){
       const a=e.age+eta;
@@ -632,17 +632,17 @@ class Run {
     const order=this.newsIndex++;
     e.left=order%2===1&&!(this.chapter&&this.local>=108);
     e.lower=order%3===2;
-    if(['laser','hammer','earbuds','salvo','gpu','fake','phone','stamp'].includes(e.skill))e.left=false;
+    if(['laser','hammer','earbuds','salvo','boomerang','gpu','fake','phone','stamp'].includes(e.skill))e.left=false;
     if(e.skill==='laser')e.duration=4.65;
-    e.good=['cash','heart','friends','peace','stairs','chips','mars','bull','dividend'].includes(e.skill)||e.skill==='rates'&&e.trend>=0;
+    e.good=['gpu','doubleCut','sundae','cash','heart','friends','peace','stairs','chips','mars','bull','dividend'].includes(e.skill)||e.skill==='rates'&&e.trend>=0;
     if(e.skill==='salvo')e.duration=5.25;
   }
   payLine(e,amount=5,type='cash'){
     for(let j=0;j<amount;j++){
-      const x=this.p.x+114+j*36;
+      const x=this.p.x+114+(j+(e.skill==='sundae'?1:0))*36;
       this.fill(Math.floor((this.scroll+x)/TILE));
       this.loot.push({x:this.scroll+x,y:this.at(x).y-26,type,launch:this.t+j*.045,
-        chip:e.skill==='chips'||e.skill==='gpu',fromLeft:e.skill==='chips'&&j%2===0});
+        prize:e.skill==='chips'?'chip':e.prize,fromLeft:e.skill==='chips'&&j%2===0});
     }
   }
   target(e,kind,delay){
@@ -663,6 +663,10 @@ class Run {
         this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,double:e.double,source:e});
       }
     }
+    if(e.skill==='boomerang'&&cue(.35)){
+      this.fire('rocket',false,e,false);
+      Object.assign(this.dangers.at(-1),{turnback:true,delay:1.04,travel:.72});
+    }
     if(e.skill==='earbuds'&&cue(.86)){
       this.fire('earbuds',false,e,false);
       Object.assign(this.dangers.at(-1),{x:405,delay:.26,travel:.83});
@@ -673,7 +677,7 @@ class Run {
     }
     if(cue(.48)){
       const phase=({friends:'rally',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
-        reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
+        reverse:'rise',doubleCut:'rise',sundae:'flat',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
         cash:'rise',dividend:'flat',heart:'flat',fake:'rise'})[e.skill];
       if(phase)this.changeMarket(phase,({stairs:7,chips:6,mars:6})[e.skill]??8,true);
       if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
@@ -683,15 +687,25 @@ class Run {
       if(['duel','swing'].includes(e.skill))this.chartWave('split');
       if(['reverse','fake'].includes(e.skill))this.chartWave('feint');
       if(e.skill==='rates')this.chartWave(e.trend<0?'rates':'cut');
+      if(e.skill==='doubleCut'){
+        e.firstCut=this.scroll+this.p.x+126;
+        this.chartWave('cut');
+      }
       if(e.skill==='dip')this.chartWave('rates');
+      if(e.skill==='sundae'){
+        const x=this.p.x+114,worldX=this.scroll+x;
+        this.fill(Math.floor(worldX/TILE));
+        this.loot=this.loot.filter(o=>!['coin','heart'].includes(o.type)||Math.abs(o.x-worldX)>21);
+        this.loot.push({type:'iceCream',x:worldX,y:this.at(x).y-23,launch:this.t,flight:.22});
+      }
       if(e.skill==='heart'){
         this.hp=Math.min(3,this.hp+1);this.healedAt=this.t;this.sound('heal');
         this.pop(this.p.x,this.p.y-63,'하트 회복','#ff839d');
       }
-      if(e.skill!=='friends'&&(e.good||['dip','reverse','gpu','fake'].includes(e.skill)))this.payLine(e,e.skill==='chips'?8:5);
+      if(e.skill!=='friends'&&(e.good||['dip','reverse','fake'].includes(e.skill)))this.payLine(e,e.skill==='chips'?8:5);
 
       if(['tax','beam'].includes(e.skill))this.target(e,e.skill,1.47);
-      if(e.skill==='fake'||e.skill==='gpu'||e.skill==='phone'){
+      if(e.skill==='fake'||e.skill==='phone'){
         const fake=e.skill==='fake';
         this.fire(fake?'falseGold':e.object,false,e,fake);
         Object.assign(this.dangers.at(-1),{slide:fake,travel:.74});
@@ -717,7 +731,11 @@ class Run {
     if(e.skill==='earbuds'&&cue(2.12)){
       this.changeMarket('fall',5,true);this.chartWave('wire');
     }
-    if((e.skill==='reverse'||e.skill==='fake')&&cue(2.28)){
+    if(e.skill==='doubleCut'&&cue(secondBeat)){
+      this.changeMarket('rise',6,true);
+      this.chartWave('cut',Math.max(this.p.x+126,e.firstCut+3*TILE-this.scroll));
+    }
+    if((e.skill==='reverse'||e.skill==='fake')&&cue(secondBeat)){
       this.changeMarket('fall',6,true);
       this.chartWave('reversal');
     }
@@ -876,7 +894,7 @@ class Run {
     if(d.mode==='dive'&&!d.impact&&dx>=-14){
       d.impact=true;this.scorch(p.x-38,36);this.shake=3;this.sound('impact');
     }
-    if(d.source?.skill==='salvo'&&!d.impact&&dx>=-14){
+    if((d.turnback||d.source?.skill==='salvo')&&!d.impact&&dx>=-14){
       d.impact=true;this.scorch(p.x-42,48);
       this.sound('impact');this.shake=4;
     }
@@ -934,7 +952,7 @@ class Run {
       if(!e.fired&&e.age>=(reward?.46:1.93)){
         e.fired=true;
         e.rear=e.kind==='phone'||(!this.chase.active&&this.r()<.55);
-        if(e.pattern!=='heart')this.fire(e.object,e.rear,e);
+        if(!['heart','gpu'].includes(e.pattern))this.fire(e.object,e.rear,e);
       }
       if(e.age>=.65+e.wave*1.18&&e.wave<(e.kind==='cash'?3:1)){
         e.wave++;
@@ -948,7 +966,7 @@ class Run {
           }
           this.sound('boost');
         }else if(e.kind==='phone'){
-          this.sound(e.pattern==='gpu'?'dash':'ring');
+          this.sound('ring');
           this.dangers.push({kind:e.kind,pattern:e.pattern,source:e,object:e.object,x:clamp(this.p.x+290,432,570),delay:.57,age:0,speed:198+this.speed*.32});
         }else{
           this.dangers.push({kind:e.kind,pattern:e.pattern,x:this.p.x,delay:1.05,age:0});
@@ -1009,7 +1027,6 @@ class Run {
         d.struck=true;
         if(phone){
           this.strike(d.x,52);
-          if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-72,type:'cash'});
         }
         // The fixed-height arcade simulation only deforms its local ledges.
         else if(!this.chapter&&!this.walk)this.strike(p.x+108,-40);
@@ -1099,7 +1116,7 @@ class Run {
       const x=o.x-this.scroll;
       if(!input&&!keys.hold&&!keys.down&&this.stalled>0)return x>-24;
       if(o.fallAt!=null&&this.t-o.fallAt<.32)return true;
-      if(o.launch&&this.t<o.launch+.32)return true;
+      if(o.launch&&this.t<o.launch+(o.flight??.32))return true;
       const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);
       if(o.type==='ride'&&dx<25&&dy<45){
@@ -1107,9 +1124,14 @@ class Run {
         return false;
       }
       if((dx<19&&dy<25)||(magnet&&dx<90&&dy<122)){
-        if(o.type==='heart'){this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'하트 +1','#ff94ad')}
+        if(o.type==='heart'||o.type==='iceCream'){
+          const full=this.hp>=3;
+          this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');
+          this.pop(x,o.y,full?'체력 가득':'하트 +1','#ff94ad');
+          this.burst(x,o.y,'#ff839d',8,70);
+        }
         else{
-          this.pull.push({x,slot:Math.floor(o.x/TILE),y:o.y,t:this.t,cash:o.type==='cash',chip:o.chip});
+          this.pull.push({x,slot:Math.floor(o.x/TILE),y:o.y,t:this.t,cash:o.type==='cash',prize:o.prize});
           this.addCash(o.type==='cash'?300000:100000);this.chain();this.sound('coin',this.combo);
           this.coinPulse=.15;
           // Merge consecutive pickups rather than stacking text over the next jump.
@@ -1119,7 +1141,6 @@ class Run {
           toast.text='+'+toast.pickup+'만';toast.life=.64;
           toast.x=p.x-16;toast.y=p.y-50;toast.vx=-43;
         }
-        if(o.type==='heart')this.burst(x,o.y,'#ff839d',8,70);
         return false;
       }
       return x>-24;

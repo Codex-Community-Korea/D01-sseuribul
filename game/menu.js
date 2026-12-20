@@ -16,10 +16,13 @@ function showPortrait(e,x,y,size,left=false){
     portrait.dataset.id=e.id;
     portrait.src=e.portrait;portrait.alt='';
   }
-  const pose=[x,y,size,left].join('/');
+  // The rocket in the upper corner becomes a live shot at launch.
+  const detached=e.skill==='boomerang'&&e.age>=.35;
+  const pose=[x,y,size,left,detached].join('/');
   if(portrait.dataset.pose!==pose){
     portrait.dataset.pose=pose;
     Object.assign(portrait.style,{left:x/W*100+'%',top:y/H*100+'%',width:size/W*100+'%',height:size/H*100+'%',
+      clipPath:detached?'polygon(0 0,67% 0,67% 27%,100% 27%,100% 100%,0 100%)':'none',
       transform:left?'scaleX(-1)':'none',filter:'drop-shadow(0 3px 0 #050d21a0)'});
   }
   portrait.hidden=false;

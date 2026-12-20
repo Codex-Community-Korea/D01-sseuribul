@@ -33,7 +33,14 @@ function digits(value,x,y,size,color,width,align='left'){
 function news(e,r){
   const reply=e.age<e.replyUntil,bonus=!reply&&e.age<e.bonusUntil;
   const good=reply||bonus||(e.good??(e.kind==='bull'||e.kind==='cash'));
-  const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
+  const second=e.age>=(e.beat??secondBeat);
+  const reward=e.reward||(e.skill==='boomerang'?'용케 피했구만, 동무!':'이걸 피하네? 배당금 받아요!');
+  const str=reply?e.reply:bonus?reward:second?e.followUp||e.title:e.lead||e.title;
+  const headline=e.headline||(e.skill==='doubleCut'?(second?'호재 · 2차 인하':'호재 · 1차 인하'):
+    e.skill==='friends'?'호재 · 깐부 회동':e.skill==='earbuds'?'악재 · 이어폰을 뛰어넘기':
+    e.skill==='sundae'?'호재 · 먹으면 하트 +1':e.id==='dividend'?'호재 · 게임 배당':
+    e.skill==='laser'?'악재 · 빔마다 점프':e.skill==='fake'?'악재 · 가짜 금화 밑으로 숙이기':
+    e.skill==='boomerang'?'악재 · 돌아오는 로켓':good?'호재':'악재');
   const color=good?'#d43650':'#2365bf';
   const pose=castPose(e,r),w=pose.left?191:202;
   const x=pose.left?6:587-w;
@@ -42,8 +49,17 @@ function news(e,r){
   box(x-2,y-2,w+4,41,'#070d1d',2);
   rect(x,y,w,37,'#fffef4');rect(x,y,w,13,color);
   for(let i=0;i<6;i++)rect(x+w/2-6+i,y+37+i,12-i*2,1,'#fffef4');
-  label(reply?'반격':bonus?'회피':good?'호재':'악재',x+w/2,y+7,9,'#fff','center',1);
-  label(str,x+w/2,y+25,11,'#10182a','center',0,w-10);
+  label(reply?'반격':bonus?'회피':headline,x+w/2,y+7,9,'#fff','center',1);
+  if(e.skill==='duel'){
+    // Keep both lines visible. Match the speakers even when the portrait is mirrored.
+    const active=e.age<2.42?0:1;
+    const center=clamp(pose.x+pose.size/2,x+78,x+w-78);
+    e.title.split(' ').forEach((line,i)=>{
+      const cx=center+(i===Number(pose.left)?-39:39);
+      if(i===active)box(cx-37,y+15,74,20,color);
+      label(line,cx,y+25,11,i===active?'#fff':'#263556');
+    });
+  }else label(str,x+w/2,y+25,11,'#10182a','center',0,w-10);
   c.restore();c=prev;
 }
 const z2=n=>String(n).padStart(2,'0');

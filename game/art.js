@@ -165,6 +165,18 @@ function coin(x,y,t,s=1,cash=false,slot=0){
   if(Math.sin(t*4+x*.07)>.42)star(-w,-6,3);
   c.restore();
 }
+const conePixels=[
+  '...ooo.ooo...','..owrrorero..','..orrrrrrro..','...orrrrro...',
+  '..oworrrowo..','.owwworowwwo.','owwppwowwpwwo','owpppppppppwo',
+  'oppwwpppwwppo','.oooyoooyooo.','...oybybyo...','...obybybo...',
+  '....oybyo....','....obybo....','.....oyo.....','......o......'
+];
+const coneColors={o:'#391c37',w:'#fffde3',p:'#ff9dbb',r:'#fa3159',e:'#ff7d8a',y:'#ffd976',b:'#c86c24'};
+function iceCream(x,y){
+  const prev=c;c=type;
+  sprite(conePixels,coneColors,x-13,y-16,2);
+  c=prev;
+}
 function heart(x,y,s=1,on=true){
   sprite(['.ooo.ooo.','orrrorrro','owrrrrrro','orrrrrrro','.orrrrro.','..orrro..','...oro...','....o....'],{o:ink,r:on?'#ff3e59':'#4e5074',w:on?'#fff5da':'#4e5074'},x,y,s);
 }
@@ -336,7 +348,7 @@ function drawAttraction(r,py){
     const x=f.x+(r.p.x-f.x)*k+lift*8;
     const y=(f.y-r.cam)*(1-k)+(py-(r.mount?41:18))*k-lift*17;
     rect(x+3,y-4,2,2,white);rect(x-5,y+4,2,2,gold);
-    if(f.chip){c.save();c.translate(x,y);c.scale(s*.7,s*.7);projectile('chip',0,0);c.restore()}
+    if(f.prize){c.save();c.translate(x,y);c.scale(s*.7,s*.7);projectile(f.prize,0,0);c.restore()}
     else coin(x,y,r.t,s,f.cash,f.slot);
   }
 }
@@ -503,7 +515,7 @@ function hazard(d,r){
         rect(x-3,y-33,6,35,'#bb7037');box(x-18,y-4,36,19,ink);rect(x-16,y,32,11,'#718caf');
         rect(x-15,y,30,2,white);return;
       }
-      disc(x,y,15,ink);disc(x,y,12,'#9e2545');label('세금',x,y,9);
+      disc(x,y,15,ink);disc(x,y,12,'#9e2545');label(d.source?.fine?'딱지':'세금',x,y,9);
     }
   }else{
     const y=surface(r,r.at(x));
@@ -591,7 +603,7 @@ function drawRun(r,t,endAge){
   back.restore();c=front;
   for(const o of r.loot){
     const x=o.x-r.scroll,tile=r.at(x),ground=tile.y;
-    if(o.fallAt==null&&o.type!=='cash'&&reveal(tile,t)<.35)continue;
+    if(o.fallAt==null&&o.type!=='cash'&&o.type!=='iceCream'&&reveal(tile,t)<.35)continue;
     const y=(reveal(tile,t)?surface(r,tile):HORIZON)+(o.y-ground)+Math.sin(t*6+x*.02)*2;
     if(o.fallAt!=null&&t-o.fallAt<.32){
       const q=(t-o.fallAt)/.32;
@@ -600,15 +612,33 @@ function drawRun(r,t,endAge){
       continue;
     }
     if(o.type==='ride'){ridePickup(o.ride,x,y,t);continue}
+    if(o.type==='iceCream'){
+      const u=clamp((t-o.launch)/o.flight,0,1);
+      if(u<1&&r.event){
+        const pose=castPose(r.event,r),sx=pose.x+pose.size*(pose.left ? .18 : .82),sy=pose.y+pose.size*.42;
+        iceCream(sx+(x-sx)*u,sy+(y-sy)*u-156*u*(1-u));
+      }else iceCream(x,y);
+      continue;
+    }
     if(o.launch&&t<o.launch+.32){
       const h=(t-o.launch)/.32;
-      const from=o.fromLeft||r.event&&castPose(r.event,r).left?48:484;
       if(h>=0){
-        const xx=from+(x-from)*h,yy=121+(y-121)*h-208*h*(1-h);
-        if(o.chip)projectile('chip',xx,yy,1,h*6.28);else coin(xx,yy,t,1.3,true);
+        const pose=r.event&&castPose(r.event,r);
+        if(o.prize&&pose){
+          const hand=o.prize==='wafer' ? .2 : o.prize==='card' ? .27 : o.fromLeft||!r.event.duo ? .3 : .7;
+          const sx=pose.x+pose.size*(pose.left?1-hand:hand),sy=pose.y+pose.size*.58;
+          const prev=c;c=type;
+          const xx=sx+(x-sx)*h,yy=sy+(y-sy)*h-144*h*(1-h);
+          if(o.prize==='card'&&h<.36)coin(xx,yy,t,1.2,true);
+          else projectile(o.prize,xx,yy,1,h*Math.PI*2);
+          c=prev;
+        }else{
+          const from=o.fromLeft||pose?.left?48:484;
+          coin(from+(x-from)*h,121+(y-121)*h-208*h*(1-h),t,1.3,true);
+        }
       }
     }else if(o.type==='heart')heart(x-9,y-8,2);
-    else if(o.chip)projectile('chip',x,y);
+    else if(o.prize)projectile(o.prize,x,y);
     else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash',Math.floor(o.x/TILE));
   }
   drawMarketImpact(r,t);
@@ -785,7 +815,7 @@ function projectile(kind,x,y,dir=1,angle=0){
     rect(-2,-16,4,32,'#bafaff');rect(-9,-11,18,22,ink);rect(-7,-9,14,18,'#1786ff');rect(-7,-9,14,3,'#65f5ff');
   }else if(kind==='falseGold'){
     for(const off of [-15,0,15]){
-      disc(off,0,9,'#bc5aff');disc(off,0,7,gold);
+      disc(off,0,10,ink);disc(off,0,9,'#ff2246');disc(off,0,6,gold);
       line(off-4,-4,off+3,3,ink,2);line(off-4,3,off+3,-4,ink,2);
     }
   }else if(kind==='scythe'){
@@ -805,7 +835,17 @@ function projectile(kind,x,y,dir=1,angle=0){
     box(-10,-9,19,18,ink);rect(-8,-6,14,12,white);
     for(let i=0;i<8;i++)rect(5+i,i-8,2,16-2*i,'#ff4259');
     disc(0,0,4,'#234071');disc(0,0,2,'#69eeff');
+  }else if(kind==='wafer'){
+    disc(0,0,12,ink);disc(0,0,11,gold);disc(0,0,9,'#8973e6');
+    for(let i=-6;i<=6;i+=4)for(let j=-6;j<=6;j+=4){
+      if(i*i+j*j<=50)rect(i-1,j-1,3,3,i+j<0?'#bcfaff':'#dab0ff');
+    }
+    star(-7,-7,3,white);
   }else if(kind==='chip'){
+    box(-11,-11,22,22,ink);box(-10,-10,20,20,gold);
+    for(let i=-6;i<=6;i+=4){rect(i,-12,2,24,gold);rect(-12,i,24,2,gold)}
+    rect(-8,-8,16,16,'#136852');rect(-5,-5,10,10,'#72f4c2');rect(-4,-4,6,2,white);
+  }else if(kind==='card'){
     for(let i=-10;i<=10;i+=5)rect(i,-11,3,22,gold);
     box(-15,-10,30,20,ink);rect(-13,-8,26,16,'#69c530');rect(-10,-6,20,12,'#135547');
     for(const dx of [-5,5]){disc(dx,0,5,ink);disc(dx,0,3,'#90c4cd');disc(dx,0,1,ink)}
@@ -849,10 +889,21 @@ function incoming(d,r){
       c.restore();
     }
     if(d.source){
-      const pose=castPose(d.source,r),sx=pose.x+pose.size*.33,sy=pose.y+pose.size*.68;
+      const pose=castPose(d.source,r);
+      const sx=pose.x+pose.size*(d.turnback ? .78 : d.object==='phone' ? .25 : d.object==='earbuds' ? .76 : .33);
+      const sy=pose.y+pose.size*(d.turnback ? .14 : d.object==='phone' ? .51 : .68);
       const prev=c;c=type;
       for(let j=4;j>=0;j--){
         const u=Math.max(0,f-j*.046);
+        if(d.turnback){
+          // Turn at the right edge and meet the horizontal collision lane tangent to it.
+          const a=1-u,bend=592,top=Math.max(117,sy-38);
+          const xx=a*a*a*sx+3*a*u*bend+u*u*u*edge;
+          const yy=a*a*a*sy+3*a*a*u*top+u*u*(3-2*u)*y;
+          const angle=Math.atan2(a*a*(top-sy)+2*a*u*(y-top),a*a*(bend-sx)+u*u*(edge-bend));
+          if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,angle);
+          continue;
+        }
         const xx=sx+(edge-sx)*u,yy=sy+(y-sy)*u-155*u*(1-u);
         if(j)rect(xx,yy,3,3,gold);else projectile(d.object,xx,yy,1,u*6.28);
       }

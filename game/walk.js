@@ -49,7 +49,7 @@ class RandomWalk extends Run{
       e.duration=4.65+(e.volleys-2)*2.06;
     }
     if(e.skill==='salvo'){
-      e.rockets=3+Math.floor(lv/2);
+      e.rockets=e.id==='toys'?3:3+Math.floor(lv/2);
       e.duration=5.25+(e.rockets-3)*1.31;
     }
     if(e.skill==='hammer'){

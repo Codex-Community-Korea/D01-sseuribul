@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const {parseGIF,decompressFrames}=require('gifuct-js');
 const {GIFEncoder,quantize,applyPalette}=require('gifenc');
 const sources=require('./portrait-sources.json');
+const expression=require('./portrait-expressions.cjs');
 process.chdir(__dirname+'/..');
 const dir='assets/playable/portraits';
 fs.mkdirSync(dir,{recursive:true});
@@ -26,7 +27,7 @@ function sample(pixels,w,h,W,H){
   }
   return out;
 }
-function pack(path){
+function pack(path,key){
   const src=parseGIF(fs.readFileSync(path)),{width:w,height:h}=src.lsd;
   const scale=Math.min(1,(path.includes(' & ')?122:96)/Math.max(w,h));
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
@@ -38,7 +39,9 @@ function pack(path){
       const k=(j*width+i)*4;
       if(f.patch[k+3])canvas.set(f.patch.subarray(k,k+4),((j+top)*w+left+i)*4);
     }
-    frames.push({rgba:sample(canvas,w,h,W,H),delay:f.delay});
+    const rgba=sample(canvas,w,h,W,H);
+    expression(key,frames.length,rgba,W);
+    frames.push({rgba,delay:f.delay});
     if(saved)canvas.set(saved);
     else if(f.disposalType===2)for(let j=top;j<top+height;j++)
       canvas.fill(0,(j*w+left)*4,(j*w+left+width)*4);
@@ -56,5 +59,5 @@ function pack(path){
   gif.finish();
   return gif.bytes();
 }
-for(const [key,path] of Object.entries(sources))fs.writeFileSync(dir+'/'+key+'.gif',pack(path));
+for(const [key,path] of Object.entries(sources))fs.writeFileSync(dir+'/'+key+'.gif',pack(path,key));
 console.log(Object.keys(sources).length,'portraits packed');

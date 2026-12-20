@@ -17,6 +17,23 @@ const frames=(r,n,keys={})=>{
   }
 };
 for(const [id,event] of Object.entries(EVENTS))assert.equal(event.id,id,'preview GIF cache key');
+// A positive headline cannot be the source of a damaging object.
+for(const spec of Object.values(EVENTS)){
+  const r=make();r.pursue=()=>{};r.beginEvent(spec.id);
+  const e=r.event;
+  if(e.good){
+    for(let i=0;i<Math.ceil(e.duration/STEP);i++){
+      r.step(STEP,{});
+      assert.ok(!r.dangers.some(d=>d.source===e),spec.title);
+    }
+    if(e.prize)assert.equal(r.loot.filter(o=>o.prize===e.prize&&o.type==='cash').length,5);
+  }
+  if(e.cast==='rates'&&e.trend<0){
+    assert.equal(e.good,false);frames(r,95);
+    assert.equal(r.phase,'fall');assert.equal(r.impact.up,false);
+    assert.ok(!r.loot.some(o=>o.launch));
+  }
+}
 const dove=make();dove.releaseDove();dove.pursue=()=>{};
 frames(dove,310);
 assert.ok(!dove.dove&&!dove.dangers.length);
@@ -76,7 +93,7 @@ for(const actor of ['bear','pig','reaper']){
   for(let j=0;j<4;j++){r.dangers=[];r.villainAttack(actor);modes.add(r.dangers[0].mode)}
   assert.equal(modes.size,4);
 }
-for(const [id,shape] of [['steps','stairs'],['mars','launch'],['family','chips'],['cut','feint'],['데이터를 더 보겠습니다','rates']]){
+for(const [id,shape] of [['steps','stairs'],['mars','launch'],['family','chips'],['cut','cut'],['flipOrder','feint'],['데이터를 더 보겠습니다','rates']]){
   const r=make();
   const before=r.tiles.map(b=>b.y);
   r.beginEvent(id);
@@ -111,6 +128,7 @@ for(let level=1;level<=5;level++){
     for(const d of volley.dangers)if(d.object==='rocket'||d.kind==='drop')missiles.add(d);
   }
   assert.equal(missiles.size,3+Math.floor(level/2));
+  assert.equal(atLevel('toys').event.rockets,3);
   assert.equal(volley.phase,'crash');
   const bounce=atLevel('오함마 들기');
   let hits=0;
@@ -131,6 +149,35 @@ for(const run of [new RandomWalk(()=>.45),new ChapterRun(null,()=>{},()=>{})]){
 }
 const food=make();food.hp=1;food.beginEvent('naeng');frames(food,72);
 assert.equal(food.hp,2);
-const flip=make();flip.beginEvent('cut');frames(flip,90);
+const flip=make();flip.beginEvent('flipOrder');frames(flip,90);
 assert.equal(flip.phase,'rise');frames(flip,210);assert.equal(flip.phase,'fall');
+const cut=make();cut.beginEvent('cut');frames(cut,90);
+assert.ok(cut.event.good&&cut.impact.up);
+const firstCut=cut.impact;
+frames(cut,210);
+assert.equal(cut.phase,'rise');
+assert.ok(cut.impact.up&&cut.impact.t>firstCut.t&&cut.impact.x>firstCut.x);
+for(const hp of [1,2,3]){
+  const ice=make();ice.hp=hp;ice.beginEvent('ice');frames(ice,100);
+  assert.equal(ice.hp,hp);
+  const cone=ice.loot.find(o=>o.type==='iceCream');
+  assert.ok(cone&&!ice.loot.some(o=>o.type==='heart'));
+  frames(ice,76,{right:true});
+  assert.equal(ice.hp,Math.min(hp+1,3));
+  assert.ok(!ice.loot.includes(cone));
+}
+for(const action of ['hit','jump','ride']){
+  const r=make();r.pursue=()=>{};r.beginEvent('myRocket');
+  frames(r,100);
+  const shot=r.dangers.find(d=>d.turnback);
+  assert.ok(shot&&shot.object==='rocket'&&!shot.speed);
+  frames(r,125);
+  assert.ok(shot.speed>0&&shot.x<405);
+  if(action==='jump')r.jump();
+  if(action==='ride')r.board('bull');
+  frames(r,52,{hold:true});
+  assert.equal(r.hp,action==='hit'?2:3);
+  if(action==='jump')assert.ok(r.event.rewarded);
+  if(action==='ride')assert.equal(r.returnShot?.object,'rocket');
+}
 console.log('Market moves, cast effects, coin settlement and camera checks passed');
