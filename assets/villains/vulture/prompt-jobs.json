@@ -1,0 +1,30 @@
+[
+  {
+    "id": "money_drop",
+    "title": "돈가방 떨어뜨리기",
+    "durations": [
+      140,
+      120,
+      140,
+      80,
+      100,
+      220
+    ],
+    "eventFrame": 3,
+    "prompt": "Use case: stylized-concept. Produce a GAME ANIMATION SPRITE SHEET of the VULTURE CHAIRMAN from the input reference. The input is a LOCKED CHARACTER DESIGN reference, not an edit target and not a static cutout to move. Exactly preserve bald wrinkled pale pink scalp with sparse hairs, long hooked golden beak, sly white eyes under angry eyebrows, cream feather neck ruff, dark navy frayed waistcoat with gold buttons, burgundy tie, chestnut brown feathered wings and golden talons. Anatomically one head, TWO feathered wings, TWO bird feet, no human arms or extra limbs. Match thick charcoal outline, chunky stepped pixel clusters, limited discrete shadow bands and humorous menace. MANDATORY LAYOUT: landscape canvas 1536x1024, EXACTLY 3 columns and 2 rows, SIX equal 512x512 square cells. Each cell contains ONE complete full-body pose. Read chronologically left-to-right then next row. Same scale and side-view with slight three-quarter face throughout, facing RIGHT. Root stays centered near local(256,270), slight natural vertical motion only. Each bird silhouette including ALL wing tips, talons, tail, tie and any prop fits well inside its cell with at least 40 pixels clear margin to every edge. Compact wings as needed, never overlap adjacent cells. Draw at virtual chunky pixel scale about128x128 per cell then enlarged, no blurry gradient or detailed painting. Six genuinely different articulated poses with coherent shoulder, wing, toe and neck motion. Genuine transparent alpha background, empty transparent gaps, no floor, chart, backdrop, atmospheric glow, labels, numbers, panel lines, borders, contact shadows, logos, additional characters or alternate designs. ACTION: Six-frame airborne MONEY BAG DROP attack, one-shot windup, release, recovery. One ochre money sack with a single dollar mark is carried in the bird's near talons. Wings are busy flying, never holding objects. 1 Hover with raised near wing and far wing partly out, one foot gripping tied sack neck below belly. 2 Flap wings down and pull sack-bearing foot up toward belly, weight anticipation. 3 Flap wings back up and extend sack-bearing leg downward, toes still tightly clutch sack. 4 OPEN TOES release sack, small clear gap below talons; ONE sack visible falling directly downward below body but still completely inside cell, all tips safely padded. 5 Released bag is now out of scene, talons empty and curled, wings beat outward. 6 Return to forward hover with empty talons, original snide expression. Body hovers in place, sack moves relative to bird naturally. No duplicate money bags, no bombs, no feathers or coins emitted."
+  },
+  {
+    "id": "talon_dive",
+    "title": "발톱 급강하",
+    "durations": [
+      140,
+      120,
+      100,
+      80,
+      100,
+      240
+    ],
+    "eventFrame": 3,
+    "prompt": "Use case: stylized-concept. Produce a GAME ANIMATION SPRITE SHEET of the VULTURE CHAIRMAN from the input reference. The input is a LOCKED CHARACTER DESIGN reference, not an edit target and not a static cutout to move. Exactly preserve bald wrinkled pale pink scalp with sparse hairs, long hooked golden beak, sly white eyes under angry eyebrows, cream feather neck ruff, dark navy frayed waistcoat with gold buttons, burgundy tie, chestnut brown feathered wings and golden talons. Anatomically one head, TWO feathered wings, TWO bird feet, no human arms or extra limbs. Match thick charcoal outline, chunky stepped pixel clusters, limited discrete shadow bands and humorous menace. MANDATORY LAYOUT: landscape canvas 1536x1024, EXACTLY 3 columns and 2 rows, SIX equal 512x512 square cells. Each cell contains ONE complete full-body pose. Read chronologically left-to-right then next row. Same scale and side-view with slight three-quarter face throughout, facing RIGHT. Root stays centered near local(256,270), slight natural vertical motion only. Each bird silhouette including ALL wing tips, talons, tail, tie and any prop fits well inside its cell with at least 40 pixels clear margin to every edge. Compact wings as needed, never overlap adjacent cells. Draw at virtual chunky pixel scale about128x128 per cell then enlarged, no blurry gradient or detailed painting. Six genuinely different articulated poses with coherent shoulder, wing, toe and neck motion. Genuine transparent alpha background, empty transparent gaps, no floor, chart, backdrop, atmospheric glow, labels, numbers, panel lines, borders, contact shadows, logos, additional characters or alternate designs. ACTION: Six-frame TALON DIVE close-range attack aimed diagonally DOWN and RIGHT, one-shot with clear windup, impact and recovery. No money sack, no held objects. 1 Forward hover, wings wide, feet tucked. 2 Pull head and chest slightly up, wings lift high in anticipation, toes spread. 3 Body pitches forward/down 30 degrees, wings fold backward close to body, beak points down-right, BOTH feet begin extending forward. 4 COMMITTED DIVE STRIKE: body leaning forward/down about40 degrees, wings swept tight back, both scaly feet reach down-right with claws fully spread, short three-line pale ivory claw strike accent at talon tips only; whole bird and effect fully inside cell. 5 Wings spread in braking flare and knees retract, head starts lifting. 6 Back to upright forward hover, wings lifted, talons tuck. Maintain actual change in wing-joint fold, neck posture and toe articulation; not a rigid rotated static sprite. Keep main body near cell center to avoid clipping, actual game translation is external. No duplicate wings or human arms."
+  }
+]
