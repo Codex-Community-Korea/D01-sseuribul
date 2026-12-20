@@ -132,7 +132,7 @@ class Run {
     if(this.t-h.meleeAt>=.38&&this.t-h.meleeAt<.46&&p.x-h.x<=33)this.hit('chaser');
   }
   board(ride){
-    this.mount={ride,left:7,jumpAt:this.t,landAt:-10,hitAt:-10};
+    this.mount={ride,left:7};
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
     this.pop(this.p.x,this.p.y-74,rides[ride].name+' 무적!');
   }
@@ -143,7 +143,6 @@ class Run {
       // One melee swing can overlap for several physics ticks.
       if(this.t-this.guardedAt<.24)return;
       this.guardedAt=this.t;
-      if(this.mount)this.mount.hitAt=this.t;
       this.pop(p.x,p.y-82,'무적!','#71efff');
       this.sound('dodge');this.burst(p.x,p.y-16,'#47f4ff',18,130);
       return;
@@ -528,7 +527,6 @@ class Run {
     this.sound('boost');
   }
   smash(d){
-    if(this.mount)this.mount.hitAt=this.t;
     const p=this.p,x=d.x,y=p.y-19;
     this.breaks++;
     const bonus=this.stalled===0;
@@ -817,12 +815,7 @@ class Run {
     if(this.walk||this.chapter)this.marketClock();
     this.updateLifts(dt);
     const previousScroll=this.scroll;
-    const grounded=this.p.ground;
     this.move(dt,keys);
-    if(this.mount){
-      if(grounded&&!this.p.ground)this.mount.jumpAt=this.t;
-      if(!grounded&&this.p.ground&&this.p.squash>0)this.mount.landAt=this.t;
-    }
     if(this.end)return;
     for(const d of this.dangers)if(d.kind==='tax'||d.kind==='beam'||d.kind==='drop')d.x-=this.scroll-previousScroll;
     // Only the first passage of each candle affects the balance.
