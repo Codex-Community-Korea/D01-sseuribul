@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const files=['roster','run','chapter','walk'].map(k=>readFileSync(new URL('../game/'+k+'.js',import.meta.url),'utf8'));
+const {RandomWalk,ChapterRun,EVENTS,STEP,stageNews}=new Function(files.join('\n')+';return {RandomWalk,ChapterRun,EVENTS,STEP,stageNews}')();
+for(const spec of Object.values(EVENTS))assert.ok(existsSync(new URL('../'+spec.portrait,import.meta.url)),spec.portrait);
+assert.ok(stageNews(2).some(e=>e.id==='launch'));
+const make=()=>{
+  const run=new RandomWalk(()=>.45);
+  run.nextEvent=Infinity;run.loot=[];
+  return run;
+};
+const frames=(r,n,keys={})=>{
+  for(let i=0;i<n;i++){
+    r.step(STEP,keys);
+    const y=r.p.y-r.cam;
+    assert.ok(y>=105&&y<=272&&Number.isFinite(r.total));
+  }
+};
+const collect=make();
+collect.loot.push({x:collect.p.x,y:collect.p.y-18,type:'coin'});
+frames(collect,1,{down:true});
+assert.equal(collect.pull.length,1);
+assert.equal(collect.total,1100000);
+frames(collect,31);
+assert.equal(collect.pull.length,0);assert.equal(collect.total,1100000);
+for(const r of [make(),new ChapterRun(null,()=>{},()=>{})]){
+  if(r.chapter){r.news=[];r.nextEvent=Infinity}
+  r.beginEvent('launch');
+  frames(r,51);
+  const first=r.dangers[0];assert.equal(first.object,'rocket');assert.equal(first.high,false);
+  frames(r,168);
+  assert.ok(r.dangers.some(d=>d.object==='rocket'&&d.slide));
+  frames(r,161);assert.ok(r.dangers.some(d=>d.kind==='drop'));
+}
+const tax=make();
+tax.beginEvent('관세는 제가 정합니다');
+frames(tax,196,{right:true});
+assert.equal(tax.phase,'crash');assert.equal(tax.song,'down');
+frames(tax,650,{right:true});
+assert.equal(tax.phase,'rebound');assert.equal(tax.song,'up');
+for(const jump of [false,true]){
+  const beam=make(),sounds=[];beam.sound=s=>sounds.push(s);
+  beam.beginEvent('차트가 왜 제 멘탈을 따라가죠');
+  // Stand on the same floor without a pursuer or ride. Only jumping should evade the beams.
+  beam.pursue=()=>{};
+  for(let i=0;i<550;i++){
+    if(jump&&beam.dangers.some(d=>d.kind==='eye'&&Math.abs(d.delay-d.age-.21)<STEP/2))beam.jump();
+    beam.step(STEP,{hold:true});
+  }
+  assert.deepEqual(sounds.filter(s=>s.startsWith('laser')),['laserWarn','laserFire','laserWarn','laserFire']);
+  assert.equal(beam.hp,jump?3:1);
+}
+const hammer=make();hammer.beginEvent('오함마 들기');
+frames(hammer,210,{right:true});assert.equal(hammer.phase,'crash');assert.ok(hammer.impact.broken);
+const wire=make();wire.beginEvent('예의가 없어. 매도 버튼 당장 뽑아');
+frames(wire,120);assert.equal(wire.dangers[0].object,'earbuds');
+for(const actor of ['bear','pig','reaper']){
+  const r=make(),modes=new Set();
+  for(let j=0;j<4;j++){r.dangers=[];r.villainAttack(actor);modes.add(r.dangers[0].mode)}
+  assert.equal(modes.size,4);
+}
+const wall=make();frames(wall,180,{right:true});
+assert.ok(wall.p.blocked);
+for(const run of [new RandomWalk(()=>.45),new ChapterRun(null,()=>{},()=>{})]){
+  for(let i=0;i<60/STEP&&!run.end;i++)run.step(STEP,{right:true});
+  assert.equal(run.hp,0,'Holding right alone should not clear the opening minute');
+}
+const food=make();food.hp=1;food.beginEvent('naeng');frames(food,72);
+assert.equal(food.hp,2);
+const flip=make();flip.beginEvent('cut');frames(flip,90);
+assert.equal(flip.phase,'rise');frames(flip,210);assert.equal(flip.phase,'fall');
+console.log('Market moves, cast effects, coin settlement and camera checks passed');

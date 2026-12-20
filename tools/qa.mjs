@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 
 const tools=new URL('./',import.meta.url);
 for(const [file,...flags] of [
-  ['input-test.mjs'],['player-test.mjs'],['flight-test.mjs'],['chapter-test.mjs'],['walk-test.mjs'],
+  ['input-test.mjs'],['player-test.mjs'],['flight-test.mjs'],['chapter-test.mjs'],['walk-test.mjs'],['market-test.mjs'],
   ['sim.mjs'],['sim.mjs','--qa'],['build.mjs','--check']
 ]){
   const path=fileURLToPath(new URL(file,tools));

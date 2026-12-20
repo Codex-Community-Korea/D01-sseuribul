@@ -56,8 +56,8 @@ function begin(mode,point){
 }
 
 function play(){
-  if(state==='notice'){enter('title');return}
   audio.unlock();
+  if(state==='notice'){enter('title');return}
   if(state==='title')enter('chapters');
   else if(state==='chapters')begin('chapter',saved);
   else if(state==='paused')enter('playing');
@@ -89,7 +89,7 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(k==='KeyM')mute();
   else if(k==='KeyF')fullscreen();
-  else if(k==='Escape'&&['notice','chapters'].includes(state))enter('title');
+  else if(k==='Escape'&&['notice','chapters'].includes(state)){audio.unlock();enter('title')}
   else if(state==='title'&&k==='KeyR')alternate();
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
@@ -100,7 +100,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
-  if(state==='notice'){enter('title');return}
+  if(state==='notice'){audio.unlock();enter('title');return}
   if(state==='playing'){
     const bounds=e.target.getBoundingClientRect();
     const down=bounds&&e.pointerType!=='mouse'&&e.clientX-bounds.left<bounds.width*.38;
@@ -172,11 +172,15 @@ function frame(now){
   }
   front.clearRect(0,0,W,H);type.clearRect(0,0,W,H);
   clock+=dt;
+  if(state==='title'||state==='chapters')audio.music(null);
   if(state==='title')title(clock,best);
   else if(state==='chapters')chapterMenu(clock,saved);
   else if(state==='notice')notice(clock);
   else {
-    showPortrait(state==='playing'?run.event:null,434,65,98);
+    if(state==='playing'&&run.event){
+      const {x,y,size,left}=castPose(run.event,run);
+      showPortrait(run.event,x,y,size,left);
+    }else showPortrait(null);
     drawRun(run,run.t,.85-knockout);
     if(state==='playing'||state==='knockout')hud(run);
     else {type.clearRect(0,0,W,H);overlay()}

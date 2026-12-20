@@ -64,8 +64,14 @@ function stageNews(stage){
   const reserved=[...headlines.flat(),'reunion','우린 깐부잖아'];
   const pool=Object.keys(EVENTS).filter(id=>tags.test(EVENTS[id].cast)&&!reserved.includes(id)&&id!=='자 여기서 중요한 건 딱 하나예요');
   const ids=headlines[stage];
+  const featured=[
+    {1:'차트가 왜 제 멘탈을 따라가죠',2:'오함마 들기',4:'예의가 없어. 매도 버튼 당장 뽑아'},
+    {1:'cut',5:'flipOrder',9:'ice'},
+    {1:'launch',4:'naeng',7:'toys'}
+  ][stage];
+  const rest=pool.filter(id=>!Object.values(featured).includes(id));
   return [4,18,32,48,62,76,90,104,122,134,150,162,229].map((at,i)=>({
-    at,id:({0:ids[0],3:ids[1],6:ids[2],12:['자 여기서 중요한 건 딱 하나예요','reunion','우린 깐부잖아'][stage]})[i]??pool.shift()
+    at,id:featured[i]??({0:ids[0],3:ids[1],6:ids[2],12:['자 여기서 중요한 건 딱 하나예요','reunion','우린 깐부잖아'][stage]})[i]??rest.shift()
   }));
 }
 class ChapterRun extends Run{
@@ -92,8 +98,9 @@ class ChapterRun extends Run{
     this.fx=[];this.regime=0;this.streak=0;this.resetCombo();
     this.nextBurst=0;this.lastAid=this.t-10;this.counterAt=-20;this.counterNo=0;this.lastHit=-1;
     this.stride=0;this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
+    this.throws=stage===3?[]:[10,25,40,55,69,83,97];
     this.beats=stageBeats(stage);this.news=stageNews(stage);this.nextEvent=this.t+(this.news[0]?.at??180);
-    this.cruise=this.stageSpeed();this.fill();
+    this.resetMarket();this.cruise=this.stageSpeed();this.fill();
   }
   get local(){return this.t-this.stage*240}
   get fighting(){return this.stage===3||(this.local>=180&&this.local<228)}
@@ -107,23 +114,15 @@ class ChapterRun extends Run{
   }
   stageMove(i,prev){
     if(i<8)return [-42,16,31,-6,-5,6,5,7][i];
-    // Keep an even landing zone for scripted shots. Between patterns the
-    // quote traces small, walkable waves and a few clearly signalled ledges.
-    const k=i%24,cycle=Math.floor(i/24);
-    if(this.stage===3||this.local>174||this.beats[0]?.at-this.local<3)
+    if(this.stage===3||this.local>174||this.beats[0]?.at-this.local<2.6||
+      this.throws[0]-this.local<1.25)
       return clamp(prev-254,-7,7);
-    if(this.event?.id==='steps'&&this.event.age<2&&i%4===0)return 16;
-    const free=!this.dangers.length&&(!this.event||this.event.age>2.4);
-    if(free&&this.local>7&&k===11)return this.stage===2&&cycle%2?65:32;
-    if(free&&k===17)return -26;
-    const phase=cycle%3;
-    const level=254+Math.round(22*Math.sin(i*.31)+16*Math.sin(i*.125+phase));
-    return clamp(prev-level,-8,7);
+    return this.marketMove(i,prev);
   }
   stageLoot(i,y){
     if(this.stage===3||i<10||this.local>=176&&this.local<228)return;
     const x=(i+.5)*TILE;
-    if((i-16)%148===0&&i>=16){
+    if((i-28)%148===0&&i>=28){
       const ride=this.stage===1&&this.rideNo%2?'limo':stages[this.stage].ride;
       this.rideNo++;this.loot.push({x,y:y-23,type:'ride',ride});
     }else if(i%12<4||this.local>=228){
@@ -144,47 +143,27 @@ class ChapterRun extends Run{
   dispatch(beat){
     const {actor,kind,at}=beat;
     const slide=kind==='slide';
-    const object=slide?(actor==='pig'?'falseGold':'scythe'):kind==='wave'?'wave':attacks[actor];
+    const object=attacks[actor];
     this.fire(object,true,null,slide);
     const d=this.dangers.at(-1);
     Object.assign(d,{boss:actor,travel:.62,delay:Math.max(.01,at-this.local-.62),
-      slide,double:kind==='double',x:68,echo:beat.echo,melee:kind==='wave'||object==='scythe'});
+      slide,double:kind==='double',x:68,echo:beat.echo,melee:false,mode:kind});
     this.chase.active=false;this.chase.x=-36;
   }
   stageEvent(dt){
     const item=this.news[0];
     if(item&&this.local>=item.at){
       this.news.shift();this.beginEvent(item.id);
-      this.event.caption=item.at===229?'배당 시간 · 잠시 후 체력 회복':
-        item.id==='steps'?'황소 탑승 · 상승 계단 돌파':
-        item.id==='mars'?'로켓 탑승 · 공중 점프 추가':
-        this.event.pattern==='heart'?'긴급 지원 · 보너스 금화':
-        this.stage>0&&this.shotCount%2?'높은 공격 · 지상 유지':'낮은 공격 · 점프로 회피';
       this.nextEvent=this.stage*240+(this.news[0]?.at??240);
-      if(item.id==='mars')this.board('rocket');
-      if(item.id==='steps')this.board('bull');
     }
-    const e=this.event;
-    if(!e)return;
-    e.age+=dt;
-    if(e.age>=.75&&!e.fired){
-      e.fired=true;
-      if(this.local<228&&e.pattern!=='heart'){
-        const high=this.stage>0&&this.shotCount%2===1;
-        this.fire(e.object,this.shotCount%2===1,e,high);
-        this.dangers.at(-1).travel=.72;
-      }
-      if(e.kind==='cash'||e.kind==='bull'){
-        for(let j=0;j<5;j++){
-          const x=this.p.x+110+j*36;
-          this.loot.push({x:this.scroll+x,y:this.at(x).y-24,type:'cash',launch:this.t+j*.035});
-        }
-      }
-    }
-    if(e.age>=e.duration){this.event=null;this.regime=0}
+    this.playNews(dt);
   }
   events(dt){
     this.stageEvent(dt);
+    if(this.local>=this.throws[0]){
+      this.throws.shift();
+      if(!this.event&&!this.chase.active&&!this.dangers.length)this.villainAttack(this.stageActor);
+    }
     while(this.beats.length&&this.beats[0].at-this.local<=1.55)this.dispatch(this.beats.shift());
     super.events(dt);
     if(this.fighting){

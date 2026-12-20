@@ -25,30 +25,22 @@ class RandomWalk extends Run{
     this.first=false; // draw from the entire meme roster from the first event
     this.enemies=[];
     this.bank=0;
-    this.lastWall=6;
+    this.resetMarket();
+    this.tiles.length=8;this.revealed=7;this.loot=[];this.fill();
   }
   pickVillain(){
     if(!this.enemies.length)this.enemies=['pig','bear','reaper'];
     return this.enemies.splice(Math.floor(this.r()*this.enemies.length),1)[0];
   }
   walkMove(i,prev){
-    // Keep a clear runway leading up to both kinds of encounter.
-    const until=Math.min(this.nextEvent,this.nextVillain)-this.t;
-    if(this.event||this.dangers.length||until<2.5)return clamp(prev-254,-6,6);
-    if(i-this.lastWall>8&&this.r()<.13&&prev>228){
-      this.lastWall=i;
-      return this.t>60&&this.r()<.23?61:31;
-    }
-    return clamp(prev-254+Math.floor(this.r()*59)-29,-18,7);
+    if(i<8)return 0;
+    if(this.nextVillain-this.t<1.4)return clamp(prev-254,-7,6);
+    return this.marketMove(i,prev);
   }
   events(dt){
     if(this.t>=this.nextVillain&&!this.event&&!this.chase.active&&!this.dangers.length){
       const actor=this.pickVillain();
-      const slide=actor==='pig'||actor==='reaper'&&this.r()<.45;
-      const item=actor==='pig'?'falseGold':actor==='bear'?(this.r()<.5?'wave':'candle'):slide?'scythe':'skull';
-      this.fire(item,true,null,slide);
-      const shot=this.dangers.at(-1);
-      Object.assign(shot,{thrower:actor,slide,travel:Math.max(.56,.76-this.t*.0005),x:60});
+      this.villainAttack(actor);
       this.encounters++;
       this.nextVillain=Infinity;
       this.nextEvent=this.t+Math.max(3.8,6-this.t*.006)+this.r()*3;
@@ -71,7 +63,9 @@ class RandomWalk extends Run{
     if(this.scroll>=384*TILE){
       const n=276,dx=n*TILE;
       this.tiles.splice(0,n);this.market-=n;this.revealed-=n;
-      this.scroll-=dx;this.frontier-=dx;this.lastWall-=n;
+      this.scroll-=dx;this.frontier-=dx;this.lastWall-=n;this.lastDrop-=n;
+      for(const d of this.dangers)if(d.world!=null)d.world-=dx;
+      if(this.event?.stampX!=null)this.event.stampX-=dx;
       if(this.jumpRing)this.jumpRing.x-=dx;
       for(const q of this.loot)q.x-=dx;
       for(const q of this.lifts)q.i-=n;

@@ -2,6 +2,17 @@
 // One local file per event. Files stay separate during development and are
 // embedded once by the offline builder. Load an image only when it is needed.
 const roster=[
+  ['launch','김로켓','누를까 말까 누를까 말까 쏴쏴쏴쏴？','rocketRain','assets/characters/김정은/누를까 말까 누를까 말까 쏴쏴쏴쏴？.gif'],
+  ['naeng','김로켓','동무, 물타기는 냉면에만 하라우','heart','assets/characters/김정은/동무, 물타기는 냉면에만 하라우.gif'],
+  ['toys','김로켓','한 발만 더 쏘면 본전이야','rocketRain','assets/characters/김정은/한 발만 더 쏘면 본전이야.gif'],
+  ['stockRocket','김로켓','동무, 이게 진짜 로켓주야','bull','assets/characters/김정은/동무, 이게 진짜 로켓주야.gif'],
+  ['myRocket','김로켓','저게 내 로켓이야','rocketRain','assets/characters/김정은/저게 내 로켓이야.gif'],
+  ['rocketDip','김로켓','내 로켓은 가는데 주가는 왜 이래','dip','assets/characters/김정은/내 로켓은 가는데 주가는 왜 이래.gif'],
+  ['cut','조 바이둥','내가 금리를 내렸던가？','swing','assets/characters/조 바이든/내가 금리를 내렸던가？.gif'],
+  ['ice','조 바이둥','아이스크림은 기억나','heart','assets/characters/조 바이든/아이스크림은 기억나.gif'],
+  ['glasses','조 바이둥','내 선글라스 어디 갔지？','cash','assets/characters/조 바이든/내 선글라스 어디 갔지？.gif'],
+  ['flipOrder','조 바이둥','방금 매수했나, 매도했나？','swing','assets/characters/조 바이든/방금 매수했나, 매도했나？.gif'],
+  ['askRate','조 바이둥','파월한테 뭐 물어보려고 했더라？','swing','assets/characters/조 바이든/파월한테 뭐 물어보려고 했더라？.gif'],
   ['reunion','도넛 트럼펫 & 일론 머쓱','우리 다시 친해진 거지','heart','assets/characters/도널드 트럼프 & 일론 머스크/우리 다시 친해진 거지.gif'],
   ['rates','도넛 트럼펫 & 제롬 파워','내려. 싫어요','swing','assets/characters/도널드 트럼프 & 제롬 파월/내려. 싫어요.gif'],
   ['kospi','이재룡 & 최태웅','오늘은 누가 코스피 올릴래','bull','assets/characters/이재용 & 최태원/오늘은 누가 코스피 올릴래.gif'],
@@ -50,20 +61,11 @@ const roster=[
   ['잠깐, 차트 거꾸로 보고 있었네','존슨황','잠깐, 차트 거꾸로 보고 있었네','swing','assets/characters/젠슨 황/잠깐, 차트 거꾸로 보고 있었네.gif'],
   ['call','존슨황','잠깐만 여자친구한테 전화가 왔네','phone','assets/characters/젠슨 황/잠깐만 여자친구한테 전화가 왔네.gif'],
 ];
-const patterns={
-  phone:['전화기 점프 회피 · 발판 급등',0],
-  gpu:['그래픽카드 점프 회피 · 칩 보너스',1],
-  tax:['세금 폭탄 · 경고선 밖으로 이동',0],
-  hammer:['망치가 찍히기 전에 옆으로 이동',-1],
-  beam:['하락빔 · 경고선 밖으로 이동',-1],
-  cash:['황금 발판 위 배당금 수집',0],
-  bull:['급등장 · 높은 벽은 2단 점프',1],
-  dip:['하락장 · 떨어진 배당금 수집',-1],
-  swing:['급등락 · 엇갈리는 발판 주의',0],
-  heart:['긴급 지원 · 하트와 배당금 수집',0]
-};
+const trends={rocketRain:-1,phone:0,gpu:1,tax:0,hammer:-1,beam:-1,cash:0,bull:1,dip:-1,swing:0,heart:0};
 // The same kinds of news can send different objects back across the chart.
 const signatures={
+  '김로켓':['rocket','내 로켓이 돌아온다고？'],
+  '조 바이둥':['rate','아, 이게 반등이었나？'],
   '도넛 트럼펫 & 일론 머쓱':['rocket','협상은 다시 합시다!'],
   '도넛 트럼펫 & 제롬 파워':['rate','금리도 튕겨 나가네요!'],
   '이재룡 & 최태웅':['chip','이건 공동 투자입니다!'],
@@ -79,10 +81,16 @@ const signatures={
   '존슨황':['chip','그래픽카드는 살살 다뤄 주세요!']
 };
 const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
-  const [caption,trend]=patterns[pattern];
+  const trend=trends[pattern];
   const kind=({heart:'cash',dip:'cash',swing:'cash',gpu:'phone',hammer:'tax'})[pattern]||pattern;
   const [object,reply]=pattern==='phone'?['phone','전화가 다시 왔잖아!']:signatures[cast];
-  return [id,{cast,title,pattern,portrait,caption,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
+  const skill=id==='예의가 없어. 매도 버튼 당장 뽑아'?'earbuds':pattern==='rocketRain'?'salvo':
+    cast==='슈캐'&&['beam','dip','swing'].includes(pattern)?'laser':
+    cast==='도넛 트럼펫'&&pattern==='tax'?'stamp':
+    cast==='조 바이둥'&&pattern==='swing'?'reverse':
+    cast==='마크 저금버그'&&['beam','dip','swing'].includes(pattern)?'fake':
+    cast==='제롬 파워'?'rates':pattern;
+  return [id,{skill,cast,title,pattern,portrait,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
 }));
 const rides={
   bull:{name:'황소',ability:'질주 · 단차 돌파',height:48,seat:36},

@@ -3,6 +3,11 @@ const HORIZON=224;
 const W=640,H=360,TILE=32,START_SPEED=195,DURATION=120, STEP=1/120;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const range=(a,b)=>a+Math.random()*(b-a);
+// [minimum landing strip, up step, drop]. Distances are in candles, heights in world pixels.
+const terrain={
+  flat:[13,35,37],rise:[9,51,30],rally:[8,65,45],fall:[10,42,64],
+  crash:[9,53,88],rebound:[8,66,29],chop:[8,56,67]
+};
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
     this.duration=DURATION;this.r=random; this.sound=sound;
@@ -16,7 +21,7 @@ class Run {
     this.p={x:182,y:254,vx:0,vy:0,ground:true,coyote:.09,air:true,buffer:0,
       safe:0,bounce:0,squash:0,blocked:false};
     this.frontier=this.p.x;this.earnedDistance=0;this.stalled=0;
-    this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
+    this.pull=[];this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
     this.bag=[];this.mount=null;this.rideNo=0;
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.passedShots=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
@@ -29,6 +34,7 @@ class Run {
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
     const front=this.p.x+this.lookAhead;
+    const firstRide=this.walk?27:15;
     const last=Math.floor((this.scroll+front)/TILE);
     while(this.tiles.length<=Math.max(last,force)) {
       const i=this.tiles.length, prev=this.tiles.at(-1)?.y??254;
@@ -61,8 +67,8 @@ class Run {
       }
       const y=prev-move;
       const rate=i<8||move===0?0:Math.sign(move)*.22*(.004+Math.abs(move)*.00021+this.r()*.005);
-      this.tiles.push({y,move,rate,show:null});
-      if(this.chapter){this.stageLoot(i,y)}else if(i>=15&&(i-15)%92===0){
+      this.tiles.push({y,move,rate,show:null,golden:this.event?.skill==='stairs'&&this.phase==='rise'});
+      if(this.chapter){this.stageLoot(i,y)}else if(i>=firstRide&&(i-firstRide)%92===0){
         const ride=Object.keys(rides)[this.rideNo++%4];
         this.loot.push({x:(i+.5)*TILE,y:y-23,type:'ride',ride});
       }else if(i>=8&&(i%10<3||this.r()<.09)){
@@ -133,7 +139,7 @@ class Run {
   hit(kind){
     const p=this.p;
     if(p.safe>0)return;
-    if(this.mount){
+    if(this.mount||this.t<this.shieldUntil){
       // One melee swing can overlap for several physics ticks.
       if(this.t-this.guardedAt<.24)return;
       this.guardedAt=this.t;
@@ -141,13 +147,14 @@ class Run {
       this.sound('dodge');this.burst(p.x,p.y-16,'#47f4ff',18,130);
       return;
     }
+    if(this.event?.skill==='salvo')this.event.failed=true;
     const loss=kind==='beam'?.15:kind==='tax'?.09:0;
     if(loss)this.total=Math.round(this.total*(1-loss));
     if(kind!=='beam')this.hp--;
     p.safe=1.5; this.resetCombo(); this.flash=.2; this.shake=9; this.freeze=.08;
     this.shock={t:this.t,x:p.x,y:p.y-19,kind};
     this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',22,148);
-    this.pop(p.x,p.y-52,loss?'-'+Math.round(loss*100)+'%':'-1 HP','#ff748e');
+    this.pop(p.x,p.y-52,loss?'-'+Math.round(loss*100)+'%':'하트 −1','#ff748e');
     if(kind==='chaser'){
       // Launch from contact. Keep wall collision and steering during recovery.
       p.bounce=.36;p.vy=-512;p.vx=142;p.ground=false;
@@ -258,9 +265,11 @@ class Run {
       this.earnedDistance+=fresh;this.stalled=0;
     }else this.stalled+=dt;
     this.pursue(dt);
-    const follow=this.at(p.x).y-HORIZON;
+    const floorY=this.at(p.x).y;
+    const ahead=this.at(p.x+(axis<0?-64:80)).y;
+    const follow=floorY-HORIZON+clamp((ahead-floorY)*.34,-21,29);
     this.cam+=(follow-this.cam)*Math.min(1,dt*7.25);
-    this.cam=clamp(this.cam,p.y-281,p.y-92);
+    this.cam=clamp(this.cam,p.y-271,p.y-(this.mount?128:106));
   }
   // A signal strikes a world-space candle. Move the actual ledges, attached
   // pickups and future returns together. Neither past P&L nor the cursor rewinds.
@@ -298,10 +307,195 @@ class Run {
       return progress<1;
     });
   }
+  resetMarket(){
+    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};
+    this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
+    this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
+    this.phaseStep=0;this.marketCycle=0;
+  }
+  changeMarket(name,seconds=9,force=false){
+    if(this.fighting)return;
+    if(this.phase===name&&!force)return;
+    this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;this.phaseStep=0;
+    if(name==='flat')return;
+    const up=['rise','rally','rebound'].includes(name);
+    this.song=up?'up':'down';
+    const hard=name==='crash'||name==='rally'||name==='rebound';
+    const x=this.p.x+Math.min(128,this.lookAhead*.65);
+    this.impact={t:this.t,x,y:this.at(x).y,up,hard};
+    this.shake=Math.max(this.shake,hard?5:2.8);
+    if(hard)this.freeze=Math.max(this.freeze,.035);
+    this.sound(up?'bullBell':hard?'selloff':'dipBell');
+    this.burst(x,this.impact.y,up?'#ff9459':'#59caff',hard?22:11,hard?139:84);
+    // Sequential accents on the visible candles, without changing settled prices.
+    for(let j=0;j<5;j++){
+      const b=this.at(this.p.x+32*(j+1));
+      b.kick=this.t+j*.05;b.bias=up?-1:1;
+    }
+  }
+  marketClock(){
+    if(this.fighting){
+      this.phase='flat';this.song='down';return;
+    }
+    if(this.phase==='crash'&&this.t>=this.phaseUntil){
+      this.changeMarket('rebound',4.5);return;
+    }
+    if(this.event||this.dangers.length||this.t<this.phaseUntil)return;
+    if(this.chapter&&(this.local>171||this.nextEvent-this.t<3||this.beats[0]?.at-this.local<4))return;
+    const choices=this.walk?['rise','fall','rally','chop','crash','flat']:
+      [['rise','flat','rally','fall'],['fall','chop','crash','rise'],['rally','chop','fall','crash']][this.stage];
+    const k=this.walk?Math.floor(this.r()*choices.length):this.marketCycle++;
+    const phase=choices[k%choices.length];
+    this.changeMarket(phase,phase==='crash'?5:8+k%5,true);
+  }
+  marketMove(i,prev){
+    const [spacing,up,drop]=terrain[this.phase];
+    const n=this.phaseStep++,since=i-this.lastWall;
+    const precise=this.dangers.length||['salvo','laser','hammer','earbuds','fake'].includes(this.event?.skill)&&this.event.age<3.6;
+    if(precise)return clamp(prev-248,-6,5);
+    const distance=Math.max(spacing,Math.ceil(this.cruise*.84/TILE));
+    const down=this.phase==='crash'||this.phase==='fall';
+    // Reserve enough runway on both sides of each cliff, including at fever speed.
+    if((since>=distance||i===11)&&i-this.lastDrop>=3){
+      this.lastWall=i;this.wallCount++;
+      const height=i===11?34:this.wallCount%3===0?Math.min(68,up+14):up;
+      return Math.min(height,Math.max(31,prev-92));
+    }
+    if(i>=14&&(since===Math.ceil(distance*.5)||down&&n===0&&since>2)&&i-this.lastDrop>3){
+      this.lastDrop=i;
+      return -clamp(drop+Math.round((243-prev)*.32),18,90);
+    }
+    const bias=down?-4:this.phase==='flat'?0:this.phase==='chop'?-1:3;
+    return clamp(Math.round(Math.sin(i*.97)*7+(prev-248)*.105)+bias,-13,7);
+  }
+  // Break the next six candles in sequence. Compute the final landing heights
+  // first so the exit is reachable even if a regular wall was already there.
+  fracture(x,depth=78){
+    const first=Math.max(this.market+2,Math.floor((this.scroll+x)/TILE));
+    this.fill(first+6);
+    const base=this.tiles[first-1].y;
+    const end=this.tiles[first+6].y;
+    const heights=[.65,1,1.2,1.22,1.15,1.05].map(k=>base+depth*k);
+    let next=end;
+    for(let i=5;i>=0;i--){
+      heights[i]=Math.min(heights[i],next+(i===5?54:7));
+      next=heights[i];
+    }
+    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=first+6);
+    for(let j=0;j<6;j++){
+      const i=first+j,b=this.tiles[i];
+      if(b.show===null)b.show=this.t-.2;
+      b.glow=this.t+.85;b.tint='#68dfff';
+      this.lifts.push({i,start:b.y,amount:b.y-heights[j],age:-j*.05});
+    }
+    this.lastWall=first+6;
+    const hit=(first+.5)*TILE-this.scroll;
+    this.impact={t:this.t,x:hit,y:base,hard:true,up:false,broken:true};
+    this.freeze=Math.max(this.freeze,.068);this.shake=7;
+    this.sound('crack');this.burst(hit,base,'#6ae5ff',23,164);
+    this.burst(hit,base,'#ffcc68',14,116);
+  }
+  prepareNews(e){
+    e.cues=new Set();
+    if(this.chapter&&this.local>=228){
+      e.skill='dividend';
+      if(e.id==='우린 깐부잖아')e.skill='friends';
+    }else if(e.id==='우린 깐부잖아')e.skill='friends';
+    else if(e.id==='reunion')e.skill='peace';
+    else if(e.id==='kospi'||e.id==='steps')e.skill='stairs';
+    else if(e.id==='family')e.skill='chips';
+    else if(e.id==='mars')e.skill='mars';
+    else if(e.id==='rates')e.skill='duel';
+    // Use both sides of the stage. Leave the near side clear for bosses.
+    const order=this.newsIndex++;
+    e.left=order%2===1&&!(this.chapter&&this.local>=108);
+    e.lower=order%3===2;
+    if(['laser','hammer','earbuds','salvo','gpu','fake','phone','stamp'].includes(e.skill))e.left=false;
+    if(e.skill==='laser')e.duration=4.65;
+    e.good=['cash','heart','friends','peace','stairs','chips','mars','bull','dividend'].includes(e.skill)||e.skill==='rates'&&e.trend>=0;
+    if(e.skill==='salvo')e.duration=5.25;
+  }
+  payLine(e,amount=5,type='cash'){
+    for(let j=0;j<amount;j++){
+      const x=this.p.x+114+j*36;
+      this.fill(Math.floor((this.scroll+x)/TILE));
+      this.loot.push({x:this.scroll+x,y:this.at(x).y-26,type,launch:this.t+j*.045,
+        chip:e.skill==='chips'||e.skill==='gpu',fromLeft:e.skill==='chips'&&j%2===0});
+    }
+  }
+  target(e,kind,delay){
+    this.dangers.push({kind,pattern:e.skill,source:e,x:this.p.x,age:0,delay,lock:delay-.76});
+    this.sound('alert');
+  }
+  playNews(dt){
+    const e=this.event;
+    if(!e)return;
+    e.age+=dt;
+    const cue=at=>{
+      if(e.age<at||e.cues.has(at))return false;
+      e.cues.add(at);return true;
+    };
+    if(e.skill==='laser'){
+      for(const [at,volley] of [[.32,1],[2.38,2]])if(cue(at)){
+        this.sound('laserWarn');
+        this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,source:e});
+      }
+    }
+    if(e.skill==='earbuds'&&cue(.86)){
+      this.fire('earbuds',false,e,false);
+      Object.assign(this.dangers.at(-1),{x:405,delay:.26,travel:.83});
+    }
+    if(e.skill==='hammer'&&cue(.78)){
+      this.sound('throw');
+      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77});
+    }
+    if(cue(.48)){
+      const phase=({friends:'rise',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
+        reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
+        cash:'rise',dividend:'flat',heart:'flat',salvo:'flat',laser:'flat',hammer:'flat',fake:'flat',earbuds:'flat'})[e.skill];
+      if(phase)this.changeMarket(phase,8,true);
+      if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
+      if(e.skill==='stairs'&&e.id==='steps')this.board('bull');
+      if(e.skill==='mars')this.board('rocket');
+      if(e.skill==='heart'){
+        this.hp=Math.min(3,this.hp+1);this.healedAt=this.t;this.sound('heal');
+        this.pop(this.p.x,this.p.y-63,'하트 회복','#ff839d');
+      }
+      if(e.good||['dip','reverse','gpu','fake'].includes(e.skill))this.payLine(e,e.skill==='chips'?8:5);
+
+      if(['tax','beam'].includes(e.skill))this.target(e,e.skill,1.47);
+      if(e.skill==='fake'||e.skill==='gpu'||e.skill==='phone'){
+        const fake=e.skill==='fake';
+        this.fire(fake?'falseGold':e.object,false,e,fake);
+        Object.assign(this.dangers.at(-1),{slide:fake,travel:.74});
+      }
+    }
+    if(['mars','peace','bull','friends'].includes(e.skill)&&cue(1.75))this.payLine(e,7,'coin');
+    if(e.skill==='stamp'&&cue(1.45)){
+      e.stampX=this.scroll+this.p.x+132;
+      this.changeMarket('crash',5.4,true);
+      this.fracture(this.p.x+132,90);
+    }
+    if(e.skill==='reverse'&&cue(2.28)){
+      this.changeMarket('fall',6,true);
+    }
+    if(e.skill==='salvo'){
+      for(const [at,high] of [[.35,false],[1.66,true]])if(cue(at)){
+        this.fire('rocket',false,e,high);
+        Object.assign(this.dangers.at(-1),{slide:high,travel:.68,delay:.48});
+      }
+      if(cue(3.02))this.target(e,'drop',1.38);
+      if(cue(4.7)&&!e.failed){
+        this.addCash(300000);this.sound('boost');this.pop(this.p.x,this.p.y-63,'3연발 돌파 +30만');
+      }
+    }
+    if(e.age>=e.duration){this.regime=0;this.event=null}
+  }
   beginEvent(id){
     const spec=EVENTS[id];
     this.event={...spec,id,age:0,wave:0};
     this.regime=spec.trend?10:0;
+    if(this.chapter||this.walk)this.prepareNews(this.event);
     this.lastEvent=id;this.first=false;
     this.sound(spec.pattern==='phone'?'ring':['cash','bull'].includes(spec.kind)?'boost':'alert');
   }
@@ -311,13 +505,13 @@ class Run {
     const thrower=!this.walk&&!this.chapter&&rear&&!source&&!this.chase.active&&this.p.x>145?
       ['bear','pig','reaper'][this.throwCount++%3]:null;
     if(thrower)object={bear:'sell',pig:'bag',reaper:'skull'}[thrower];
-    this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:607,age:0,
+    this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:source&&(this.chapter||this.walk)?405:607,age:0,
       delay:rear?.86:.68,source, speed:0});
     this.sound(rear?'rear':'incoming');
   }
   dodgeReward(d){
     const e=this.event;
-    if(!e||d.source!==e||e.rewarded)return;
+    if(!e||d.source!==e||e.rewarded||e.skill==='salvo')return;
     e.rewarded=true;e.bonusUntil=e.age+1.1;
     const x=this.p.x+(this.speed>50?this.cruise*.56:65);
     this.loot.push({x:this.scroll+x,y:this.at(x).y-32,type:'cash',launch:this.t});
@@ -338,17 +532,65 @@ class Run {
       this.returnShot={x,y,t:this.t,object:d.object,source:d.source};
     }
   }
+  villainAttack(actor){
+    const sequence={
+      bear:['plant','low','pair','high'],
+      pig:['high','plant','low','pair'],
+      reaper:['pair','high','plant','low']
+    };
+    const mode=sequence[actor][this.attacksByActor[actor]++%4];
+    const item={bear:'candle',pig:'bag',reaper:'skull'}[actor];
+    const travel=Math.max(.6,.76-this.t*.00035);
+    this.fire(item,true,null,mode==='high');
+    const shot=this.dangers.at(-1);
+    Object.assign(shot,{thrower:actor,mode,slide:mode==='high',travel,x:60});
+    if(mode==='plant'){
+      // Land ahead of the runner, then stay attached to this particular candle.
+      shot.kind='plant';shot.delay=.78;shot.travel=.46;
+    }
+    if(mode==='pair'){
+      this.dangers.push({...shot,echo:true,delay:shot.delay+.37});
+      shot.double=true;
+    }
+  }
+  updatePlant(d,dt){
+    if(d.age<d.delay)return true;
+    if(d.world==null){
+      this.sound('throw');
+      const goal=this.scroll+this.p.x+this.cruise*(d.travel+.72);
+      const index=Math.floor(goal/TILE);
+      this.fill(index+1);
+      d.world=(index+.5)*TILE;
+    }
+    d.x=d.world-this.scroll;
+    if(d.age<d.delay+d.travel)return true;
+    const floor=this.at(d.x);
+    if(!d.landed){
+      d.landed=true;
+      this.shake=Math.max(this.shake,2);this.sound('slam');
+      this.burst(d.x,floor.y,'#ff713c',9,76);
+    }
+    if(Math.abs(d.x-this.p.x)<(this.mount?34:19)&&Math.abs(this.p.y-floor.y)<26){
+      if(this.mount)this.smash(d);else this.hit('trap');
+      return false;
+    }
+    if(d.x<this.p.x-25){
+      this.chain(2);this.sound('dodge');return false;
+    }
+    return d.age<4;
+  }
   letPass(d){
     // Keep only the visual flight. A dodge must not delay the next attack.
     const phone=d.kind==='phone';
+    const spin=phone?6:d.object==='earbuds'?7:d.source?0:d.slide?4:8;
     this.passedShots.push({object:d.object,x:d.x,dir:d.dir??-1,speed:d.speed,
       floor:this.at(phone?d.x:this.p.x),offset:phone?18:d.slide?38:d.high?70:17,
-      angle:phone?6*(d.age-d.delay):d.object==='hammer'?10*d.age:0,spin:phone?6:d.object==='hammer'?10:0});
+      angle:spin*(phone?d.age-d.delay:d.age),spin});
   }
   updateShot(d,dt){
     const p=this.p;
     if(d.age<d.delay){
-      if(d.thrower&&this.chase.active){d.thrower=null;d.x=-15}
+      if(d.thrower&&this.chase.active){d.x=-15}
       return true;
     }
     if(!d.speed){
@@ -356,7 +598,10 @@ class Run {
       d.speed=Math.max(120,Math.abs(d.x-p.x)/(d.travel??(.72-Math.min(this.t,120)*.00125)));
       this.sound('throw');
     }
-    d.x+=d.dir*d.speed*dt;
+    // The banker winds up slowly and accelerates into the same contact beat.
+    const banker=d.travel&&(d.boss||d.thrower)==='pig';
+    const pace=banker? .55+.9*clamp((d.age-d.delay)/d.travel,0,1):1;
+    d.x+=d.dir*d.speed*pace*dt;
     const dx=(d.x-p.x)*d.dir;
     const height=this.at(p.x).y-p.y;
     const dy=Math.abs(height-(d.high?53:0));
@@ -370,6 +615,7 @@ class Run {
     }
     if(Math.abs(dx)<22&&dy<(d.high?39:42))d.close=true;
     if(dx>34){
+      d.speed*=pace;
       this.letPass(d);
       this.chain(d.close?3:1);this.sound('dodge');
       if(d.close)this.perfectAt=this.t;
@@ -404,7 +650,8 @@ class Run {
       this.fromRear=!this.fromRear;
       this.nextShot=this.t+3.4+this.r()*1.1;
     }
-    if(e&&!this.chapter){
+    if(this.walk)this.playNews(dt);
+    if(e&&!this.chapter&&!this.walk){
       e.age+=dt;
       const reward=e.kind==='cash'||e.kind==='bull';
       if(!e.fired&&e.age>=(reward?.46:1.93)){
@@ -447,6 +694,28 @@ class Run {
       if(this.end)return true;
       d.age+=dt;
       if(d.kind==='shot')return this.updateShot(d,dt);
+      if(d.kind==='plant')return this.updatePlant(d,dt);
+      if(d.kind==='eye'){
+        const age=d.age-d.delay;
+        if(age<0)return true;
+        if(!d.struck){
+          d.struck=true;this.sound('laserFire');this.shake=3;
+          this.burst(p.x+48,this.at(p.x).y-12,'#ff386a',8,88);
+        }
+        if(!d.done&&this.at(p.x).y-p.y<23){
+          d.done=true;this.hit('laser');
+        }
+        if(age<.105)return true;
+        if(!d.done){this.chain();this.sound('dodge');this.perfectAt=this.t}
+        return false;
+      }
+      if(d.kind==='hammerFall'){
+        if(d.age<d.delay)return true;
+        this.changeMarket('crash',5,true);
+        this.fracture(p.x+112,95);
+        return false;
+      }
+      if(d.lock!=null&&d.age<d.lock)d.x=p.x;
       const a=d.age-d.delay, phone=d.kind==='phone';
       if(a<0)return true;
       if(!d.struck){
@@ -455,7 +724,12 @@ class Run {
           this.strike(d.x,52);
           if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-72,type:'cash'});
         }
-        else this.strike(clamp(d.x+180,337,540),d.kind==='beam'?-62:-33);
+        else{
+          if(d.kind==='drop'){
+            this.changeMarket('fall',6,true);
+            this.fracture(this.p.x+100,74);
+          }else this.strike(clamp(d.x+180,337,540),d.kind==='beam'?-62:-33);
+        }
       }
       if(phone)d.x-=dt*d.speed;
       const dist=Math.abs(d.x-p.x);
@@ -500,11 +774,12 @@ class Run {
     const limit=bull?(this.fever>0?365:320):(this.fever>0?330:285);
     const targetSpeed=this.chapter?this.stageSpeed():Math.min(limit,(START_SPEED+Math.min(this.t,450)*.10)*speedFactor*(bull?1.56:this.mount?1.20:1));
     this.cruise+=(targetSpeed-this.cruise)*dt*(bull?13:7);
+    if(this.walk||this.chapter)this.marketClock();
     this.updateLifts(dt);
     const previousScroll=this.scroll;
     this.move(dt,keys);
     if(this.end)return;
-    for(const d of this.dangers)if(d.kind==='tax'||d.kind==='beam')d.x-=this.scroll-previousScroll;
+    for(const d of this.dangers)if(d.kind==='tax'||d.kind==='beam'||d.kind==='drop')d.x-=this.scroll-previousScroll;
     // Only the first passage of each candle affects the balance.
     const cursor=Math.floor((this.scroll+this.p.x)/TILE);
     while(this.market<cursor){
@@ -522,16 +797,22 @@ class Run {
     this.events(dt);
     if(this.end)return;
     const p=this.p;
+    this.pull=this.pull.filter(f=>{
+      if(this.t-f.t<.245)return true;
+      this.burst(p.x,p.y-19,'#ffe643',6,48);
+      return false;
+    });
     this.loot=this.loot.filter(o=>{
       const x=o.x-this.scroll;
       if(!input&&!keys.hold&&!keys.down&&this.stalled>0)return x>-24;
       if(o.launch&&this.t<o.launch+.32)return true;
-      const magnet=this.mount?.ride==='carpet'&&['cash','coin'].includes(o.type);
+      const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);
       if(o.type==='ride'&&dx<25&&dy<45){this.board(o.ride);return false}
       if((dx<19&&dy<25)||(magnet&&dx<90&&dy<122)){
-        if(o.type==='heart'){this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'+1 HP','#ff94ad')}
+        if(o.type==='heart'){this.healedAt=this.t;this.hp=Math.min(3,this.hp+1);this.sound('heal');this.pop(x,o.y,'하트 +1','#ff94ad')}
         else{
+          this.pull.push({x,slot:Math.floor(o.x/TILE),y:o.y,t:this.t,cash:o.type==='cash',chip:o.chip});
           this.addCash(o.type==='cash'?300000:100000);this.chain();this.sound('coin',this.combo);
           this.coinPulse=.15;
           // Merge consecutive pickups rather than stacking text over the next jump.
@@ -541,7 +822,8 @@ class Run {
           toast.text='+'+toast.pickup+'만';toast.life=.64;
           toast.x=p.x-16;toast.y=p.y-50;toast.vx=-43;
         }
-        this.burst(x,o.y,'#ffe643',8,70);return false;
+        if(o.type==='heart')this.burst(x,o.y,'#ff839d',8,70);
+        return false;
       }
       return x>-24;
     });

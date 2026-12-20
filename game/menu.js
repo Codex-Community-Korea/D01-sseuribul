@@ -1,12 +1,26 @@
 'use strict';
 // One GIF element shared by the attract screen and the live news overlay.
-function showPortrait(e,x,y,size){
+function castPose(e,r){
+  const left=e.left&&r.p.x>195&&!r.chase.active;
+  const laser=e.skill==='laser',size=laser?143:e.cast.includes('&')?160:149;
+  const lower=laser||e.lower||left;
+  const slide=Math.round(42*(1-clamp(e.age/.22,0,1))**3);
+  const y=laser?Math.round(139+29*Math.cos(e.age*Math.PI/1.03)):
+    lower?309-size:66;
+  const x=left?8-slide:584-size+slide;
+  return {x,y,size,left,lower};
+}
+function showPortrait(e,x,y,size,left=false){
   if(!e?.portrait){portrait.hidden=true;return}
-  const id=e.id+'-'+x;
-  if(portrait.dataset.id!==id){
-    portrait.dataset.id=id;
+  if(portrait.dataset.id!==e.id){
+    portrait.dataset.id=e.id;
     portrait.src=e.portrait;portrait.alt=e.cast;
-    Object.assign(portrait.style,{left:x/W*100+'%',top:y/H*100+'%',width:size/W*100+'%',height:size/H*100+'%'});
+  }
+  const pose=[x,y,size,left].join('/');
+  if(portrait.dataset.pose!==pose){
+    portrait.dataset.pose=pose;
+    Object.assign(portrait.style,{left:x/W*100+'%',top:y/H*100+'%',width:size/W*100+'%',height:size/H*100+'%',
+      transform:left?'scaleX(-1)':'none',filter:'drop-shadow(0 3px 0 #050d21a0)'});
   }
   portrait.hidden=false;
 }
@@ -22,20 +36,22 @@ function arcadeButton(x,y,w,name,color='#29dda1'){
 function secondary(x,y,w,text){
   panel(x,y,w,26,'#1b2c51');label(text,x+w/2,y+13,10,white);
 }
-const logo=layer(360,103,()=>{
-  function stamp(pad,dy,color){
-    [...'MAGA'].forEach((ch,k)=>letters[ch].forEach((row,j)=>[...row].forEach((b,i)=>{
-      if(b==='1')rect(16+k*84+i*8-pad+Math.floor((8-j)*.7),9+j*8-pad+dy,8+pad*2,8+pad*2,color);
-    })));
+// Keep the faces, copper bevels and shadows in individual pixel layers.
+const titleLetters=[...'MAGA'].map(ch=>layer(96,106,()=>{
+  function stamp(pad,dx,dy,color){
+    letters[ch].forEach((row,j)=>[...row].forEach((b,i)=>{
+      if(b==='1')rect(7+i*8-pad+Math.floor((8-j)*.7)+dx,7+j*8-pad+dy,8+pad*2,8+pad*2,color);
+    }));
   }
-  stamp(6,10,'#101234');stamp(6,4,'#101234');stamp(6,0,'#101234');
-  stamp(2,8,'#a52a40');stamp(2,4,'#ee6130');stamp(2,0,'#fff0a5');
-  const grad=c.createLinearGradient(0,9,0,81);
-  ['#fffdeb','#fff8bd','#ffe979','#ffcc27','#ffad13'].forEach((color,i)=>grad.addColorStop(i/4,color));
+  for(let j=14;j>=0;j-=2)stamp(5,j>>1,j,'#080c20');
+  for(let j=11;j>=1;j--)stamp(2,j>>1,j,j>7?'#89342b':j>4?'#c15419':'#f3911a');
+  stamp(2,0,0,'#ffe79b');
+  const grad=c.createLinearGradient(0,7,0,79);
+  ['#fffde1','#fff4a8','#ffe572','#ffc92d','#ffac12'].forEach((color,i)=>grad.addColorStop(i/4,color));
   stamp(0,0,grad);
   c.globalCompositeOperation='source-atop';
-  for(let i=0;i<4;i++)rect(0,55+i*8,360,2,'#ff651a26');
-});
+  for(let i=0;i<4;i++)rect(0,48+i*8,96,2,'#ff651a29');
+}));
 function speech(name,str,tag,sub,good,x,y,w){
   const accent=good?'#db2948':'#175ed0',paper='#fffae4';
   box(x-1,y+2,w+2,59,'#080e2b99',6);
@@ -52,26 +68,28 @@ function speech(name,str,tag,sub,good,x,y,w){
   label(sub,x+8,y+46,9,accent,'left');
 }
 // Keep the button targets still while the chart moves behind them.
-const logoLight=layer(360,103,()=>{});
+const logoLight=layer(96,106,()=>{});
 function titleLogo(t){
-  const y=5+Math.round(2*Math.sin(t*1.7));
-  c.drawImage(logo,169,y,302,86);
-  const beam=(t%5.6)*214-110;
-  if(beam<460){
-    const g=logoLight.getContext('2d');
-    g.clearRect(0,0,360,103);
-    g.globalCompositeOperation='source-over';
-    g.drawImage(logo,0,0);
-    g.globalCompositeOperation='source-in';
-    const shine=g.createLinearGradient(beam,0,beam+78,28);
-    for(const [x,a] of [[0,0],[.26,.18],[.39,.78],[.56,.78],[.58,.23],[.72,.35],[1,0]])
-      shine.addColorStop(x,'rgba(255,255,217,'+a+')');
-    g.fillStyle=shine;g.fillRect(0,0,360,103);
-    c.save();c.globalCompositeOperation='screen';
-    c.drawImage(logoLight,169,y,302,86);c.restore();
-  }
-  star(184,28+y,4+Math.round(2*Math.sin(t*3)));star(453,66+y,4,gold);
-  label('MAKE ANTS GREAT AGAIN',320,93,13,white,'center',3);
+  const shine=logoLight.getContext('2d'),beam=(t%5.6)*206-94;
+  c.save();c.imageSmoothingEnabled=false;
+  titleLetters.forEach((letter,i)=>{
+    const a=t*2.25-i*.85,x=168+i*76,y=5+Math.round(Math.sin(a)*3);
+    const offset=beam-i*91;
+    c.globalAlpha=.42;c.drawImage(letter,x+3,13,78,84);
+    c.globalAlpha=1;c.drawImage(letter,x,y,78,84);
+    if(offset>-80&&offset<100){
+      shine.globalCompositeOperation='source-over';shine.clearRect(0,0,96,106);shine.drawImage(letter,0,0);
+      shine.globalCompositeOperation='source-in';
+      const g=shine.createLinearGradient(offset,0,offset+62,18);
+      for(const [u,v] of [[0,0],[.34,.24],[.42,.85],[.62,.85],[.65,.2],[1,0]])
+        g.addColorStop(u,'rgba(255,255,224,'+v+')');
+      shine.fillStyle=g;shine.fillRect(0,0,96,86);
+      c.drawImage(logoLight,x,y,78,84);
+    }
+  });
+  c.restore();
+  star(175,34+Math.round(Math.sin(t*2)*4),4+Math.round(2*Math.sin(t*3)));star(468,66,4,gold);
+  label('MAKE ANTS GREAT AGAIN',320,95,13,white,'center',3);
 }
 function tickerWalk(t){
   const heights=[286,286,280,275,286,291,287,269,269,274,284,294,286,277,270,278];
@@ -90,7 +108,7 @@ function tickerWalk(t){
   const f=hopping?jump:clamp((phase-.79)*5,0,1);
   const feet=top(step)+(top(step+1)-top(step))*f-4*jump*(1-jump)*32;
   const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'crouch':'run';
-  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},97);
+  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},119);
 }
 function title(t,best){
   const phase=t%28;
@@ -149,7 +167,7 @@ function chapterMenu(t,save){
   arcadeButton(224,268,192,save?'이어하기  '+stampTime(save.stage*240):'장 시작');
   secondary(28,274,84,'타이틀');
   if(save)secondary(477,274,134,'처음부터 도전');
-  label(save?'체력 '+save.hp+'   ·   저장 자산 '+won(save.total):'→ 누르면 전진   ·   ← 후진   ·   SPACE 점프   ·   ↓ 급강하',320,328,10,'#e5efff','center',3);
+  label(save?'♥'.repeat(save.hp)+'♡'.repeat(3-save.hp)+'   ·   저장 자산 '+won(save.total):'→ 누르면 전진   ·   ← 후진   ·   SPACE 점프   ·   ↓ 급강하',320,328,10,'#e5efff','center',3);
 }
 function notice(t){
   city(t*4,t,30);rect(0,0,W,H,'#04091af2');

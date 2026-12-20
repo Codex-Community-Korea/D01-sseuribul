@@ -211,14 +211,14 @@ assert.equal(manual.p.x,stop);assert.equal(manual.scroll,pan);
 for(let i=0;i<12;i++)manual.step(STEP,{right:true});
 assert.equal(manual.market,reached);assert.equal(manual.profit,earned);
 console.log('Manual stop, return trip and single settlement passed');
-assert.equal(Object.keys(EVENTS).length,47);
+assert.equal(Object.keys(EVENTS).length,58);
 const cycle=create();
 const seen=new Set();
-for(let i=0;i<47;i++){
+for(let i=0;i<Object.keys(EVENTS).length;i++){
   cycle.nextEvent=0;cycle.event=null;cycle.events(STEP);
   seen.add(cycle.event.id);
 }
-assert.equal(seen.size,47);
+assert.equal(seen.size,Object.keys(EVENTS).length);
 for(const ride of Object.keys(rides)){
   const r=create();
   r.board(ride);

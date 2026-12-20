@@ -1,6 +1,8 @@
 'use strict';
 // Render only. The physical landing plane stays stable through the spring.
 function spring(b,t){
+  const beat=t-b.kick;
+  if(beat>=0&&beat<.28)return b.bias*6*Math.sin(beat*24)*Math.exp(-beat*7);
   const age=t-b.pressed;
   return age>=0&&age<.34?b.depth*Math.sin(age*26)*Math.exp(-age*8)*1.48:0;
 }
@@ -32,7 +34,7 @@ function tape(r){
   for(let j=Math.floor(r.scroll/TILE);j<=r.revealed;j++){
     const b=r.tiles[j],x=j*TILE-r.scroll;
     const h=(3+Math.min(25,Math.abs(b.move)*.45))*reveal(b,r.t);
-    rect(x+2,347-h,28,h,b.move>=0?'#21d69599':'#ff486c99');
+    rect(x+2,347-h,28,h,b.move>=0?'#ff476eaa':'#429bffaa');
   }
   rect(0,347,591,1,'#334a6c');
   label('거래량',8,354,8,'#acf0e4','left');
@@ -43,7 +45,7 @@ function tape(r){
   }
   const current=r.tiles[r.market];
   const up=current.move>=0;
-  const shade=up?'#21e297':'#ff4169';
+  const shade=up?'#ff486c':'#429bff';
   const price=quote(current.y);
   const row=Math.min(317,Math.round(screenY(r,current.y)));
   rect(591,62,49,H-62,'#0a1426');rect(591,62,1,H-62,'#354660');
@@ -53,7 +55,7 @@ function tape(r){
     rect(592,y,4,1,'#496181');
     digits(quote(r.cam+y).toLocaleString('ko-KR'),636,y,1.08,'#99afc9',38,'right');
   }
-  for(let x=0;x<591;x+=5)rect(x,row,2,1,up?'#71ffcd':'#ff7994');
+  for(let x=0;x<591;x+=5)rect(x,row,2,1,up?'#ff9dad':'#84cfff');
   box(591,row-9,49,18,ink);rect(593,row-7,47,14,shade);
   digits(price.toLocaleString('ko-KR'),616,row,1.25,'#071327',42,'center');
 }

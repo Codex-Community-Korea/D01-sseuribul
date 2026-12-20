@@ -15,7 +15,9 @@ const pilot=r=>{
   const urgent=shots.find(d=>eta(d)>-.11&&eta(d)<.31);
   const low=shots.find(d=>!d.high&&eta(d)>0&&eta(d)<.24);
   const wall=r.at(p.x+27).y<p.y-8||p.blocked;
-  if(p.ground&&(wall||low))r.jump();
+  const eye=r.dangers.some(d=>d.kind==='eye'&&d.delay-d.age>0&&d.delay-d.age<.22);
+  const trap=r.dangers.some(d=>d.kind==='plant'&&d.landed&&d.x>p.x&&d.x-p.x<r.cruise*.24);
+  if(p.ground&&(wall||low||eye||trap))r.jump();
   else if(!p.ground&&p.air&&p.vy>-45&&(wall||low||shots.some(d=>d.echo&&eta(d)>.08&&eta(d)<.4)))r.jump();
   return {right:true,hold:true,down:!!urgent?.slide};
 };

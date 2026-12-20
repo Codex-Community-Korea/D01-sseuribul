@@ -25,6 +25,26 @@ const audio=(()=>{
   }
   function sfx(name,k=0){
     switch(name){
+      case 'laserWarn':
+        for(const d of [0,.28,.55,.76])tone(840,1160,.086,.105,'square',d);
+        tone(132,720,.91,.13,'triangle');break;
+      case 'laserFire':
+        tone(1710,89,.23,.23,'sawtooth');tone(920,182,.19,.17,'square');
+        tone(1,1,.11,.12,'noise');break;
+      case 'crack':
+        tone(142,27,.29,.53,'sine');tone(1,1,.27,.31,'noise');
+        for(const d of [.06,.125,.2])tone(240,38,.115,.15,'sawtooth',d);break;
+      case 'bullBell':
+        tone(93,43,.23,.42,'sine');
+        [523,659,784,1047].forEach((f,i)=>tone(f,f,.26,.095,'square',i*.045));break;
+      case 'dipBell':case 'selloff':{
+        const hard=name==='selloff';
+        tone(hard?152:104,31,.38,hard?.62:.33,'sine');
+        tone(1,1,.15,hard?.17:.09,'noise');
+        tone(392,hard?54:155,.33,.12,'sawtooth');
+        if(hard)tone(146,38,.36,.48,'triangle',.14);
+        break;
+      }
       case 'rear':
         for(const at of [0,.16,.32])tone(290,680,.10,.12,'square',at);
         break;
@@ -61,30 +81,55 @@ const audio=(()=>{
       }
     }
   }
+  // Original 8-bar chip loops. Melody and bass are MIDI notes, a dot is a rest.
+  const songs={
+    title:{bpm:104,roots:[48,45,41,43,48,45,41,43],
+      lead:'E.G.A.G. C..EG... A.G.E.D. G...D... E.G.A.c. B.A.G.E. F.E.D.G. C.......'},
+    up:{bpm:136,roots:[48,43,45,41,48,40,41,43],
+      lead:'CEG.c.GE DGB.d.BG EAc.e.cA FGAc.AG. EGC.G.ce B.GE.BG. AcA.G.FE D.G.B.d.'},
+    down:{bpm:112,roots:[45,41,38,40,45,43,41,40],
+      lead:'A..E.C.. F..C.A.. D..A.F.E B...G... c..B.A.G D..B.G.. F..E.D.C B.E.....'}
+  };
+  for(const s of Object.values(songs))s.lead=s.lead.replaceAll(' ','');
+  const note={C:72,D:74,E:76,F:77,G:79,A:81,B:83,c:84,d:86,e:88};
+  const hz=n=>440*2**((n-69)/12);
+  let track='';
   function music(run){
-    if(!ctx)return;
-    if(run.chapter){
-      const tick=Math.floor(run.t*8);
-      if(run.audioTick===tick)return;
-      run.audioTick=tick;beat=tick;next=ctx.currentTime;
-    }else if(next>ctx.currentTime+.05)return;
-    next=Math.max(next,ctx.currentTime);
-    const delay=next-ctx.currentTime,b=beat++%64;
-    const root=[130.81,110,87.31,98][b>>4];
-    const fever=run.fever>0;
-    if(b%2===0)tone(root,root,.19,.15,'triangle',delay);
-    if(b%4===0)tone(126,39,.14,.24,'sine',delay);
-    if(b%8===4)tone(1,1,.095,.09,'noise',delay);
-    if(b%2)tone(1,1,.045,.035,'noise',delay);
-    const n=[0,7,12,7,16,0,12,19,16,12,7,0,12,7,19,12][b%16];
-    if(fever||b%4!==1)tone(root*2*2**(n/12),root*2*2**(n/12),.15,fever?.054:.033,'square',delay);
-    if(run.hp===1&&b%8===0)sfx('pulse');
-    next+=fever?.104:.134-.008*Math.min(1,run.speed/200);
+    if(!ctx||muted||ctx.state!=='running')return;
+    const key=run?.song||'title';
+    if(key!==track){track=key;beat=0;next=ctx.currentTime+.025}
+    const s=songs[key],minor=key==='down',home=key==='title';
+    next=Math.max(ctx.currentTime,next);
+    while(next<ctx.currentTime+.08){
+      const b=beat++%128,j=b%16,root=s.roots[b>>4],dt=next-ctx.currentTime;
+      const step=15/s.bpm;
+      if(!(b%4)||(!home&&b%8===6)){
+        const f=hz(root+(b%8===6?7:0));
+        tone(f,f,step*3.4,minor?.25:.2,'triangle',dt);
+      }
+      if(j===0||j===8||(!home&&(j===6||j===12)))tone(137,39,.17,home?.1:.22,'sine',dt);
+      if(j===4||j===12)tone(1,1,.11,home?.028:.068,'noise',dt);
+      if(b%4===2||(!home&&b%4===3))tone(1,1,.035,.023,'noise',dt);
+      if(!(b%2)){
+        const n=note[s.lead[b>>1]];
+        if(n){
+          const f=hz(n-(minor?12:0));
+          tone(f,f,step*(minor?4:2.3),home?.078:.052,home?'triangle':'square',dt);
+          tone(f/2,f/2,step*3,.048,'triangle',dt+.035);
+        }
+      }
+      if(b%4===1||run?.fever&&b%2===1){
+        const f=hz(root+12+[0,7,12,7][(b>>2)%4]);
+        tone(f,f,.16,run?.fever?.06:.032,'square',dt);
+      }
+      if(run?.hp===1&&b%16===0)sfx('pulse');
+      next+=step;
+    }
   }
   function toggle(){
     muted=!muted;
     if(bus)bus.gain.setTargetAtTime(muted?0:.5,ctx.currentTime,.01);
     if(!muted)sfx('coin');
   }
-  return {unlock,sfx,music,toggle,get muted(){return muted}};
+  return {unlock,sfx,music,toggle,get track(){return track},get muted(){return muted}};
 })();

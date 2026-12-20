@@ -49,7 +49,7 @@ async function loadPlayer(){
   }
 }
 loadPlayer();
-function paintPlayer(x,y,{pose,face,age},size=71){
+function paintPlayer(x,y,{pose,face,age},size=87){
   const clip=motions[pose].sheet?motions[pose]:motions.run;
   if(!clip.sheet)return;
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);
@@ -80,7 +80,7 @@ function playerFrame(r,endAge=0){
   else if(['run','sprint','reverse_run'].includes(r.lastPose))pose='brake';
   else if(r.lastPose==='brake'&&t-r.poseStart<.16)pose='brake';
   const move=r.at(p.x).move;
-  const face=r.mount||p.safe>0?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
+  const face=r.mount||p.safe>0||t<r.shieldUntil?'invincible':r.fever>0?'burning':move>=30?'surge':move<=-30?'crash':
     move>0?'up':move<0?'down':'normal';
   if(r.lastPose!==pose){r.lastPose=pose;r.poseStart=t}
   let age=t-r.poseStart;

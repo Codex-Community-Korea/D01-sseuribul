@@ -1,14 +1,14 @@
 // Use project-relative PNG, animated GIF or WebP paths. Rebuild MAGA.html after edits.
 const assets={
-  bullMove:'assets/mounts/animations-v1/bull/move.png',
-  carpetMove:'assets/mounts/animations-v1/carpet/move.png',
-  rocketMove:'assets/mounts/animations-v1/rocket/move.png',
-  limoMove:'assets/mounts/animations-v1/limousine/move.png',
-  limoFront:'assets/mounts/animations-v1/limousine/foreground.png',
   bull:'assets/mounts/황소/황소.png',
   limo:'assets/mounts/리무진/리무진.png',
   rocket:'assets/mounts/로켓/로켓.png',
   carpet:'assets/mounts/지폐양탄자/지폐양탄자.png',
+  bull_move:'assets/mounts/animations-v1/bull/move.png',
+  rocket_move:'assets/mounts/animations-v1/rocket/move.png',
+  carpet_move:'assets/mounts/animations-v1/carpet/move.png',
+  limo_move:'assets/mounts/animations-v1/limousine/move.png',
+  limo_front:'assets/mounts/animations-v1/limousine/foreground.png',
   bear_chase:'assets/villains/bear/chase_sheet.png',
   bear_throw:'assets/villains/bear/throw_sheet.png',
   bear_melee:'assets/villains/bear/melee_sheet.png',
@@ -30,6 +30,7 @@ async function warmArt(){
     if(!key.includes('_')&&!rides[key])continue;
     try{
       await img.decode();
+      if(key.endsWith("_move")||key==="limo_front")continue;
       const sizes=rides[key]?[rides[key].height,16]:[key.startsWith('bear_')?86:83];
       for(const size of sizes){
         const h=size*3*(rides[key]?1:2);
