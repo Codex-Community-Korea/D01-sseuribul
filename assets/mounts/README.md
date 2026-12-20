@@ -46,3 +46,15 @@
 ## 기본 이동 모션
 
 [4종 움직임과 사용법](animations-v1/README.md) · [GIF 미리보기](animations-v1/preview.gif)
+
+
+## 확장 모션 v2 · 최신
+
+[동작·표정·페페 선택 미리보기](animations-v2/index.html) · [사용법과 규격](animations-v2/README.md)
+
+- 황소·리무진·로켓·지폐 양탄자 각각 기본 이동·가속·점프·착지·피격 5종, 총 20종.
+- 황소는 페페와 같은 12개 시장 상태의 표정과 추가 피격·환호·좌절·넘어짐 표정을 제공.
+- 페페 세션의 죽창·삼성 개미·턱시도 탑승 시트로 실제 합성 미리보기를 제공.
+- 동작별 재생 시간, 반복 여부, seat_anchor와 리무진 선루프 전경을 포함.
+
+![확장 모션 미리보기](animations-v2/preview_move.gif)

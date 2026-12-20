@@ -1,0 +1,142 @@
+[
+  {
+    "id": "bull",
+    "action": "move",
+    "unique_body_frames": 8,
+    "ms": 110,
+    "loop": true
+  },
+  {
+    "id": "bull",
+    "action": "boost",
+    "unique_body_frames": 8,
+    "ms": 80,
+    "loop": true
+  },
+  {
+    "id": "bull",
+    "action": "jump",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "bull",
+    "action": "land",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "bull",
+    "action": "hit",
+    "unique_body_frames": 8,
+    "ms": 70,
+    "loop": false
+  },
+  {
+    "id": "limousine",
+    "action": "move",
+    "unique_body_frames": 8,
+    "ms": 110,
+    "loop": true
+  },
+  {
+    "id": "limousine",
+    "action": "boost",
+    "unique_body_frames": 8,
+    "ms": 80,
+    "loop": true
+  },
+  {
+    "id": "limousine",
+    "action": "jump",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "limousine",
+    "action": "land",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "limousine",
+    "action": "hit",
+    "unique_body_frames": 8,
+    "ms": 70,
+    "loop": false
+  },
+  {
+    "id": "rocket",
+    "action": "move",
+    "unique_body_frames": 8,
+    "ms": 110,
+    "loop": true
+  },
+  {
+    "id": "rocket",
+    "action": "boost",
+    "unique_body_frames": 8,
+    "ms": 80,
+    "loop": true
+  },
+  {
+    "id": "rocket",
+    "action": "jump",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "rocket",
+    "action": "land",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "rocket",
+    "action": "hit",
+    "unique_body_frames": 8,
+    "ms": 70,
+    "loop": false
+  },
+  {
+    "id": "carpet",
+    "action": "move",
+    "unique_body_frames": 8,
+    "ms": 110,
+    "loop": true
+  },
+  {
+    "id": "carpet",
+    "action": "boost",
+    "unique_body_frames": 8,
+    "ms": 80,
+    "loop": true
+  },
+  {
+    "id": "carpet",
+    "action": "jump",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "carpet",
+    "action": "land",
+    "unique_body_frames": 8,
+    "ms": 65,
+    "loop": false
+  },
+  {
+    "id": "carpet",
+    "action": "hit",
+    "unique_body_frames": 8,
+    "ms": 70,
+    "loop": false
+  }
+]
