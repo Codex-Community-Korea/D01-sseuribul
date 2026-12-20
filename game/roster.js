@@ -85,8 +85,8 @@ const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
   return [id,{cast,title,pattern,portrait,caption,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
 }));
 const rides={
-  bull:{name:'황소',ability:'질주 · 단차 돌파',height:43,seat:32},
+  bull:{name:'황소',ability:'질주 · 단차 돌파',height:48,seat:36},
   limo:{name:'리무진',ability:'피격 1회 방어',height:44,seat:24},
-  rocket:{name:'로켓',ability:'꾹 눌러 상승',height:40,seat:27},
+  rocket:{name:'로켓',ability:'꾹 눌러 상승',height:45,seat:30},
   carpet:{name:'지폐 양탄자',ability:'연타 비행 · 자석',height:34,seat:17}
 };

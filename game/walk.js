@@ -63,7 +63,7 @@ class RandomWalk extends Run{
   }
   step(dt,keys={}){
     if(this.end)return;
-    super.step(dt,{...keys,right:!keys.left});
+    super.step(dt,keys);
     // Limit the capital exposed to compounding on very long runs.
     this.bank=Math.max(this.bank,this.total-5000000);
     // Discard old quotes in whole periods of the 92-tile pickup cycle.

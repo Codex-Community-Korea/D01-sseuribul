@@ -205,7 +205,7 @@ class ChapterRun extends Run{
   }
   step(dt,keys={}){
     if(this.end)return;
-    super.step(dt,{...keys,right:!keys.left});
+    super.step(dt,keys);
     if(!this.end&&this.stage<3&&this.local>=240-1e-8){
       this.hp=Math.min(3,this.hp+1);
       this.checkpoint={stage:this.stage+1,principal:this.principal,total:this.total,

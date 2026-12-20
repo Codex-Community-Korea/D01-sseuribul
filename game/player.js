@@ -46,7 +46,7 @@ async function loadPlayer(){
   }
 }
 loadPlayer();
-function paintPlayer(x,y,{pose,face,age},size=64){
+function paintPlayer(x,y,{pose,face,age},size=71){
   const clip=motions[pose].sheet?motions[pose]:motions.run;
   if(!clip.sheet)return;
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);

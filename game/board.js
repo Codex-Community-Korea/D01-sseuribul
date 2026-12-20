@@ -67,11 +67,11 @@ function hud(r){
   label('원금 '+shortWon(r.principal),231,9,7.5,dim,'right');
   digits(won(r.total),124,28,1.85,r.coinPulse>0?gold:light,106);
   digits(stampTime(remaining),296,18,2.55,light,98,'center');
-  const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.chapter?(r.stage===3?'FINAL':'STAGE '+(r.stage+1)):'120초');
+  const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
   label(progress,296,36,8,gold);
   label('개미전자  ·  가상',364,10,8,dim,'left');
   label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right');
-  label(r.walk?'랜덤워크':r.chapter?stages[r.stage].name:'120초 도전',364,29,12,white,'left',2);
+  label(r.walk?'랜덤워크':stages[r.stage].name,364,29,12,white,'left',2);
   const wait=Math.ceil((r.walk?Math.min(r.nextEvent,r.nextVillain):r.nextEvent)-r.t);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
   label(status,562,29,9,r.dangers.length?gold:dim,'right');
@@ -97,7 +97,7 @@ function hud(r){
   const cityTime=r.chapter?r.travelCity:r.t;
   label(cityIndex(cityTime,18)?'NEW YORK  ·  월스트리트':'SEOUL  ·  남산타워',9,72,8,'#c3d6ea','left',2);
   if(r.chapter)chapterHud(r);
-  else if(r.t<3.5&&!r.event&&!r.dangers.length)label(r.walk?'무한 생존   ·   SPACE 점프   ↓ 숙이기':'→ 달리기    ← 후진    SPACE 2단 점프',320,89,10,white,'center',3);
+  else if(r.t<3.5&&!r.event&&!r.dangers.length)label('→ 전진    ← 후진    SPACE 점프    ↓ 숙이기',320,89,10,white,'center',3);
   if(r.event)news(r.event);
 }
 function chapterHud(r){
@@ -115,7 +115,7 @@ function chapterHud(r){
   }else if(t<3.6||t>=175&&t<180||t>=228){
     const title=t<3.6?'0'+(r.stage+1)+'   '+stage.name:t>=228?'배당 시간   +1 HP':'잠시 후   '+stage.boss;
     label(title,320,88,16,stage.tint,'center',4);
-    label(t<3.6?stage.skill+'   /   자동 전진':t>=228?'다음 구간 진입 시 저장':'공격 직전 경고를 확인하세요',320,106,9,white,'center',3);
+    label(t<3.6?stage.skill+'   /   → 전진':t>=228?'다음 구간 진입 시 저장':'공격 직전 경고를 확인하세요',320,106,9,white,'center',3);
   }
 }
 function drawBoss(r){

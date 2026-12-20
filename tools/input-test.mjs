@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const elements=new Map(),handlers={};
 const $=id=>{
-  if(!elements.has(id))elements.set(id,{style:{},setPointerCapture(){}});
+  if(!elements.has(id))elements.set(id,{style:{},getBoundingClientRect(){return {left:0,width:640}},setPointerCapture(){}});
   return elements.get(id);
 };
 const window={addEventListener:(name,fn)=>handlers[name]=fn};
@@ -21,8 +21,25 @@ down('Enter');up('Enter');
 assert.equal(game.state,'chapters');
 down('Escape');up('Escape');
 down('KeyR');up('KeyR');assert.ok(game.run.walk);
+function manual(run){
+  const tick=(n)=>{for(let i=0;i<n;i++)run.step(1/120,game.keys)};
+  const start=run.scroll+run.p.x;
+  tick(60);
+  assert.equal(run.scroll+run.p.x,start);
+  assert.equal(run.paid,0);
+  down('ArrowRight');tick(60);up('ArrowRight');
+  const stop=run.scroll+run.p.x;
+  assert.ok(stop-start>80);
+  tick(24);assert.equal(run.scroll+run.p.x,stop);
+  $('right').onpointerdown({currentTarget:$('right'),pointerId:87});
+  tick(10);window.onpointerup({pointerId:87});
+  assert.ok(run.scroll+run.p.x>stop);
+  assert.ok(!game.keys.right);
+}
+manual(game.run);
 down('KeyP');up('KeyP');$('home').onclick({currentTarget:{blur(){}}});
-$('classic').onclick({currentTarget:{blur(){}}});
+down('Enter');up('Enter');down('Enter');up('Enter');
+assert.ok(game.run.chapter);manual(game.run);
 assert.equal(game.state,'playing');
 const r=game.run;
 const step=()=>r.step(1/120,game.keys);

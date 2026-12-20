@@ -27,13 +27,13 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  for(const id of ['play','home','pause','extra','classic','portrait'])$(id).hidden=true;
+  for(const id of ['play','home','pause','extra','portrait'])$(id).hidden=true;
+  $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);
   if(state==='title'){
     clock=0;
-    action('play','매수 시작',134,252,132,34);
-    action('extra','랜덤워크',271,252,126,34);
-    action('classic','120초 도전',402,256,104,26);
+    action('play','매수 시작',164,252,151,34);
+    action('extra','랜덤워크',325,252,151,34);
   }
   if(state==='chapters'){
     action('play',saved?'이어하기':'장 시작',224,268,192,34);
@@ -51,7 +51,7 @@ function begin(mode,point){
   if(mode==='chapter'){
     saved=point;persistStage(point);
     run=new ChapterRun(point,audio.sfx,s=>{saved=s;persistStage(s)});
-  }else run=mode==='walk'?new RandomWalk(Math.random,audio.sfx):new Run(Math.random,audio.sfx);
+  }else run=new RandomWalk(Math.random,audio.sfx);
   audio.sfx('start');enter('playing');
 }
 
@@ -61,14 +61,13 @@ function play(){
   if(state==='title')enter('chapters');
   else if(state==='chapters')begin('chapter',saved);
   else if(state==='paused')enter('playing');
-  else if(state==='over')begin(run.walk?'walk':run.chapter?'chapter':'classic',run.end==='out'?run.checkpoint:null);
+  else if(state==='over')begin(run.walk?'walk':'chapter',run.end==='out'?run.checkpoint:null);
 }
 function alternate(){
   audio.unlock();
   if(state==='title')begin('walk');
   else if(state==='chapters')begin('chapter');
 }
-function classic(){audio.unlock();begin('classic')}
 function pauseGame(){
   if(state==='playing')enter('paused');
   else if(state==='paused')play();
@@ -78,7 +77,7 @@ function fullscreen(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-for(const [id,action] of Object.entries({play,classic,extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
+for(const [id,action] of Object.entries({play,extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
   $(id).onclick=e=>{e.currentTarget.blur();action()};
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
@@ -103,14 +102,21 @@ window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
   if(state==='notice'){enter('title');return}
   if(state==='playing'){
-    const bounds=(run.chapter||run.walk)&&e.target.getBoundingClientRect();
+    const bounds=e.target.getBoundingClientRect();
     const down=bounds&&e.pointerType!=='mouse'&&e.clientX-bounds.left<bounds.width*.38;
     touches.set(e.pointerId,down?'down':'hold');readControls();
     if(!down)run.jump();
     e.target.setPointerCapture(e.pointerId);
   }
 };
-window.onpointerup=window.onpointercancel=$('world').onlostpointercapture=e=>{
+for(const direction of ['left','right']){
+  $(direction).onpointerdown=e=>{
+    if(state!=='playing')return;
+    touches.set(e.pointerId,direction);readControls();
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+}
+window.onpointerup=window.onpointercancel=window.onlostpointercapture=e=>{
   if(touches.delete(e.pointerId))readControls();
 };
 function loseFocus(){
@@ -124,8 +130,8 @@ function overlay(){
   if(state==='paused'){
     panel(155,74,330,207,'#1b2349');
     label('일시정지',320,109,20,gold);
-    label(run.chapter||run.walk?'← 후진    SPACE 2단 점프    ↓ 숙이기 · 급강하':'← 후진   → 달리기   SPACE 2단 점프   ↓ 급강하',320,146,11);
-    label(run.walk?'랜덤워크  ·  생존 '+stampTime(run.t)+'  /  최고 '+stampTime(walkBest.time):run.chapter?stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00':'120초 동안 살아남아 총자산을 늘리세요.',320,171,11,'#c7d9ff');
+    label('← 후진   → 전진   SPACE 2단 점프   ↓ 급강하',320,146,11);
+    label(run.walk?'랜덤워크  ·  생존 '+stampTime(run.t)+'  /  최고 '+stampTime(walkBest.time):stages[run.stage].name+'  /  '+stampTime(run.t)+'  ·  15:00',320,171,11,'#c7d9ff');
     button(196,'계속하기');label('타이틀로',320,249,11);
   }else{
     panel(142,21,356,316,'#182448');

@@ -17,7 +17,7 @@ const pilot=r=>{
   const wall=r.at(p.x+27).y<p.y-8||p.blocked;
   if(p.ground&&(wall||low))r.jump();
   else if(!p.ground&&p.air&&p.vy>-45&&(wall||low||shots.some(d=>d.echo&&eta(d)>.08&&eta(d)<.4)))r.jump();
-  return {hold:true,down:!!urgent?.slide};
+  return {right:true,hold:true,down:!!urgent?.slide};
 };
 for(let k=0;k<112000&&!r.end;k++){
   const keys=pilot(r);

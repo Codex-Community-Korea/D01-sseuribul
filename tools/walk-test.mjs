@@ -14,7 +14,7 @@ for(let i=0;i<120*1850;i++){
   r.p.safe=1;
   const p=r.p,wall=p.blocked||r.at(p.x+27).y<p.y-8;
   if(wall&&(p.ground||p.air&&p.vy>-45))r.jump();
-  r.step(STEP,{hold:true});
+  r.step(STEP,{right:true,hold:true});
   if(r.event&&prev!==r.event){
     seen.add(r.event.id);prev=r.event;
     if(r.t>900)late++;

@@ -91,7 +91,7 @@ function tickerWalk(t){
   const f=hopping?jump:clamp((phase-.79)*5,0,1);
   const feet=top(step)+(top(step+1)-top(step))*f-4*jump*(1-jump)*32;
   const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'jump_prepare':'run';
-  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='jump_prepare'?phase*2.25:(jump%0.5)*.64},89);
+  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='jump_prepare'?phase*2.25:(jump%0.5)*.64},97);
 }
 function title(t,best){
   const phase=t%28;
@@ -112,13 +112,11 @@ function title(t,best){
     speech(e.cast,e.title,'속보','장 시작 전  ·  미리보기',true,290,143,205);
   }else showPortrait(null);
   tickerWalk(t);
-  box(124,230,392,73,'#070e25f5',6);
-  label('챕터 01 · 검은 월요일',200,242,9,gold);
-  label('무한 생존',334,242,9,'#a8f6ff');
-  label('수동 러너',454,242,9,'#c3d8ff');
-  arcadeButton(134,252,132,'매수 시작');
-  arcadeButton(271,252,126,'랜덤워크','#7fcaff');
-  secondary(402,256,104,'120초 도전');
+  box(154,230,332,73,'#070e25f5',6);
+  label('챕터 01 · 검은 월요일',239,242,9,gold);
+  label('무한 생존',400,242,9,'#a8f6ff');
+  arcadeButton(164,252,151,'매수 시작');
+  arcadeButton(325,252,151,'랜덤워크','#7fcaff');
   label('랜덤워크 최고 기록    '+stampTime(walkBest.time)+'   /   '+won(walkBest.assets),320,296,8,'#ffe5a2');
   rect(0,313,W,47,'#080f21');rect(0,313,W,2,'#364674');
   label('←  →  이동       SPACE  점프 · 2단 점프       ↓  숙이기 · 급강하       P  일시정지       M  소리',320,329,10,'#f1f4ff');
@@ -128,7 +126,7 @@ function chapterMenu(t,save){
   city(t*16,t,28);rect(0,0,W,H,'#060e28aa');
   label('CHAPTER   01',320,21,10,gold);
   label('검은 월요일',320,49,25,white,'center',4);
-  label('15분 생존   /   자동 전진   /   구간마다 자동 저장',320,75,10,'#bbe6ff');
+  label('15분 생존   /   → 전진   /   구간마다 자동 저장',320,75,10,'#bbe6ff');
   for(let i=0;i<4;i++){
     const x=23+150*i,y=93,meta=stages[i],cx=x+72,active=(save?.stage??0)===i;
     box(x,y+3,143,157,'#060b22',5);box(x,y,143,156,active?gold:'#495e8d',5);
@@ -152,7 +150,7 @@ function chapterMenu(t,save){
   arcadeButton(224,268,192,save?'이어하기  '+stampTime(save.stage*240):'장 시작');
   secondary(28,274,84,'타이틀');
   if(save)secondary(477,274,134,'처음부터 도전');
-  label(save?'체력 '+save.hp+'   ·   저장 자산 '+won(save.total):'SPACE 점프   ·   ↓ 급강하   ·   터치 화면은 왼쪽을 눌러 숙이기',320,328,10,'#e5efff','center',3);
+  label(save?'체력 '+save.hp+'   ·   저장 자산 '+won(save.total):'→ 누르면 전진   ·   ← 후진   ·   SPACE 점프   ·   ↓ 급강하',320,328,10,'#e5efff','center',3);
 }
 function notice(t){
   city(t*4,t,30);rect(0,0,W,H,'#04091af2');

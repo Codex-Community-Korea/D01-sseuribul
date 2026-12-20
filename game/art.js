@@ -211,7 +211,7 @@ function drawRun(r,t,endAge){
   rect(0,0,W,H,'#08122c33');
   chartGrid(r);
   if(r.chapter&&r.stage>=2)rect(0,62,W,298,r.stage===3?'#68032355':'#5a195538');
-  if(r.mount||r.fever){
+  if(r.speed>1&&(r.mount||r.fever)){
     for(let n=0;n<28;n++){
       const x=640-((n*173+Math.floor(t*540))%720);
       rect(x,87+n*67%245,18+(n%5)*8,n%3?1:2,n%2?'#ffdd655c':'#9beaff66');
@@ -382,7 +382,7 @@ function rider(r,py,frame){
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
   if(id!=='limo')rideImage(id,p.x,y,meta.height);
-  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,70);
+  paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,77);
   if(id==='limo')rideImage(id,p.x,y,meta.height);
   c.restore();
 }
