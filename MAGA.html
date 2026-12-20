@@ -113,8 +113,8 @@ const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
 const rides={
   bull:{name:'황소',ability:'높은 단차 돌파',height:43,seat:32},
   limo:{name:'리무진',ability:'피격 1회 방어',height:44,seat:24},
-  rocket:{name:'로켓',ability:'3단 점프',height:40,seat:27},
-  carpet:{name:'지폐 양탄자',ability:'코인 자석',height:34,seat:17}
+  rocket:{name:'로켓',ability:'꾹 눌러 상승',height:40,seat:27},
+  carpet:{name:'지폐 양탄자',ability:'연타 비행 · 자석',height:34,seat:17}
 };
 
 </script>
@@ -129,7 +129,7 @@ class Run {
     this.r=random; this.sound=sound;
     this.t=0; this.scroll=0; this.cam=254-HORIZON; this.speed=0; this.cruise=START_SPEED;this.axis=0;this.stride=0; this.end='';
     this.chase={x:-36,age:0,active:false,cooldown:0,actor:'bear',count:0,meleeAt:-10};
-    this.nextShot=2.4;this.shotCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
+    this.nextShot=2.4;this.shotCount=0;this.throwCount=0;this.fromRear=true;this.breaks=0;this.returnShot=null;
     this.backAt=this.guardedAt=this.perfectAt=this.healedAt=-10;
     this.motionCue=0;this.coinPulse=0;this.shock=null;
     this.hp=3; this.principal=this.total=1000000; this.paid=0;
@@ -138,14 +138,14 @@ class Run {
       safe:0,bounce:0,squash:0,blocked:false};
     this.frontier=this.p.x;this.earnedDistance=0;this.stalled=0;
     this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
-    this.bag=[];this.mount=null;this.rideNo=0;this.extraJump=false;
+    this.bag=[];this.mount=null;this.rideNo=0;
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
     this.trend=0; this.streak=0; this.market=Math.floor(this.p.x/TILE); this.regime=0;
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
-  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,304)}
+  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,338)}
   fill(force=-1){
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
@@ -246,7 +246,6 @@ class Run {
   }
   board(ride){
     this.mount={ride,left:7};
-    this.extraJump=ride==='rocket';
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
     this.pop(this.p.x,this.p.y-74,rides[ride].name+' 돌파 모드!');
   }
@@ -280,13 +279,38 @@ class Run {
     this.sound(reason==='out'?'out':'clear');
   }
   jump(){this.p.buffer=.08}
+  flight(dt,keys,base){
+    const p=this.p,m=this.mount;
+    const rocket=m?.ride==='rocket',carpet=m?.ride==='carpet';
+    if(!rocket&&!carpet)return false;
+    // A held key powers the rocket. Only a new press beats the carpet upwards.
+    const thrust=rocket&&!!keys.hold&&!keys.down;
+    const tap=p.buffer>0&&!keys.down;
+    p.buffer=0;
+    if(p.bounce>0||p.safe>1.41){m.thrust=false;return false}
+    if(tap||(thrust&&!m.thrust)){
+      this.sound(p.ground?'jump':'double');
+      p.vy=rocket?-158:-322;
+      p.air=false;p.ground=false;p.coyote=0;
+    }
+    m.thrust=thrust;
+    if(keys.down)p.vy=Math.min(770,p.vy+3080*dt);
+    else if(thrust)p.vy=Math.max(-230,p.vy-1520*dt);
+    else p.vy=Math.min(carpet?345:465,p.vy+(carpet?1090:1520)*dt);
+    // Ease into the ceiling. Lower terrain must never teleport a rider down.
+    const room=132-(base.y-p.y);
+    if(p.vy<0)p.vy=Math.max(p.vy,-Math.max(0,room)*10);
+    if(thrust&&room<0)p.vy=Math.min(220,-room*6);
+    return true;
+  }
   move(dt,keys){
     const p=this.p, oldX=p.x;
     p.bounce=Math.max(0,p.bounce-dt);p.safe=Math.max(0,p.safe-dt);p.squash=Math.max(0,p.squash-dt);
     p.coyote=p.ground?.09:Math.max(0,p.coyote-dt);
-    if(p.buffer>0&&(p.coyote>0||p.air||this.extraJump)){
+    const flying=this.flight(dt,keys,this.at(oldX));
+    if(!flying&&p.buffer>0&&(p.coyote>0||p.air)){
       const double=!p.coyote;
-      if(double){if(!p.air)this.extraJump=false;p.air=false}
+      if(double)p.air=false;
       p.buffer=p.coyote=0;p.ground=false;p.vy=double?-321:-394;
       if(double)this.jumpRing={x:p.x+this.scroll,y:p.y,t:this.t};
       this.sound(double?'double':'jump');
@@ -323,7 +347,8 @@ class Run {
     const base=this.at(p.x);
     if(p.ground&&Math.abs(base.y-p.y)<=stepHeight)p.y=base.y;
     const gravity=p.bounce>0?1180:keys.down?3080:p.vy<0&&!keys.hold?2260:1450;
-    p.vy=Math.min(770,p.vy+gravity*dt);p.y+=p.vy*dt;
+    if(!flying)p.vy=Math.min(770,p.vy+gravity*dt);
+    p.y+=p.vy*dt;
     if(p.y>=base.y){
       if(!p.ground||base!==oldFloor){
         base.pressed=this.t;
@@ -337,7 +362,7 @@ class Run {
         this.burst(p.x,base.y,'#fff4ca',hard?13:6,hard?84:48);
         if(!base.bonus&&base.move>8){base.bonus=true;this.chain()}
       }
-      p.y=base.y;p.vy=0;p.ground=true;p.air=true;this.extraJump=this.mount?.ride==='rocket';
+      p.y=base.y;p.vy=0;p.ground=true;p.air=true;
     }else p.ground=false;
     // Only intentional, first-time progress pays. A knockback consumes ground
     // without credit, so it cannot be cashed in later by walking back and forth.
@@ -398,7 +423,10 @@ class Run {
   fire(object,rear,source=null,high=this.shotCount>0&&this.r()<.42){
     this.shotCount++;
     const dir=rear?1:-1;
-    this.dangers.push({kind:'shot',object,dir,high,x:rear?-15:607,age:0,
+    const thrower=rear&&!source&&!this.chase.active&&this.p.x>145?
+      ['bear','pig','reaper'][this.throwCount++%3]:null;
+    if(thrower)object={bear:'sell',pig:'bag',reaper:'skull'}[thrower];
+    this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:607,age:0,
       delay:rear?.86:.68,source, speed:0});
     this.sound(rear?'rear':'incoming');
   }
@@ -515,6 +543,7 @@ class Run {
     }
     const p=this.p;
     this.dangers=this.dangers.filter(d=>{
+      if(this.end)return true;
       d.age+=dt;
       if(d.kind==='shot')return this.updateShot(d,dt);
       const a=d.age-d.delay, phone=d.kind==='phone';
@@ -553,10 +582,10 @@ class Run {
     if(this.end)return;
     if(this.freeze>0){this.freeze-=dt;return}
     this.t=Math.min(DURATION,this.t+dt);
-    if(this.mount&&(this.mount.left-=dt)<=0){this.mount=null;this.extraJump=false}
+    if(this.mount&&(this.mount.left-=dt)<=0)this.mount=null;
     this.shake=Math.max(0,this.shake-30*dt);this.flash=Math.max(0,this.flash-dt);
     if(this.fever>0&&(this.fever-=dt)<=0)this.resetCombo();
-    const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.22})[this.mult];
+    const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.44})[this.mult];
     const input=Number(!!keys.right)-Number(!!keys.left);
     this.motionCue=Math.max(0,this.motionCue-dt);this.coinPulse=Math.max(0,this.coinPulse-dt);
     if(input&&input!==this.axis&&!this.motionCue){
@@ -566,7 +595,7 @@ class Run {
     if(input<0&&this.axis>=0)this.backAt=this.t;
     this.down=!!keys.down;
     this.axis=input;
-    const targetSpeed=Math.min(285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
+    const targetSpeed=Math.min(this.fever>0?330:285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
     this.cruise+=(targetSpeed-this.cruise)*dt*7;
     this.updateLifts(dt);
     const previousScroll=this.scroll;
@@ -1261,13 +1290,21 @@ function rider(r,py,frame){
   const id=mount.ride,meta=rides[id];
   const bob=p.ground?Math.sin(r.stride*12)*1.5:0;
   const y=py+bob;
-  if(id==='rocket'&&!p.ground){
-    rect(p.x-55,y-14,35,3,'#ff8138');rect(p.x-48,y-11,25,3,gold);
+  c.save();
+  if(id==='rocket'||id==='carpet'){
+    const pitch=clamp(p.vy/1700,-.18,.16);
+    c.translate(p.x,y-meta.seat);c.rotate(pitch);c.translate(-p.x,meta.seat-y);
+  }
+  if(id==='rocket'&&mount.thrust){
+    const length=17+Math.floor(4*Math.sin(t*58));
+    rect(p.x-35-length,y-16,length+8,6,'#ff8138');
+    rect(p.x-30-length,y-14,length+3,3,gold);
   }
   if(id==='carpet')for(let i=0;i<5;i++)star(p.x-46+(i*37+Math.floor(t*45))%90,y-6+(i%2)*6,2,gold);
   if(id!=='limo')rideImage(id,p.x,y,meta.height);
   paintPlayer(p.x+(id==='rocket'?2:-4),y-meta.seat,frame,56);
   if(id==='limo')rideImage(id,p.x,y,meta.height);
+  c.restore();
 }
 
 // Projectile art faces right. The throw, incoming pass and rebound share one sprite.
@@ -1325,7 +1362,7 @@ function incoming(d,r){
   const mounted=(r.mount?.left??0)>eta&&!d.high;
   if(eta>0){
     const x=rear?2:498,top=clamp(y-(d.thrower?68:46),122,270);
-    const action=mounted?'격파':d.high?'지상 유지':eta>.37?'낮은 공격':'점프!';
+    const action=mounted?'격파':d.high?'지상 유지':eta>.37?'낮은 공격':'꾹 점프';
     box(x,top,91,21,'#060c21',3);rect(x+2,top+2,87,16,mounted?'#125546':d.high?'#195099':'#ae173e');
     label((rear?'후방 ▶ ':'◀ 전방 ')+action,x+45,top+10,9,white);
     rect(x+2,top+18,Math.ceil(87*clamp(1-eta/(d.delay+.72),0,1)),2,gold);
@@ -1713,9 +1750,14 @@ function hud(r){
     rect(76+5*i,47,Math.ceil(4*clamp(charge*15-i,0,1)),7,r.fever?gold:'#55e4dc');
   }
   label('×'+r.mult,170,51,10,gold);
-  label('점프',198,51,8,dim,'left');
-  const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air)+Number(!!r.extraJump);
-  for(let i=0;i<(r.mount?.ride==='rocket'?3:2);i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
+  const ride=r.mount?.ride;
+  if(ride==='rocket'||ride==='carpet'){
+    label(ride==='rocket'?'SPACE 꾹':'SPACE 연타',222,51,8,'#92e4ff');
+  }else{
+    label('점프',198,51,8,dim,'left');
+    const jumps=Number(r.p.ground||r.p.coyote>0)+Number(r.p.air);
+    for(let i=0;i<2;i++)rect(222+i*9,47,6,8,i<jumps?'#92e4ff':'#34405b');
+  }
   if(r.stalled>=1.25)label('소득 정지  ·  앞으로 이동',341,51,8,gain);
   else if(r.mount){
     const meta=rides[r.mount.ride];
@@ -1739,6 +1781,14 @@ const signed=(v,n)=>(n>0?'+':'')+v;
 const pct=r=>signed(r.roi.toFixed(1)+'%',r.roi);
 const portrait=$('portrait');
 let state='title',run,clock=0,best=0,acc=0,keys={},high=false;
+const pressed=new Set(),jumpPointers=new Set();
+function clearControls(){
+  pressed.clear();jumpPointers.clear();keys={};
+}
+function readControls(){
+  keys={hold:jumpPointers.size>0};
+  for(const code of pressed)keys[map[code]]=true;
+}
 try{best=Number(localStorage.getItem('maga.d01.best'))||0}catch{}
 function place(id,x,y,w,h){
   const el=$(id);el.hidden=false;
@@ -1746,7 +1796,8 @@ function place(id,x,y,w,h){
 }
 place('mute',573,11,25,25);place('full',603,11,25,25);
 function enter(next){
-  state=next;keys={};acc=0;
+  if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
+  state=next;acc=0;
   $('play').hidden=$('pause').hidden=$('home').hidden=true;
   if(state==='knockout')return;
   if(state==='playing')place('pause',543,11,25,25);
@@ -1788,17 +1839,26 @@ window.addEventListener('keydown',e=>{
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
   else if(state==='playing'&&map[k]){
-    keys[map[k]]=true;
+    pressed.add(k);readControls();
     if(map[k]==='hold')run.jump();
   }
 });
-window.addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=false});
+window.addEventListener('keyup',e=>{if(pressed.delete(e.code))readControls()});
 $('world').onpointerdown=e=>{
-  if(state==='playing'){keys.hold=true;run.jump();e.target.setPointerCapture(e.pointerId)}
+  if(state==='playing'){
+    jumpPointers.add(e.pointerId);readControls();run.jump();
+    e.target.setPointerCapture(e.pointerId);
+  }
 };
-window.onpointerup=window.onpointercancel=()=>{keys.hold=false};
-window.onblur=()=>{if(state==='playing')enter('paused')};
-document.onvisibilitychange=()=>{if(document.hidden&&state==='playing')enter('paused')};
+window.onpointerup=window.onpointercancel=$('world').onlostpointercapture=e=>{
+  if(jumpPointers.delete(e.pointerId))readControls();
+};
+function loseFocus(){
+  clearControls();
+  if(state==='playing')enter('paused');
+}
+window.onblur=loseFocus;
+document.onvisibilitychange=()=>{if(document.hidden)loseFocus()};
 function overlay(){
   rect(0,0,W,H,'#080b25b8');
   if(state==='paused'){
