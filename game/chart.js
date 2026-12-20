@@ -20,11 +20,6 @@ function blankCandle(x,y,h){
   rect(x,y,TILE,5,'#4b688d');
   rect(x,y,TILE,1,'#adc4df');
 }
-const warmMA=['#ffe050','#ff963d'],coolMA=['#83f3ff','#5599ff'],neutralMA=['#ffde75','#b59eff'];
-function maPalette(r){
-  const dir=regimes[r.phase].dir;
-  return dir>0?warmMA:dir<0?coolMA:neutralMA;
-}
 function chartGrid(r){
   const tint=c.createLinearGradient(0,62,0,H);
   tint.addColorStop(0,'#07112c12');tint.addColorStop(.5,'#06132d5c');tint.addColorStop(1,'#02071947');
@@ -39,19 +34,8 @@ function chartGrid(r){
     const rim=c.createLinearGradient(0,near,0,near+dir*69);
     rim.addColorStop(0,color);rim.addColorStop(1,color+'00');
     rect(0,dir>0?62:250,591,69,rim);
-    const bright=dir>0?'#ff9a69':'#8deaff';
-    for(let i=0;i<21;i++){
-      const x=10+(i*137)%568;
-      const f=(r.t*(.24+i%4*.063)+i*.31)%1;
-      const y=118+Math.round(187*(dir>0?1-f:f));
-      c.globalAlpha=.42*Math.sin(f*Math.PI);
-      rect(x,y,2,2+i%5*2,bright);
-      if(i%3===0)for(const side of [-1,1])line(x+side*4,y+dir*4,x,y,bright,2);
-    }
     c.restore();
   }
-  const phase=((r.cam%40)+40)%40;
-  for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff1c');
 }
 function tape(r){
   // Activity bars for the visible quotes only.
@@ -80,7 +64,6 @@ function tape(r){
     rect(592,y,4,1,'#496181');
     digits(quote(r.cam+y).toLocaleString('ko-KR'),636,y,1.08,'#99afc9',38,'right');
   }
-  for(let x=0;x<591;x+=5)rect(x,row,2,1,up?'#ff9dad':'#84cfff');
   box(591,row-9,49,18,ink);rect(593,row-7,47,14,shade);
   digits(price.toLocaleString('ko-KR'),616,row,1.25,'#071327',42,'center');
 }
@@ -91,28 +74,4 @@ function bodyHeight(tile,y,progress){
   const amplitude=Math.abs(tile.move);
   const target=clamp(amplitude*.96,8,100);
   return Math.round(clamp(target*(1-(1-progress)**3),8,Math.max(8,317-y)));
-}
-function averages(r){
-  // Trailing means of the revealed landing prices, excluding all future data.
-  c.save();
-  c.beginPath();c.rect(0,94,W-49,258);c.clip();
-  const start=Math.max(0,Math.floor(r.scroll/TILE)-1);
-  const [fast,slow]=maPalette(r);
-  for(const [period,color] of [[12,slow],[5,fast]]){
-    let last=null;
-    for(let j=start;j<=r.revealed;j++){
-      const b=r.tiles[j],x=(j+.5)*TILE-r.scroll;
-      if(x>W+TILE)break;
-      const from=Math.max(0,j-period+1);
-      let sum=0;
-      for(let k=from;k<=j;k++)sum+=r.tiles[k].y;
-      const y=screenY(r,sum/(j-from+1));
-      if(last){
-        c.globalAlpha=reveal(b,r.t)*.74;
-        line(last.x,last.y,x,y,color);
-      }
-      last={x,y};
-    }
-  }
-  c.restore();
 }

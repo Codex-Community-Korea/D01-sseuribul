@@ -59,6 +59,39 @@ const regimes={
   fall:   {dir:-1,share:14,label:'하락장',color:'#4899ff'},
   crash:  {dir:-1,share:18,label:'대폭락',color:'#359dff'}
 };
+function screenY(r,y){
+  const dy=y-r.cam;
+  const floor=160;
+  if(dy<floor)return floor-42*Math.tanh((floor-dy)/42);
+  if(dy>276)return 276+20*Math.tanh((dy-276)/20);
+  return dy;
+}
+// Ease tall jumps below the board without pushing the chart off the bottom.
+function jumpY(r,y){
+  const ceiling=r.mount?151:131;
+  return y>=182?y:182-(182-ceiling)*Math.tanh((182-y)/(182-ceiling));
+}
+// A shot owns its screen-space arc from release to exit, even on a cliff.
+function aimLane(r,d){
+  const ground=screenY(r,r.at(r.p.x).y);
+  // At speed the camera settles near the horizon during the time of flight.
+  const floor=r.speed>40?clamp(ground,HORIZON-6,HORIZON+6):ground;
+  return floor-(d.slide?39:d.high?70:d.kind==='eye'?13:16);
+}
+function contactHeight(r,y,radius){
+  const p=r.p,ground=screenY(r,r.at(p.x).y);
+  const foot=p.ground?ground:jumpY(r,Math.min(p.y-r.cam,ground));
+  const height=r.down&&p.ground?18:39;
+  return y+radius>foot-height&&y-radius<foot-2;
+}
+function shotHeight(d){
+  const q=clamp((d.age-d.delay)/d.duration,0,1);
+  if(d.groundEffect){
+    const u=Math.min(1,q/.8);
+    return d.launchY+(d.lane-d.launchY)*u-4*u*(1-u)*(d.object==='earbuds'?31:23);
+  }
+  return d.lane-d.arc*Math.sin(Math.min(1,q/.74)*Math.PI);
+}
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
     this.duration=DURATION;this.r=random; this.sound=sound;
@@ -193,7 +226,7 @@ class Run {
   }
   hit(kind){
     const p=this.p;
-    if(p.safe>0)return;
+    if(this.ascension||p.safe>0)return;
     if(this.mount||this.t<this.shieldUntil){
       // One melee swing can overlap for several physics ticks.
       if(this.t-this.guardedAt<.24)return;
@@ -206,7 +239,9 @@ class Run {
     const loss=kind==='beam'?.15:kind==='tax'?.09:kind==='collapse'?.06:0;
     if(loss)this.total=Math.round(this.total*(1-loss));
     if(kind!=='beam'&&kind!=='collapse')this.hp--;
-    p.safe=1.5; this.resetCombo(); this.flash=.2; this.shake=9; this.freeze=.08;
+    p.safe=1.5;
+    if(this.t>=this.blessedUntil)this.resetCombo();
+    this.flash=.2; this.shake=9; this.freeze=.08;
     this.shock={t:this.t,x:p.x,y:p.y-19,kind};
     this.sound('hit'); this.burst(p.x,p.y-20,'#ff4658',10,138);
     this.pop(p.x,p.y-52,kind==='tax'?'−9% · 하트 −1':loss?'-'+Math.round(loss*100)+'%':'하트 −1','#ff748e');
@@ -223,7 +258,15 @@ class Run {
     this.end=reason;this.total=Math.round(this.total);
     this.sound(reason==='out'?'out':'clear');
   }
-  jump(){this.p.buffer=.08}
+  jump(){
+    // Two distinct presses may arrive between animation frames.
+    if(this.p.buffer>0)this.p.secondPress=true;
+    this.p.buffer=.095;
+  }
+  steer(direction){
+    // Preserve a tap even if keyup arrives before the next simulation tick.
+    this.tapAxis=this.lastAxis=direction==='left'?-1:1;
+  }
   flight(dt,keys,base){
     const p=this.p,m=this.mount;
     const rocket=m?.ride==='rocket',carpet=m?.ride==='carpet';
@@ -232,7 +275,7 @@ class Run {
     const thrust=rocket&&!!keys.hold&&!keys.down;
     const tap=p.buffer>0&&!keys.down;
     p.buffer=0;
-    if(p.bounce>0||p.safe>1.41){m.thrust=false;return false}
+    p.secondPress=false;
     if(tap||(thrust&&!m.thrust)){
       this.sound(p.ground?'jump':'double');
       p.vy=rocket?-158:-322;
@@ -254,24 +297,24 @@ class Run {
     p.coyote=p.ground?.09:Math.max(0,p.coyote-dt);
     const flying=this.flight(dt,keys,this.at(oldX));
     if(!flying&&p.buffer>0&&(p.coyote>0||p.air)){
+      this.jumpAt=this.t;
       const double=!p.coyote;
       if(double)p.air=false;
-      p.buffer=p.coyote=0;p.ground=false;p.vy=double?-321:-394;
+      p.buffer=p.secondPress&&!double?.095:0;p.secondPress=false;
+      p.coyote=0;p.ground=false;p.vy=double?-321:-394;
       if(double)this.jumpRing={x:p.x+this.scroll,y:p.y,t:this.t};
       this.sound(double?'double':'jump');
       this.burst(p.x,p.y,double?'#81f5ff':'#fff2ca',double?14:7,62);
     }
     p.buffer=Math.max(0,p.buffer-dt);
+    if(!p.buffer)p.secondPress=false;
     const axis=this.axis;
     // Input drives world velocity. The camera only follows earned progress.
     const target=axis>0?this.cruise:axis<0?-175:0;
-    if(p.bounce>0)p.vx=126+axis*64;
+    if(axis)p.vx=target;
+    else if(p.bounce>0)p.vx=126;
     else if(p.safe>1.41)p.vx=-120;
-    else if(!axis)p.vx=0;
-    else{
-      if(p.vx*axis<0)p.vx=0;
-      p.vx+=clamp(target-p.vx,-4900*dt,4900*dt);
-    }
+    else p.vx=0;
     const oldFloor=this.at(oldX);
     let x=clamp(oldX+p.vx*dt,36,464);
     const floor=this.at(x);
@@ -369,6 +412,7 @@ class Run {
     });
   }
   resetMarket(){
+    this.tapAxis=this.lastAxis=0;this.p.secondPress=false;this.jumpAt=-1;
     this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
     this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
     this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
@@ -377,8 +421,85 @@ class Run {
     this.highY=this.lowY=254;this.recordAt=-10;
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.marketCycle=0;
+    this.gift=this.ascension=null;this.blessedUntil=0;
+    this.nextBlessing=this.walk?85+this.r()*25:this.chapter&&this.stage===0?110:Infinity;
+  }
+  // Independent clock: cinematics never add survival time or skip a boss cue.
+  offerBlessing(dt){
+    if(!this.gift){
+      if(this.t<this.nextBlessing||this.event||this.mount||this.fighting||this.dangers.length)return;
+      if(this.chapter&&this.local>114){this.nextBlessing=Infinity;return}
+      this.nextBlessing=this.walk?this.t+215+this.r()*55:Infinity;
+      this.gift={age:0,coins:[]};
+      if(this.walk){
+        this.nextEvent=Math.max(this.nextEvent,this.t+4.5);
+        this.nextVillain=Math.max(this.nextVillain,this.t+4.5);
+      }
+      this.sound('blessing');
+    }
+    const gift=this.gift,p=this.p;
+    gift.age+=dt;gift.coins=[];
+    const foot=p.ground?screenY(this,p.y):jumpY(this,Math.min(p.y-this.cam,screenY(this,this.at(p.x).y)));
+    let taken=false;
+    for(let i=0;i<8;i++){
+      const a=gift.age-.58-Math.floor(i/2)*.46;
+      if(a<0||a>2.05)continue;
+      const start=i%2?557:289,finish=[266,354,302,375,260,332,291,360][i];
+      const u=Math.min(1,a/.87);
+      const x=start+(finish-start)*u-224*Math.max(0,a-.87);
+      const y=211+([-10,-53,-86,-2][i%4])*u-58*Math.sin(Math.PI*u)+Math.sin(a*9+i)*3;
+      gift.coins.push({x,y});
+      if(Math.abs(x-p.x)<23&&Math.abs(y-foot+19)<30)taken=true;
+    }
+    if(taken)this.ascend();
+    else if(gift.age>4.1)this.gift=null;
+  }
+  ascend(){
+    const actors=new Set(this.dangers.map(d=>d.thrower||d.boss).filter(Boolean));
+    if(this.chase.active)actors.add(this.chase.actor);
+    this.ascension={age:0,variant:Math.floor(Math.random()*3),coins:this.gift.coins,actors:[...actors]};
+    this.gift=null;this.event=this.mount=this.returnShot=this.dove=null;
+    this.shock=this.smashFX=this.landingFX=this.jumpRing=null;
+    this.extraJump=false;this.freeze=this.flash=this.shake=0;
+    this.dangers=[];this.passedShots=[];this.pull=[];this.fx=[];
+    this.chase.active=false;this.chase.x=-36;
+    for(const b of this.tiles)b.wired=b.cracked=0;
+    this.sound('blessing');
+  }
+  stepHeaven(dt){
+    const a=this.ascension,t=a.age;
+    a.age+=dt;
+    for(const [at,sound] of [[.35,'gravity'],[1.94,'glory'],[3.24,'blessing'],[4.42,'liftoff']]){
+      if(t<at&&a.age>=at)this.sound(sound);
+    }
+    if(a.age<5.3)return;
+    this.ascension=null;
+    const p=this.p;
+    // Rejoin the last settled candle so reversing during the offer cannot
+    // replay a return. Grow the bullish pillar underneath the landing point.
+    this.scroll=Math.max(0,this.market*TILE+TILE/2-p.x);
+    p.x=this.market*TILE+TILE/2-this.scroll;
+    const tile=this.tiles[this.market];
+    this.lifts=[];
+    for(const b of this.tiles)delete b.targetY;
+    const top=this.tiles[this.market-1].y-74;
+    for(const item of this.loot)if(Math.floor(item.x/TILE)===this.market)item.y+=top-tile.y;
+    Object.assign(tile,{y:top,move:74,golden:true,show:this.t-1,glow:this.t+.9,tint:'#ffce35'});
+    Object.assign(p,{y:top,ground:true,air:true,blocked:false,bounce:0,vy:0,vx:0,buffer:0,secondPress:false,squash:.11});
+    this.tapAxis=0;this.stalled=0;this.cam=top-HORIZON;this.chase.cooldown=1;
+    this.hp=Math.min(3,this.hp+1);this.healedAt=this.t;
+    this.shieldUntil=this.t+8;this.magnetUntil=this.blessedUntil=this.t+12;
+    this.fever=12;this.mult=10;
+    this.nextEvent=Math.max(this.nextEvent,this.blessedUntil);
+    if(this.chapter&&this.news.length)this.news[0].at=Math.max(this.news[0].at,this.local+12);
+    if(this.walk)this.nextVillain=Math.max(this.nextVillain,this.blessedUntil);
+    this.changeMarket('rally',12,true);
+    this.updateLifts(1);
+    this.shake=7;this.flash=.19;this.sound('glory');
+    this.burst(p.x,p.y,'#ffdc56',36,185);
   }
   changeMarket(name,seconds=9,force=false){
+    if(this.t<this.blessedUntil&&name!=='rally')return;
     if(this.phase===name&&!force)return;
     const changed=this.phase!==name;
     this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;
@@ -455,7 +576,7 @@ class Run {
     const firstCue=this.nextEvent-this.t;
     if(!this.event&&firstCue>=0&&Math.abs(firstCue+1.45-eta)<.57)return true;
     const e=this.event;
-    if(e&&['fake','earbuds','phone','tax','beam','boomerang'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
+    if(e&&['fake','earbuds','phone','tax','beam','boomerang','rush'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
     if(e?.skill==='hammer'&&e.bounces&&Math.abs(e.age+eta-1.55)<=e.bounces*1.05+.5)return true;
     if(e?.skill==='laser'||e?.skill==='salvo'){
       const a=e.age+eta;
@@ -519,7 +640,7 @@ class Run {
     return move;
   }
   offerRide(i,y){
-    if(this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
+    if(this.gift||this.t<this.blessedUntil||this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
        this.fighting||this.tiles[i].move>8)return false;
     if(this.chapter&&(this.local>163||this.throws.some(at=>[25,69].includes(at)&&at-this.local>0&&at-this.local<6)))return false;
     const ride=this.walk?Object.keys(rides)[this.rideNo%4]:
@@ -639,7 +760,7 @@ class Run {
     // Keep the hand on one side until all shots and rewards have landed.
     e.left=order%2===1&&this.p.x>210&&!this.chase.active&&!(this.chapter&&this.local>=108);
     e.lower=order%3===2;
-    if(['laser','hammer','earbuds','salvo','boomerang','gpu','fake','phone','stamp'].includes(e.skill))e.left=false;
+    if(['laser','hammer','earbuds','salvo','boomerang','gpu','fake','phone','stamp','rush'].includes(e.skill))e.left=false;
     if(e.skill==='laser')e.duration=4.65;
     e.good=['gpu','doubleCut','sundae','cash','heart','friends','peace','stairs','chips','mars','bull','dividend'].includes(e.skill)||e.skill==='rates'&&e.trend>=0;
     if(e.skill==='salvo')e.duration=5.25;
@@ -653,7 +774,9 @@ class Run {
     }
   }
   target(e,kind,delay){
-    this.dangers.push({kind,pattern:e.skill,source:e,x:this.p.x+.76*this.p.vx,age:0,delay,lock:delay-.76});
+    // Stamp the warning on a single world location and scroll it with the tape.
+    const x=this.p.x+clamp(this.p.vx,0,this.cruise)*delay;
+    this.dangers.push({kind,pattern:e.skill,source:e,x,age:0,delay,lock:delay-.76});
     this.sound('alert');
   }
   playNews(dt){
@@ -670,6 +793,11 @@ class Run {
         this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,double:e.double,source:e});
       }
     }
+    if(e.skill==='rush'&&cue(.42)){
+      this.fire('sedan',false,e,false);
+      Object.assign(this.dangers.at(-1),{x:415,delay:1.15,travel:.56});
+      this.sound('motor');
+    }
     if(e.skill==='boomerang'&&cue(.35)){
       this.fire('rocket',false,e,false);
       Object.assign(this.dangers.at(-1),{turnback:true,delay:1.04,travel:.72});
@@ -680,7 +808,7 @@ class Run {
     }
     if(e.skill==='hammer'&&cue(.78)){
       this.sound('throw');
-      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77,bounce:0});
+      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77,bounce:0,x:this.p.x+112});
     }
     if(e.liftIcon&&cue(.26)){
       // Give the prop a single destination even if the runner changes speed.
@@ -772,12 +900,15 @@ class Run {
     this.sound(spec.pattern==='phone'||spec.ring?'ring':positive?'boost':'alert');
   }
   fire(object,rear,source=null,high=this.shotCount>0&&this.r()<.42){
+    // The reward art is never reused as a hostile projectile.
+    if(['chip','card','wafer'].includes(object))return;
     this.shotCount++;
     const dir=rear?1:-1;
     const thrower=!this.walk&&!this.chapter&&rear&&!source&&!this.chase.active&&this.p.x>145?
       ['bear','pig','reaper'][this.throwCount++%3]:null;
     if(thrower)object={bear:'sell',pig:'bag',reaper:'skull'}[thrower];
-    this.dangers.push({kind:'shot',object,dir,high,thrower,x:thrower?54:rear?-15:source&&(this.chapter||this.walk)?405:607,age:0,
+    const slide=high&&(this.walk||this.chapter);
+    this.dangers.push({kind:'shot',object,dir,high,slide,thrower,x:thrower?54:rear?-15:source&&(this.chapter||this.walk)?405:607,age:0,
       delay:rear?.86:.68,source, speed:0});
     this.sound(rear?'rear':'incoming');
   }
@@ -846,7 +977,7 @@ class Run {
       shot.kind='plant';shot.delay=.78;shot.travel=.46;
     }
     if(mode==='pair'){
-      this.dangers.push({...shot,echo:true,delay:shot.delay+.37});
+      this.dangers.push({...shot,echo:true,delay:shot.delay+.9});
       shot.double=true;
     }
   }
@@ -858,6 +989,9 @@ class Run {
       const index=Math.floor(goal/TILE);
       this.fill(index+1);
       d.world=(index+.5)*TILE;
+      // Keep the silhouette clear of rewards without taking the coins away.
+      for(const o of this.loot)if(o.type==='coin'&&Math.abs(o.x-d.world)<26)
+        o.y=Math.min(o.y,this.tiles[index].y-53);
     }
     d.x=d.world-this.scroll;
     if(d.age<d.delay+d.travel)return true;
@@ -872,6 +1006,8 @@ class Run {
       return false;
     }
     if(d.x<this.p.x-25){
+      // Keep the spent obstacle on the same candle, outside the damage list.
+      this.passedShots.push({actor:d.thrower,world:d.world,x:d.x,landed:true});
       this.chain(2);this.sound('dodge');return false;
     }
     return d.age<4;
@@ -881,22 +1017,43 @@ class Run {
     const phone=d.kind==='phone';
     const spin=phone?6:d.object==='earbuds'?7:d.source?0:d.slide?4:8;
     this.passedShots.push({actor:d.boss||d.thrower,object:d.object,x:d.x,dir:d.dir??-1,speed:d.speed,
-      floor:this.at(phone?d.x:this.p.x),offset:phone?18:d.slide?38:d.high?70:17,
+      y:phone?screenY(this,this.at(d.x).y)-18:d.lane,
       angle:spin*(phone?d.age-d.delay:d.age),spin});
+  }
+  updateRush(d,dx,dt){
+    // The hood sits below the roof. Both use the same fixed lane as the art.
+    if(!d.impact&&!d.cleared&&Math.abs(dx)<50){
+      const roof=Math.abs(dx)<29;
+      if(this.mount||contactHeight(this,d.lane+(roof?0:5),roof?15:8)){
+        d.impact=d.age;
+        this.sound('wreck');
+        const x=d.x-38;
+        this.changeMarket('fall',6,true);this.chartWave('crater',x+108);
+        this.shake=9;this.freeze=.085;
+        this.burst(x,this.cam+d.lane,'#ffe77a',27,181);
+        if(this.mount){
+          this.breaks++;this.chain(2);d.source.replyUntil=d.source.age+1.1;
+        }else this.hit('shot');
+        d.speed*=.26;
+      }
+    }
+    if(d.impact){
+      d.speed+=dt*720;
+      return d.x>-62;
+    }
+    if(dx>52&&!d.cleared){
+      d.cleared=true;this.chain(3);this.perfectAt=this.t;
+      this.sound('dodge');this.dodgeReward(d);
+    }
+    return d.x>-62;
   }
   updateShot(d,dt){
     const p=this.p;
-    // Choose a real candle just before touchdown, then follow it as the camera moves.
+    // Reserve the landing candle at release. Only the viewport can move it.
     if(d.groundEffect&&!d.speed){
-      if(d.age<d.delay-.18){
-        d.x=Math.min(405,p.x+186);
-        d.aimY=this.at(d.x).y;
-        return true;
-      }
       if(d.world==null){
-        const i=Math.max(this.market+3,Math.floor((this.scroll+Math.min(405,p.x+186))/TILE));
+        const i=Math.max(this.market+3,Math.floor((this.scroll+Math.min(405,p.x+186)+Math.max(0,p.vx)*d.delay)/TILE));
         this.fill(i+1);
-        d.aimX=d.x;
         d.world=(i+.5)*TILE;
         if(this.tiles[i].show==null)this.tiles[i].show=this.t;
       }
@@ -906,18 +1063,25 @@ class Run {
       if(d.thrower&&d.thrower!=='falcon'&&this.chase.active){d.x=-15}
       return true;
     }
-    if(!d.speed){
+    if(d.lane==null){
       if(d.groundEffect){
         // The tape reacts to the prop itself, before its bounce reaches the runner.
-        d.landY=this.at(d.x).y;
+        d.landY=this.at(d.x).y;d.launchY=screenY(this,d.landY)-13;
         this.changeMarket('fall',5,true);
         this.chartWave(d.groundEffect,d.x);
         this.impact.contactX=d.x;
         this.burst(d.x,d.landY,'#fff0a3',10,104);
       }
-      // Keep a predictable time to contact even near the left edge.
-      d.speed=Math.max(120,Math.abs(d.x-p.x)/(d.travel??(.72-Math.min(this.t,120)*.00125)));
-      this.sound('throw');
+      const actor=d.thrower||d.boss;
+      d.lane=aimLane(this,d);
+      d.arc=d.mode==='dive'?0:d.object==='earbuds'?31:actor==='pig'?32:actor==='reaper'?12:actor==='bear'?5:0;
+      d.duration=d.travel??(.72-Math.min(this.t,120)*.00125);
+      if(!d.speed){
+        // Start safely outside the runner even when retreating toward the edge.
+        if((p.x-d.x)*d.dir<78)d.x=p.x-78*d.dir;
+        d.speed=Math.abs(d.x-p.x)/d.duration;
+        this.sound('throw');
+      }
     }
     // The banker winds up slowly and accelerates into the same contact beat.
     const banker=d.travel&&(d.boss||d.thrower)==='pig';
@@ -931,16 +1095,15 @@ class Run {
       d.impact=true;this.scorch(p.x-42,48);
       this.sound('impact');this.shake=4;
     }
-    const height=this.at(p.x).y-p.y;
-    const dy=Math.abs(height-(d.high?53:0));
-    // A high sweep clears a crouching player on a small descending step.
-    const overhead=d.slide&&Math.abs(dx)<18&&!(this.down&&(p.ground||height<8));
-    if(overhead||Math.abs(dx)<(this.mount?39:18)&&dy<(d.high?27:24)){
+    if(d.object==='sedan')return this.updateRush(d,dx,dt);
+    const y=shotHeight(d);
+    const radius=d.slide?7:d.thrower==='bear'||d.boss==='bear'?12:9;
+    if(Math.abs(dx)<(this.mount?39:18)&&(this.mount||contactHeight(this,y,radius))){
       if(this.mount)this.smash(d);
       else if(!p.safe)this.hit('shot');
       return false;
     }
-    if(Math.abs(dx)<22&&dy<(d.high?39:42))d.close=true;
+    if(Math.abs(dx)<22&&contactHeight(this,y,radius+14))d.close=true;
     if(dx>34){
       d.speed*=pace;
       this.letPass(d);
@@ -965,7 +1128,7 @@ class Run {
       this.beginEvent(id);
     }
     const e=this.event;
-    if(this.returnShot&&this.t-this.returnShot.t>=.32){
+    if(this.returnShot&&this.t-this.returnShot.t>=.4){
       if(e&&this.returnShot.source===e){
         e.replyAt=e.age;e.replyUntil=e.age+1.05;
         this.sound('dodge');
@@ -985,7 +1148,7 @@ class Run {
       if(!e.fired&&e.age>=(reward?.46:1.93)){
         e.fired=true;
         e.rear=e.kind==='phone'||(!this.chase.active&&this.r()<.55);
-        if(!['heart','gpu'].includes(e.pattern))this.fire(e.object,e.rear,e);
+        if(!['heart','gpu'].includes(e.pattern)&&!['chip','card','wafer'].includes(e.object))this.fire(e.object,e.rear,e);
       }
       if(e.age>=.65+e.wave*1.18&&e.wave<(e.kind==='cash'?3:1)){
         e.wave++;
@@ -1014,9 +1177,10 @@ class Run {
     }
     const p=this.p;
     if(this.passedShots.length)this.passedShots=this.passedShots.filter(d=>{
+      if(d.landed){d.x=d.world-this.scroll;return d.x>-26}
       d.x+=d.dir*d.speed*dt;
       d.angle+=d.spin*dt;
-      return d.x>-24&&d.x<W+(d.object==='talon'?48:24);
+      return d.x>(d.object==='rocket'?-45:-24)&&d.x<W+(d.object==='talon'?48:24);
     });
     this.dangers=this.dangers.filter(d=>{
       if(this.end)return true;
@@ -1025,6 +1189,7 @@ class Run {
       if(d.kind==='plant')return this.updatePlant(d,dt);
       if(d.kind==='eye'){
         const age=d.age-d.delay;
+        if(age>=-.26&&d.lane==null){d.lane=aimLane(this,d);d.aimX=p.x}
         if(age<0)return true;
         if(!d.struck){
           d.struck=true;this.sound('laserFire');this.shake=3;
@@ -1034,7 +1199,7 @@ class Run {
           this.chartWave('recoil',p.x+68);
           this.burst(p.x+48,this.at(p.x).y-12,'#ff386a',8,88);
         }
-        if(!d.done&&this.at(p.x).y-p.y<(d.double?39:23)){
+        if(!d.done&&(contactHeight(this,d.lane,5)||d.double&&contactHeight(this,d.lane-16,5))){
           d.done=true;this.hit('laser');
         }
         if(age<.105)return true;
@@ -1042,7 +1207,7 @@ class Run {
         return false;
       }
       if(d.kind==='hammerFall'){
-        if(d.age>=d.delay-.12&&d.targetX==null)d.targetX=this.scroll+this.strikeCenter(p.x+112);
+        if(d.age>=d.delay-.12&&d.targetX==null)d.targetX=this.scroll+this.strikeCenter(d.x);
         if(d.age<d.delay)return true;
         if(!d.bounce)this.changeMarket('crash',5,true);
         const x=d.targetX-this.scroll;
@@ -1050,11 +1215,11 @@ class Run {
         if(d.bounce<(d.source.bounces??0)){
           d.bounce++;d.age=0;d.delay=1.05;
           d.world=d.targetX;d.targetX=null;d.fromY=this.at(x).y;
+          d.x=p.x+112;
           return true;
         }
         return false;
       }
-      if(d.lock!=null&&d.age<d.lock)d.x=p.x+clamp(p.vx,0,this.cruise)*(d.delay-d.lock);
       const a=d.age-d.delay, phone=d.kind==='phone';
       if(a<0)return true;
       if(!d.struck){
@@ -1099,13 +1264,18 @@ class Run {
   }
   step(dt,keys={}){
     if(this.end)return;
-    if(this.freeze>0){this.freeze-=dt;return}
+    if(this.ascension){this.stepHeaven(dt);return}
+    // Impact accents can linger, but never stall input, air control or collisions.
+    this.freeze=Math.max(0,this.freeze-dt);
     this.t=Math.min(this.duration,this.t+dt);
     if(this.mount&&(this.mount.left-=dt)<=0){this.mount=null;this.extraJump=false}
-    this.shake=Math.max(0,this.shake-30*dt);this.flash=Math.max(0,this.flash-dt);
+    if(!this.freeze)this.shake=Math.max(0,this.shake-30*dt);
+    this.flash=Math.max(0,this.flash-dt);
     if(this.fever>0&&(this.fever-=dt)<=0)this.resetCombo();
     const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.44})[this.mult];
-    const input=Number(!!keys.right)-Number(!!keys.left);
+    const held=keys.left&&keys.right?this.lastAxis:Number(!!keys.right)-Number(!!keys.left);
+    const input=this.tapAxis||held||0;
+    this.tapAxis=0;
     this.motionCue=Math.max(0,this.motionCue-dt);this.coinPulse=Math.max(0,this.coinPulse-dt);
     if(input&&input!==this.axis&&!this.motionCue){
       this.sound(input===1?'dash':'skid');
@@ -1149,7 +1319,7 @@ class Run {
     });
     this.loot=this.loot.filter(o=>{
       const x=o.x-this.scroll;
-      if(!input&&!keys.hold&&!keys.down&&this.stalled>0)return x>-24;
+      if(!input&&!keys.hold&&!keys.down&&this.stalled>0&&this.t>=this.magnetUntil)return x>-24;
       if(o.fallAt!=null&&this.t-o.fallAt<.32)return true;
       if(o.launch&&this.t<o.launch+(o.flight??.32))return true;
       const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
@@ -1167,12 +1337,13 @@ class Run {
         }
         else{
           this.pull.push({x,slot:Math.floor(o.x/TILE),y:o.y,t:this.t,cash:o.type==='cash',prize:o.prize});
-          this.addCash(o.type==='cash'?300000:100000);this.chain();this.sound('coin',this.combo);
+          const payment=(o.type==='cash'?300000:100000)*(this.t<this.blessedUntil?10:1);
+          this.addCash(payment);this.chain();this.sound('coin',this.combo);
           this.coinPulse=.15;
           // Merge consecutive pickups rather than stacking text over the next jump.
           let toast=this.fx.find(f=>f.pickup&&f.life>.18);
           if(!toast){this.pop(x,o.y,'');toast=this.fx.at(-1);toast.pickup=0}
-          toast.pickup+=o.type==='cash'?30:10;
+          toast.pickup+=payment/10000;
           toast.text='+'+toast.pickup+'만';toast.life=.64;
           toast.x=p.x-16;toast.y=p.y-50;toast.vx=-43;
         }
@@ -1185,6 +1356,7 @@ class Run {
       if(!f.text)f.vy+=dt*410;
       return (f.life-=dt)>0;
     });
+    if((this.walk||this.chapter)&&!this.end)this.offerBlessing(dt);
     if(this.t>=this.duration-1e-8){this.t=this.duration;this.finish('clear')}
   }
 }

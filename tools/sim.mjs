@@ -322,7 +322,7 @@ const counter=create();
 counter.board('bull');counter.beginEvent('call');
 while(counter.t<3&& !counter.event?.replyUntil)counter.step(STEP,{right:true});
 assert.ok(counter.breaks>0&&counter.event.replyUntil>counter.event.age);
-assert.ok(counter.event.reply.includes('전화'));
+assert.equal(counter.event.reply,'여보세요？ 왜 다시 걸었지？');
 console.log('Post-run stop, jump heights and portrait response passed',heights);
 
 // A fatal vertical strike and a breakable projectile can share a physics tick.

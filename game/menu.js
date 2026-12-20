@@ -36,10 +36,10 @@ function newsFrame(e,previewTime){
 }
 function castPose(e,r){
   const left=e.left;
-  const laser=e.skill==='laser',size=laser?143:e.duo?160:149;
+  const laser=e.skill==='laser',size=laser?134:e.duo?160:149;
   const lower=laser||e.lower||left;
   const slide=Math.round(42*(1-clamp(e.age/.22,0,1))**3);
-  const y=laser?Math.round(139+29*Math.cos(e.age*Math.PI/1.03)):
+  const y=laser?Math.round(151+43*Math.cos(e.age*Math.PI/1.03)):
     lower?309-size:109;
   const x=left?8-slide:584-size+slide;
   return {x,y,size,left,lower};
@@ -197,13 +197,13 @@ function rankMenu(t,current){
   panel(92,17,456,324,'#111f3a');
   trophy(116,33);
   label('랜덤워크  생존 랭킹',145,42,16,gold,'left',2);
-  label('이 브라우저  ·  TOP 10',521,43,9,'#b7dbff','right');
+  label('TOP 10',521,43,9,'#b7dbff','right');
   const dim='#a6c4ec';
   rect(110,60,420,21,'#26395b');
   label('순위',143,71,9,dim);
-  label('생존 시간',237,71,9,dim);
-  label('난이도',330,71,9,dim);
-  label('최종 자산',510,71,9,dim,'right');
+  label('닉네임',232,71,9,dim);
+  label('생존시간',335,71,9,dim);
+  label('최종자산',510,71,9,dim,'right');
   for(let i=0;i<10;i++){
     const row=walkBest.rows[i],here=current===i+1;
     const y=92+i*18,medal=[gold,'#cde4ff','#ffac80'][i]||dim;
@@ -215,8 +215,8 @@ function rankMenu(t,current){
     }
     label(z2(i+1),146,y,10,medal);
     if(here)label('최근',174,y,8,'#76ffd1');
-    label(row?rankTime(row.time):'--:--.--',237,y,11,row?white:'#496284');
-    label(row?'LV '+walkLevel(row.time):'―',330,y,9,row?'#88dfff':'#496284');
+    label(row?row.nickname:'―',232,y,10,row?white:'#496284','center',0,90);
+    label(row?rankTime(row.time):'--:--.--',335,y,10,row?'#88dfff':'#496284','center',0,86);
     label(row?won(row.assets):'―',510,y,10,row?medal:'#496284','right',0,141);
   }
   label(walkBest.rows.length?'생존 시간이 같으면 최종 자산이 많은 순으로 표시합니다':'랜덤워크에서 첫 기록을 남겨 보세요!',320,276,9,dim);
