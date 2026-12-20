@@ -449,62 +449,48 @@ function rider(r,py,frame){
   c.restore();
 }
 
-// Projectile art faces right. The throw, incoming pass and rebound share one sprite.
-function projectile(kind,x,y,dir=1,angle=0){
-  c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.rotate(angle);
-  if(kind==='wave'){
-    for(let i=-15;i<=13;i+=7){
-      const h=17-Math.abs(i)*.7;
-      rect(i,-h,6,h+10,'#c03739');rect(i,-h,5,h+4,'#ff923a');rect(i,-h,5,5,'#ffef7b');
+// Only the artwork changes. Keep the attack identity through launch and rebound.
+const throwFaces={wave:0,candle:0,sell:0,hammer:0,tariff:0,
+  bag:1,falseGold:1,chip:1,phone:1,skull:2,scythe:2,rocket:2,rate:2};
+const throwSprites=[0,1,2].map(face=>layer(33,33,()=>{
+  c.translate(16,16);
+  if(face===2){
+    const gradient=c.createLinearGradient(-5,-14,3,7);
+    ['#ffcc36','#ff614d','#5687f4','#308bff'].forEach((color,i)=>gradient.addColorStop(i/3,color));
+    for(const pad of [1,0])for(let x=-14;x<=14;x++){
+      const t=Math.abs(x)/14;
+      const top=Math.round(-14+26*(1-Math.cos(Math.PI*t))/2);
+      const bottom=Math.round(13*(1-Math.cos(Math.PI*t))/2);
+      rect(x-pad,top-pad,1+2*pad,bottom-top+1+2*pad,pad?white:gradient);
     }
-  }else if(kind==='candle'){
-    rect(-2,-16,4,32,'#bafaff');rect(-9,-11,18,22,ink);rect(-7,-9,14,18,'#1786ff');rect(-7,-9,14,3,'#65f5ff');
-  }else if(kind==='falseGold'){
-    for(const off of [-15,0,15]){
-      disc(off,0,9,'#bc5aff');disc(off,0,7,gold);
-      line(off-4,-4,off+3,3,ink,2);line(off-4,3,off+3,-4,ink,2);
+    for(let x=-7;x<0;x++){
+      const y=Math.round(-14+13*(1-Math.cos(Math.PI*x/14)));
+      rect(x,y,1,-y,x<-5?'#3eb5ac':x<-2?'#86c866':'#ffbe45');
     }
-  }else if(kind==='scythe'){
-    for(let i=0;i<25;i++){
-      const j=i-12;
-      rect(j,Math.round(j*j*.055)-3,2,6,'#a45bff');rect(j,Math.round(j*j*.055)-4,2,3,'#fff0ff');
-    }
-  }else if(kind==='skull'){
-    disc(0,-2,12,ink);disc(0,-2,10,white);rect(-6,5,12,6,white);
-    for(const side of [-1,1]){disc(side*4,-3,3,ink);rect(side*2,7,1,4,ink)}
-  }else if(kind==='bag'){
-    disc(0,2,12,ink);disc(0,2,10,'#e18019');disc(0,1,8,gold);
-    rect(-5,-12,10,5,'#ffb220');rect(-5,-8,10,2,'#9d3422');
-    rect(-1,-4,2,10,'#974712');rect(-4,0,8,2,'#974712');
-  }else if(kind==='rocket'){
-    rect(-18,-3,14,6,'#ff7421');rect(-13,-2,8,4,gold);
-    box(-10,-9,19,18,ink);rect(-8,-6,14,12,white);
-    for(let i=0;i<8;i++)rect(5+i,i-8,2,16-2*i,'#ff4259');
-    disc(0,0,4,'#234071');disc(0,0,2,'#69eeff');
-  }else if(kind==='chip'){
-    for(let i=-10;i<=10;i+=5)rect(i,-11,3,22,gold);
-    box(-15,-10,30,20,ink);rect(-13,-8,26,16,'#69c530');rect(-10,-6,20,12,'#135547');
-    for(const dx of [-5,5]){disc(dx,0,5,ink);disc(dx,0,3,'#90c4cd');disc(dx,0,1,ink)}
-  }else if(kind==='hammer'){
-    c.rotate(-.7);rect(-3,-7,6,23,ink);rect(-2,-6,4,20,'#ee8532');
-    box(-13,-13,26,14,ink,2);rect(-11,-11,22,10,'#77869f');rect(-11,-11,22,3,white);
-  }else if(kind==='phone'){
-    box(-10,-15,20,30,ink);box(-8,-13,16,26,'#ff465a');rect(-6,-10,12,17,'#663683');
-    rect(-1,9,3,2,white);rect(-4,-8,2,7,'#d6affe');
-  }else if(kind==='tariff'){
-    box(-11,-13,22,26,ink,2);rect(-9,-11,18,22,'#fff3bd');
-    for(const j of [-8,-4,0])rect(-7,j,13,2,'#72394d');
-    rect(0,3,7,6,'#fc4259');
   }else{
-    box(-14,-12,28,24,ink,4);box(-12,-10,24,20,'#d92c52',3);
-    if(kind==='rate'){
-      line(-5,6,5,-6,white,2);disc(-5,-4,2,white);disc(5,4,2,white);
-    }else{
-      rect(-2,-7,4,9,white);
-      for(let i=0;i<7;i++)rect(i-7,i,15-2*i,1,white);
+    const tile=face===1;
+    if(tile){
+      box(-14,-14,29,29,white,4);
+      rect(-13,-13,27,27,white);
+      rect(-12,-12,25,25,'#d86a42');
+      box(-13,-13,27,27,'#d86a42',4);
+    }
+    const rays=[[-6,-12],[2,-12],[8,-10],[13,-2],[13,3],[10,9],[6,11],[-2,13],[-8,11],[-12,7],[-13,0],[-11,-8]];
+    const scale=tile ? .8 : 1;
+    for(const pad of tile?[0]:[1,0])for(const [dx,dy] of rays){
+      const w=pad+1;
+      line(-w,-w,Math.round(dx*scale)-w,Math.round(dy*scale)-w,
+        tile||pad?white:'#e5774c',tile?2:2*w+1);
     }
   }
+}));
+function projectile(kind,x,y,dir=1,angle=0){
+  x=Math.round(x);y=Math.round(y);
+  c.save();c.translate(x,y);c.scale(dir,1);c.rotate(angle);
+  c.drawImage(throwSprites[throwFaces[kind]??0],-16,-16);
   c.restore();
+  // Keep the censor strip horizontal even as the object spins.
+  rect(x-16,y-2,33,5,'#000');
 }
 function incoming(d,r){
   const rear=d.dir>0,edge=rear?14:575;
