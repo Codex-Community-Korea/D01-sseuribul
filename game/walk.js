@@ -1,15 +1,25 @@
 'use strict';
 // Random Walk has its own records. It never reads or writes the chapter checkpoint.
 const walkKey='maga.d01.walk.v1';
+const walkLevel=t=>1+Math.min(4,Math.floor(t/60));
+const rankOrder=(a,b)=>b.time-a.time||b.assets-a.assets;
 function walkRecords(){
+  const valid=v=>Number.isFinite(v?.time)&&v.time>=0&&Number.isSafeInteger(v.assets)&&v.assets>=0;
   try{
     const v=JSON.parse(localStorage.getItem(walkKey));
-    if(Number.isFinite(v?.time)&&v.time>=0&&Number.isSafeInteger(v.assets)&&v.assets>=0)return v;
+    // Prior versions stored two independent maxima, never combine them into a run.
+    if(valid(v)){
+      const rows=Array.isArray(v.rows)?v.rows.filter(valid).map(({time,assets})=>({time,assets})):[];
+      return {time:v.time,assets:v.assets,rows:rows.sort(rankOrder).slice(0,10)};
+    }
   }catch{}
-  return {time:0,assets:0};
+  return {time:0,assets:0,rows:[]};
 }
 function saveWalk(r,prev){
-  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total)};
+  const entry={time:Math.floor(r.t*100)/100,assets:r.total};
+  const rows=[...prev.rows,entry].sort(rankOrder).slice(0,10);
+  r.rank=rows.indexOf(entry)+1;
+  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total),rows};
   try{localStorage.setItem(walkKey,JSON.stringify(next))}catch{}
   return next;
 }
@@ -27,6 +37,25 @@ class RandomWalk extends Run{
     this.bank=0;
     this.resetMarket();
     this.tiles.length=8;this.revealed=7;this.loot=[];this.fill();
+  }
+  get level(){return walkLevel(this.t)}
+  prepareNews(e){
+    super.prepareNews(e);
+    // Snapshot the difficulty before telegraphing. Never change a volley mid-air.
+    const lv=this.level;
+    if(e.skill==='laser'){
+      e.double=lv>=2;
+      e.volleys=lv>=4?3:2;
+      e.duration=4.65+(e.volleys-2)*2.06;
+    }
+    if(e.skill==='salvo'){
+      e.rockets=3+Math.floor(lv/2);
+      e.duration=5.25+(e.rockets-3)*1.31;
+    }
+    if(e.skill==='hammer'){
+      e.bounces=Math.floor((lv-1)/2);
+      e.duration=Math.max(e.duration,2.3+e.bounces*1.05);
+    }
   }
   pickVillain(){
     if(!this.enemies.length)this.enemies=['pig','bear','reaper','falcon','dove'];

@@ -20,14 +20,39 @@ function blankCandle(x,y,h){
   rect(x,y,TILE,5,'#4b688d');
   rect(x,y,TILE,1,'#adc4df');
 }
+const warmMA=['#ffe050','#ff963d'],coolMA=['#83f3ff','#5599ff'],neutralMA=['#ffde75','#b59eff'];
+function maPalette(r){
+  const dir=regimes[r.phase].dir;
+  return dir>0?warmMA:dir<0?coolMA:neutralMA;
+}
 function chartGrid(r){
   const tint=c.createLinearGradient(0,62,0,H);
   tint.addColorStop(0,'#07112c12');tint.addColorStop(.5,'#06132d5c');tint.addColorStop(1,'#02071947');
   rect(0,62,W,H-62,tint);
+  const {dir,color}=regimes[r.phase];
+  if(dir){
+    c.save();
+    c.globalAlpha=r.phase==='rally'||r.phase==='crash'?.155:.105;
+    rect(0,62,591,257,color);
+    const near=dir>0?62:319;
+    c.globalAlpha=.38;
+    const rim=c.createLinearGradient(0,near,0,near+dir*69);
+    rim.addColorStop(0,color);rim.addColorStop(1,color+'00');
+    rect(0,dir>0?62:250,591,69,rim);
+    const bright=dir>0?'#ff9a69':'#8deaff';
+    for(let i=0;i<21;i++){
+      const x=10+(i*137)%568;
+      const f=(r.t*(.24+i%4*.063)+i*.31)%1;
+      const y=118+Math.round(187*(dir>0?1-f:f));
+      c.globalAlpha=.42*Math.sin(f*Math.PI);
+      rect(x,y,2,2+i%5*2,bright);
+      if(i%3===0)for(const side of [-1,1])line(x+side*4,y+dir*4,x,y,bright,2);
+    }
+    c.restore();
+  }
   const phase=((r.cam%40)+40)%40;
   for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff1c');
 }
-const quote=y=>Math.max(10,70000-Math.round((y-254)*25));
 function tape(r){
   // Activity bars for the visible quotes only.
   rect(0,319,591,41,'#071126ce');rect(0,319,591,1,'#425475');
@@ -72,7 +97,8 @@ function averages(r){
   c.save();
   c.beginPath();c.rect(0,94,W-49,258);c.clip();
   const start=Math.max(0,Math.floor(r.scroll/TILE)-1);
-  for(const [period,color] of [[12,'#ff962c'],[5,'#ffde36']]){
+  const [fast,slow]=maPalette(r);
+  for(const [period,color] of [[12,slow],[5,fast]]){
     let last=null;
     for(let j=start;j<=r.revealed;j++){
       const b=r.tiles[j],x=(j+.5)*TILE-r.scroll;

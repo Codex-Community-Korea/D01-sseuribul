@@ -25,6 +25,8 @@ for(const n of [2,3,1]){
 down('Enter');up('Enter');
 assert.equal(game.state,'chapters');
 down('Escape');up('Escape');
+down('KeyL');up('KeyL');assert.equal(game.state,'ranks');
+down('Escape');up('Escape');assert.equal(game.state,'title');
 down('KeyR');up('KeyR');assert.ok(game.run.walk);
 function manual(run){
   const tick=(n)=>{for(let i=0;i<n;i++)run.step(1/120,game.keys)};

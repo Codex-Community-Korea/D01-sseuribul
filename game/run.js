@@ -32,17 +32,32 @@ const formations={
   chop:['whipsaw','doubleTop','doubleBottom','fakeout','pennant']
 };
 const impulses={
-  stairs:[22,7,7,6,7,6,5,-8,-17,-21],
-  launch:[52,6,7,6,6,-5,-15,-19,-17],
-  chips:[34,6,-16,-22,-8,7,7,33,5,-14],
+  stairs:[32,7,7,6,7,6,5,6,7,6],
+  launch:[54,7,7,6,5,7,6,-6,7],
+  chips:[34,6,5,-8,7,7,7,6,5,-6],
   split:[-26,-12,6,7,38,5,-19,-23],
-  rates:[-18,-24,-12,-16,6,5,7,31],
-  cut:[30,7,7,-14,-12,-6,6,7],
-  wire:[-18,-24,5,6,7,29,5,-6],
-  crater:[-38,-18,6,7,7,6,34,5],
-  recoil:[-16,-14,-8,5,6,7,5,6],
-  feint:[27,7,6,4,-6,-7,-7,-7],
-  reversal:[-19,-32,-19,-7,5,6,6,42]
+  rates:[-24,-26,-12,-16,6,-5,7,-12],
+  cut:[30,7,7,-8,7,5,6,7],
+  wire:[-18,-24,5,-6,7,-16,5,-6],
+  crater:[-38,-18,6,-7,7,-12,-14,5],
+  recoil:[-16,-14,-8,5,-6,-7,5,-6],
+  feint:[27,7,6,4,-6,7,7,7],
+  reversal:[-19,-32,-19,-7,5,-6,6,-22]
+};
+// Persistent world heights. Keep the quote positive on long descents without
+// reversing the terrain just to fit a fixed price axis.
+function quote(y){
+  const z=(254-y)/4200;
+  return Math.max(1,Math.round(70000*Math.exp(Math.asinh(z))));
+}
+const regimes={
+  flat:   {dir:0,share:0,label:'횡보장',color:'#b2c0d6'},
+  chop:   {dir:0,share:0,label:'급등락',color:'#ffd451'},
+  rise:   {dir:1,share:14,label:'상승장',color:'#ff5368'},
+  rally:  {dir:1,share:17,label:'불장',color:'#ff743f'},
+  rebound:{dir:1,share:16,label:'V자 반등',color:'#ff6860'},
+  fall:   {dir:-1,share:14,label:'하락장',color:'#4899ff'},
+  crash:  {dir:-1,share:18,label:'대폭락',color:'#359dff'}
 };
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
@@ -62,6 +77,7 @@ class Run {
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.passedShots=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
     this.trend=0; this.streak=0; this.market=Math.floor(this.p.x/TILE); this.regime=0;
+    this.resetMarket();
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
@@ -72,7 +88,7 @@ class Run {
     const front=this.p.x+this.lookAhead;
     const last=Math.floor((this.scroll+front)/TILE);
     while(this.tiles.length<=Math.max(last,force)) {
-      const i=this.tiles.length, prev=this.tiles.at(-1)?.y??254;
+      const i=this.tiles.length, prev=this.tiles.at(-1)?.targetY??this.tiles.at(-1)?.y??254;
       // Historical quotes behind the starting line end at the spawn price.
       // They are visible context only, never included in the opening balance.
       let move=[-42,16,31,-6,-5,6,5,7][i]??0;
@@ -313,7 +329,7 @@ class Run {
     const ahead=this.at(p.x+(axis<0?-64:80)).y;
     const follow=floorY-HORIZON+clamp((ahead-floorY)*.34,-21,29);
     this.cam+=(follow-this.cam)*Math.min(1,dt*7.25);
-    this.cam=clamp(this.cam,p.y-271,p.y-(this.mount?128:106));
+    this.cam=clamp(this.cam,p.y-(p.ground?252:271),p.y-(this.mount?128:106));
   }
   // A signal strikes a world-space candle. Move the actual ledges, attached
   // pickups and future returns together. Neither past P&L nor the cursor rewinds.
@@ -338,8 +354,9 @@ class Run {
     this.lifts=this.lifts.filter(l=>{
       l.age+=dt;if(l.age<0)return true;
       const tile=this.tiles[l.i],old=tile.y;
-      const progress=Math.min(1,l.age/.18);
+      const progress=Math.min(1,l.age/(l.duration??.18));
       tile.y=l.start-l.amount*(1-(1-progress)**2);
+      if(progress===1)delete tile.targetY;
       const delta=tile.y-old;
       for(const item of this.loot)if(Math.floor(item.x/TILE)===l.i)item.y+=delta;
       if(this.at(this.p.x)===tile&&this.p.ground)this.p.y+=delta;
@@ -355,34 +372,62 @@ class Run {
     this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
     this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
     this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
-    this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
+    this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='neutral';
+    this.entryY=254;this.bias=0;this.streakCount=0;this.record=null;this.transitionAt=-10;
+    this.highY=this.lowY=254;this.recordAt=-10;
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.marketCycle=0;
   }
   changeMarket(name,seconds=9,force=false){
-    if(this.fighting)return;
     if(this.phase===name&&!force)return;
+    const changed=this.phase!==name;
     this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;
-    if(name==='flat')return;
-    const up=['rise','rally','rebound'].includes(name);
-    this.song=up?'up':'down';
-    const hard=name==='crash'||name==='rally'||name==='rebound';
+    const {dir}=regimes[name];
+    const hard=['crash','rally','rebound'].includes(name);
+    this.song=dir>0?'up':dir<0?'down':'neutral';
+    this.path=[];this.bias=0;this.entryY=this.tiles[this.market].y;
+    this.lastWall=this.market-2;this.lastDrop=this.market-1;
+    this.streakCount=0;this.record=null;
+    // Redirect even the candles already visible. Exclude settled prices, and
+    // keep the first three steps walkable so a change cannot trap the player.
+    const first=this.market+1;
+    const steps=[];
+    let y=this.entryY;
+    for(let i=first;i<this.tiles.length;i++){
+      const j=i-first;
+      if(j<3)steps.push(dir?dir*(5+j):[4,-6,4][j]);
+      else steps.push(this.marketMove(i,y));
+      y-=steps[j];
+    }
+    this.shiftTape(first,steps);
+    if(!changed&&!hard)return;
+    this.transitionAt=this.t;
+    if(!dir){this.sound('neutral');return}
+    const up=dir>0;
     const x=this.p.x+Math.min(128,this.lookAhead*.65);
     this.impact={t:this.t,x,y:this.at(x).y,up,hard};
     this.shake=Math.max(this.shake,hard?5:2.8);
     if(hard)this.freeze=Math.max(this.freeze,.035);
     this.sound(up?'bullBell':hard?'selloff':'dipBell');
     this.burst(x,this.impact.y,up?'#ff9459':'#59caff',hard?22:11,hard?139:84);
-    // Sequential accents on the visible candles, without changing settled prices.
-    for(let j=0;j<5;j++){
-      const b=this.at(this.p.x+32*(j+1));
-      b.kick=this.t+j*.05;b.bias=up?-1:1;
+  }
+  recordCandle(tile){
+    const sign=Math.sign(tile.move);
+    this.streakCount=sign*(1+(Math.sign(this.streakCount)===sign?Math.abs(this.streakCount):0));
+    const extreme=sign>0?tile.y<this.highY:tile.y>this.lowY;
+    this.highY=Math.min(this.highY,tile.y);this.lowY=Math.max(this.lowY,tile.y);
+    const halt=this.streakCount===-10&&this.phase==='crash';
+    if(!halt&&(Math.abs(this.streakCount)!==7||this.t-this.recordAt<4))return;
+    this.recordAt=this.t;
+    this.record=halt?'서킷브레이커':(sign>0?'7연속 양봉':'7연속 음봉')+(extreme?(sign>0?' · 신고가':' · 신저가'):'');
+    if(halt){
+      this.freeze=Math.max(this.freeze,.1);this.shake=Math.max(this.shake,4);this.sound('selloff');
     }
   }
   marketClock(){
     if(this.fighting){
-      this.phase=['chop','fall','rise','chop'][Math.floor(this.local/8)%4];
-      this.song=this.phase==='rise'?'up':'down';return;
+      this.changeMarket(['chop','fall','rise','chop'][Math.floor(this.local/8)%4],8);
+      return;
     }
     if(this.phase==='crash'&&this.t>=this.phaseUntil){
       this.changeMarket('rebound',4.5);return;
@@ -411,10 +456,14 @@ class Run {
     if(!this.event&&firstCue>=0&&Math.abs(firstCue+1.45-eta)<.57)return true;
     const e=this.event;
     if(e&&['fake','earbuds','phone','gpu','tax','beam'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
+    if(e?.skill==='hammer'&&e.bounces&&Math.abs(e.age+eta-1.55)<=e.bounces*1.05+.5)return true;
     if(e?.skill==='laser'||e?.skill==='salvo'){
       const a=e.age+eta;
-      return e.skill==='laser'?Math.abs(a-1.38)<.62||Math.abs(a-3.44)<.62:
-        Math.abs(a-1.51)<.62||Math.abs(a-2.82)<.72;
+      const laser=e.skill==='laser',n=laser?(e.volleys??2):(e.rockets??3)-1;
+      for(let j=0;j<n;j++){
+        const at=laser?1.38+j*2.06:1.51+j*1.31;
+        if(Math.abs(a-at)<(laser||!j?.62:.72))return true;
+      }
     }
     return false;
   }
@@ -426,25 +475,48 @@ class Run {
       this.path=slopes[this.profile].slice();
       this.pathPhase=this.phase;
     }
-    let move=this.path.shift();
+    const step=this.path.shift();
     const approach=this.contactWindow(i);
     const space=Math.max(6,Math.ceil(this.cruise*.91/TILE));
     const since=i-this.lastWall;
-    // Avoid steep climbs when near the top and deep drops when near the bottom.
-    if(prev<162&&move>0)move=-Math.min(18,move+5);
-    if(prev>326&&move<0)move=6;
+    const {dir,share}=regimes[this.phase];
+    const strong=this.phase==='crash'||this.phase==='rally';
+    const wall=!approach&&since>=space&&i-this.lastDrop>=3;
+    // Distribute pullbacks through each 20-candle run. A rebound wall must
+    // be paid for by enough preceding decline to stay below the start price.
+    let move=step;
+    if(dir){
+      this.bias+=20-share;
+      const correction=this.bias>=20;
+      if(correction)this.bias-=20;
+      const size=clamp(Math.abs(step),4,7);
+      move=dir*(correction?-size:size);
+      if(dir>0){
+        if(wall&&(step>8||since>=space+6))move=step>8?step:32;
+        else if(correction&&step<-12&&!approach&&since>2)move=Math.max(step,-15);
+      }else{
+        if(!approach&&since>2&&step<-12)move=Math.max(strong?-52:-33,step);
+        if(wall&&since>=space+(strong?10:4)&&prev-this.entryY>65)move=strong?24:32;
+      }
+    }else{
+      // Consolidation stays near its own opening price, at any altitude.
+      const offset=prev-this.entryY;
+      const band=this.phase==='flat'?36:84;
+      if(offset<-band&&move>0)move=-Math.min(22,move+6);
+      if(offset>band&&move<0)move=7;
+      if(wall&&since>=space+7&&offset>-band)move=32;
+    }
     if(approach)move=clamp(move,-8,7);
-    if(since>=space+7&&prev>=169&&!approach&&this.phase!=='crash')move=32;
     if(move>8){
-      if(since<space||i-this.lastDrop<3)return 7;
+      if(!wall&&i!==11)return 7;
       this.lastWall=i;
       const level=this.chapter?this.stage:Math.min(3,Math.floor(this.t/100));
       const power=i===11?34:move+Math.round(this.r()*10-6)+level*2;
-      return clamp(power,19,Math.min(66,prev-95));
+      return clamp(power,19,dir<0?36:66);
     }
     if(move<-8&&since<=2)move=-7;
     if(move<-14)this.lastDrop=i;
-    return clamp(move,prev-380,prev-96);
+    return move;
   }
   offerRide(i,y){
     if(this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
@@ -477,81 +549,61 @@ class Run {
         this.loot.push({x,y:tile.y-height,type:'coin'});
     }
   }
-  // Break the next six candles in sequence. Compute the final landing heights
-  // first so the exit is reachable even if a regular wall was already there.
-  fracture(x,depth=78){
+  // Schedule one continuous chain. Later candles inherit the displaced height,
+  // including those created before the animation has reached the last tile.
+  shiftTape(first,moves,shape=''){
+    if(!moves.length)return;
+    const prev=this.tiles[first-1];
+    const start=prev.targetY??prev.y;
+    const end=first+moves.length;
+    const old=this.tiles[end-1];
+    const shift=start-moves.reduce((sum,n)=>sum+n,0)-(old.targetY??old.y);
+    this.lifts=this.lifts.filter(l=>l.i<first);
+    let y=start;
+    for(let i=first;i<this.tiles.length;i++){
+      const j=i-first,b=this.tiles[i],move=moves[j];
+      if(i<end)y-=move;
+      else y=(b.targetY??b.y)+shift;
+      b.targetY=y;
+      if(i<end){
+        if(shape&&b.show===null)b.show=this.t-.2;
+        b.golden=shape==='stairs';
+        b.wired=shape==='wire'&&j===1?this.t+2.6:0;
+        b.cracked=shape==='fracture'&&j<2?this.t+1.12:0;
+        b.tint=move>0?'#ffaf56':'#64eaff';
+        b.glow=this.t+(shape?.9:.42);
+        b.kick=this.t+j*.04;b.bias=move>0?-1:1;
+      }
+      const delay=shape?.04:.019;
+      this.lifts.push({i,start:b.y,amount:b.y-y,age:-Math.min(.48,j*delay),duration:Math.min(.18,(i-this.market)*.065)});
+    }
+    return start;
+  }
+  fracture(x,depth=88){
     const first=Math.max(this.market+2,Math.floor((this.scroll+x)/TILE));
     this.fill(first+6);
-    const base=this.tiles[first-1].y;
-    const end=this.tiles[first+6].y;
-    const heights=[.65,1,1.2,1.22,1.15,1.05].map(k=>base+depth*k);
-    let next=end;
-    for(let i=5;i>=0;i--){
-      heights[i]=Math.min(heights[i],next+(i===5?54:7));
-      next=heights[i];
-    }
-    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=first+6);
-    for(let j=0;j<6;j++){
-      const i=first+j,b=this.tiles[i];
-      if(b.show===null)b.show=this.t-.2;
-      b.glow=this.t+.85;b.tint='#68dfff';
-      this.lifts.push({i,start:b.y,amount:b.y-heights[j],age:-j*.05});
-    }
-    this.lastWall=first+6;
-    if(this.event?.skill==='hammer'||this.event?.skill==='stamp'){
-      this.tiles[first].cracked=this.t+1.12;
-      this.tiles[first+1].cracked=this.t+1.12;
-    }
-    const hit=(first+.5)*TILE-this.scroll;
-    this.impact={t:this.t,x:hit,y:base,scroll:this.scroll,hard:true,up:false,broken:true};
-    this.freeze=Math.max(this.freeze,.068);this.shake=7;
-    this.sound('crack');this.burst(hit,base,'#6ae5ff',23,164);
-    this.burst(hit,base,'#ffcc68',14,116);
+    const moves=[-.56,-.30,-.21,-.09,.06,-.10].map(k=>Math.round(depth*k));
+    const base=this.shiftTape(first,moves,'fracture');
+    this.lastDrop=first+5;this.lastWall=first+5;
+    this.marketHit(first,base,false,'fracture');
   }
-  // A gesture changes the upcoming landing planes, price and pickups together.
-  // Heights are relative to the first untouched candle. Blend back into the live tape.
   chartWave(shape,x=this.p.x+126){
+    const first=Math.max(this.market+2,Math.floor((this.scroll+x)/TILE));
     const moves=impulses[shape];
-    const first=Math.max(this.market+1,Math.floor((this.scroll+x)/TILE));
-    const after=first+moves.length;
-    this.fill(after);
-    const start=this.tiles[first-1].y;
-    let y=start;
-    const targets=moves.map(step=>y=clamp(y-step,80,412));
-    // Smooth the join if another steep move was already queued there.
-    let next=this.tiles[after].y;
-    for(let j=targets.length-1;j>=0;j--){
-      const cap=j===targets.length-1?46:Math.max(8,moves[j+1]);
-      targets[j]=clamp(targets[j],next-74,next+cap);
-      next=targets[j];
-    }
-    if(shape==='recoil'){
-      // The second laser needs a walkable takeoff even at the seam of the wave.
-      let top=start;
-      for(let j=0;j<targets.length;j++)top=targets[j]=clamp(targets[j],top-7,top+8);
-      for(let i=after;i<this.tiles.length;i++){
-        const b=this.tiles[i],delta=clamp(b.y,top-7,top+8)-b.y;
-        if(!delta)break;
-        this.lifts.push({i,start:b.y,amount:-delta,age:0});
-        top=b.y+delta;
-      }
-    }
-    const up=targets[0]<start;
-    const tint=up?'#ffe264':'#6bfaff';
-    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=after);
-    for(let j=0;j<moves.length;j++){
-      const i=first+j,b=this.tiles[i];
-      if(b.show===null)b.show=this.t-.2;
-      b.kick=this.t+j*.04;b.bias=up?-1:1;b.tint=tint;b.glow=this.t+.88;
-      b.golden=shape==='stairs';
-      if(shape==='wire'&&j===1)b.wired=this.t+2.6;
-      this.lifts.push({i,start:b.y,amount:b.y-targets[j],age:-.035*j});
-    }
-    this.lastWall=Math.max(this.lastWall,after-1);
-    const hit=(first+.5)*TILE-this.scroll;
-    this.impact={t:this.t,x:hit,y:start,scroll:this.scroll,up,broken:!up,shape};
-    this.shake=Math.max(this.shake,up?3.5:5);this.freeze=Math.max(this.freeze,.034);
-    this.sound(up?'impact':'crack');this.burst(hit,start,tint,18,124);
+    this.fill(first+moves.length);
+    const base=this.shiftTape(first,moves,shape);
+    this.lastWall=first+moves.length-1;
+    this.marketHit(first,base,moves[0]>0,shape);
+  }
+  marketHit(first,y,up,shape){
+    const x=(first+.5)*TILE-this.scroll;
+    const hard=['fracture','launch','stairs','reversal'].includes(shape);
+    this.impact={t:this.t,x,y,scroll:this.scroll,up,broken:!up,shape,hard};
+    this.shake=Math.max(this.shake,hard?8:5);
+    this.freeze=Math.max(this.freeze,hard?.079:.043);
+    this.sound(up?'liftoff':'crack');
+    this.burst(x,y,up?'#ff7854':'#49bfff',hard?29:16,hard?176:122);
+    this.burst(x,y,up?'#fff6a2':'#e6fbff',10,135);
   }
   // Direct hits also leave a mark on the chart behind the runner.
   scorch(x,depth){
@@ -606,9 +658,9 @@ class Run {
       e.cues.add(at);return true;
     };
     if(e.skill==='laser'){
-      for(const [at,volley] of [[.32,1],[2.38,2]])if(cue(at)){
+      for(let volley=1;volley<=(e.volleys??2);volley++)if(cue(.32+(volley-1)*2.06)){
         this.sound('laserWarn');
-        this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,source:e});
+        this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,double:e.double,source:e});
       }
     }
     if(e.skill==='earbuds'&&cue(.86)){
@@ -617,13 +669,13 @@ class Run {
     }
     if(e.skill==='hammer'&&cue(.78)){
       this.sound('throw');
-      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77});
+      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77,bounce:0});
     }
     if(cue(.48)){
       const phase=({friends:'rally',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
         reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
-        cash:'rise',dividend:'flat',heart:'flat',salvo:'flat',laser:'flat',hammer:'flat',fake:'flat',earbuds:'flat'})[e.skill];
-      if(phase)this.changeMarket(phase,8,true);
+        cash:'rise',dividend:'flat',heart:'flat',fake:'rise'})[e.skill];
+      if(phase)this.changeMarket(phase,({stairs:7,chips:6,mars:6})[e.skill]??8,true);
       if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
 
       if(['stairs','chips'].includes(e.skill))this.chartWave(e.skill);
@@ -654,26 +706,32 @@ class Run {
     if(['mars','peace','bull'].includes(e.skill)&&cue(1.75))this.payLine(e,7,'coin');
     if(e.skill==='stamp'&&cue(1.45)){
       e.stampX=this.scroll+this.p.x+132;
-      this.changeMarket('crash',5.4,true);
+      this.changeMarket('crash',6,true);
       this.fracture(this.p.x+132,90);
     }
     if(e.skill==='duel'&&cue(2.42))this.chartWave('chips');
     if(e.skill==='gpu'&&cue(2.1))this.chartWave('chips');
-    if(e.skill==='phone'&&cue(2.14))this.chartWave('crater');
-    if(e.skill==='laser'&&cue(3.65))this.changeMarket('fall',5,true);
-    if(e.skill==='earbuds'&&cue(2.12))this.chartWave('wire');
+    if(e.skill==='phone'&&cue(2.14)){
+      this.changeMarket('fall',5,true);this.chartWave('crater');
+    }
+    if(e.skill==='earbuds'&&cue(2.12)){
+      this.changeMarket('fall',5,true);this.chartWave('wire');
+    }
     if((e.skill==='reverse'||e.skill==='fake')&&cue(2.28)){
-      this.chartWave('reversal');
       this.changeMarket('fall',6,true);
+      this.chartWave('reversal');
     }
     if(e.skill==='salvo'){
-      for(const [at,high] of [[.35,false],[1.66,true]])if(cue(at)){
+      const count=e.rockets??3;
+      for(let i=0;i<count-1;i++)if(cue(.35+i*1.31)){
+        const high=i%2===1;
         this.fire('rocket',false,e,high);
         Object.assign(this.dangers.at(-1),{slide:high,travel:.68,delay:.48});
       }
-      if(cue(3.02))this.target(e,'drop',1.38);
-      if(cue(4.7)&&!e.failed){
-        this.addCash(300000);this.sound('boost');this.pop(this.p.x,this.p.y-63,'3연발 돌파 +30만');
+      const finale=3.02+(count-3)*1.31;
+      if(cue(finale))this.target(e,'drop',1.38);
+      if(cue(finale+1.68)&&!e.failed){
+        this.addCash(300000);this.sound('boost');this.pop(this.p.x,this.p.y-63,count+'연발 돌파 +30만');
       }
     }
     if(e.age>=e.duration){this.regime=0;this.event=null}
@@ -920,10 +978,12 @@ class Run {
         if(!d.struck){
           d.struck=true;this.sound('laserFire');this.shake=3;
           this.scorch(p.x-36,42);
+          if(this.phase!=='fall')this.changeMarket('fall',5,true);
+          else this.phaseUntil=Math.max(this.phaseUntil,this.t+5);
           this.chartWave('recoil',p.x+68);
           this.burst(p.x+48,this.at(p.x).y-12,'#ff386a',8,88);
         }
-        if(!d.done&&this.at(p.x).y-p.y<23){
+        if(!d.done&&this.at(p.x).y-p.y<(d.double?39:23)){
           d.done=true;this.hit('laser');
         }
         if(age<.105)return true;
@@ -932,8 +992,14 @@ class Run {
       }
       if(d.kind==='hammerFall'){
         if(d.age<d.delay)return true;
-        this.changeMarket('crash',5,true);
-        this.fracture(p.x+112,95);
+        if(!d.bounce)this.changeMarket('crash',5,true);
+        const x=p.x+112;
+        this.fracture(x,95-d.bounce*16);
+        if(d.bounce<(d.source.bounces??0)){
+          d.bounce++;d.age=0;d.delay=1.05;
+          d.world=this.scroll+x;d.fromY=this.at(x).y;
+          return true;
+        }
         return false;
       }
       if(d.lock!=null&&d.age<d.lock)d.x=p.x+clamp(p.vx,0,this.cruise)*(d.delay-d.lock);
@@ -945,11 +1011,16 @@ class Run {
           this.strike(d.x,52);
           if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-72,type:'cash'});
         }
+        // The fixed-height arcade simulation only deforms its local ledges.
+        else if(!this.chapter&&!this.walk)this.strike(p.x+108,-40);
         else{
           if(d.kind==='drop'){
-            this.changeMarket('fall',6,true);
+            this.changeMarket('crash',7,true);
             this.fracture(Math.max(d.x,this.p.x+64),84);
-          }else this.chartWave(d.kind==='beam'?'rates':'crater',p.x+108);
+          }else{
+            this.changeMarket('fall',6,true);
+            this.chartWave(d.kind==='beam'?'rates':'crater',p.x+108);
+          }
         }
       }
       if(phone)d.x-=dt*d.speed;
@@ -1005,6 +1076,7 @@ class Run {
     const cursor=Math.floor((this.scroll+this.p.x)/TILE);
     while(this.market<cursor){
       const tile=this.tiles[++this.market];
+      if(this.chapter||this.walk)this.recordCandle(tile);
       if(this.stalled>0)continue;
       const bank=this.bank??0;
       this.total=bank+Math.round((this.total-bank)*(1+tile.rate*this.mult));

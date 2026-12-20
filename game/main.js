@@ -27,10 +27,10 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  // During a run, all candles and projectiles pass in front of the portrait.
+  // The portrait sits between the scenery and the playable foreground.
   portrait.style.zIndex=state==='playing'?'-1':'auto';
   $('mute').hidden=$('full').hidden=state==='notice';
-  for(const id of ['play','home','pause','extra','portrait','skin'])$(id).hidden=true;
+  for(const id of ['play','home','pause','extra','portrait','skin','rank'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);
   if(state==='title'){
@@ -38,6 +38,11 @@ function enter(next){
     action('play','매수 시작',164,252,151,34);
     action('skin','캐릭터 변경 · '+skins[skin],10,283,133,26);
     action('extra','랜덤워크',325,252,151,34);
+    action('rank','랜덤워크 랭킹',495,280,134,29);
+  }
+  if(state==='ranks'){
+    action('home','타이틀로',124,297,102,26);
+    action('play','랜덤워크 시작',335,293,174,34);
   }
   if(state==='chapters'){
     action('play',saved?'이어하기':'장 시작',224,268,192,34);
@@ -46,6 +51,7 @@ function enter(next){
   }
   if(state==='notice')action('play','메인으로',230,275,180,34);
   if(state==='paused'||state==='over'){
+    if(state==='over'&&run.walk)action('rank','랜덤워크 랭킹',382,292,92,25);
     const y=state==='paused'?196:251;
     action('play',state==='paused'?'계속하기':'다시 도전',239,y,162,37);
     action('home','타이틀로',260,y+41,120,23);
@@ -63,9 +69,14 @@ function play(){
   audio.unlock();
   if(state==='notice'){enter('title');return}
   if(state==='title')enter('chapters');
+  else if(state==='ranks')begin('walk');
   else if(state==='chapters')begin('chapter',saved);
   else if(state==='paused')enter('playing');
   else if(state==='over')begin(run.walk?'walk':'chapter',run.end==='out'?run.checkpoint:null);
+}
+function rankings(){
+  if(state!=='title'&&!(state==='over'&&run.walk))return;
+  audio.unlock();enter('ranks');
 }
 function alternate(){
   audio.unlock();
@@ -86,7 +97,7 @@ function changeSkin(index=(skin+1)%skins.length){
   $('skin').ariaLabel='캐릭터 변경 · '+skins[skin];
   audio.sfx('coin',1);
 }
-for(const [id,action] of Object.entries({play,skin:()=>changeSkin(),extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
+for(const [id,action] of Object.entries({play,rank:rankings,skin:()=>changeSkin(),extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
   $(id).onclick=e=>{e.currentTarget.blur();action()};
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
@@ -98,8 +109,10 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(k==='KeyM')mute();
   else if(k==='KeyF')fullscreen();
-  else if(k==='Escape'&&['notice','chapters'].includes(state)){audio.unlock();enter('title')}
+  else if(k==='Escape'&&['notice','chapters','ranks'].includes(state)){audio.unlock();enter('title')}
   else if(state==='title'&&/^Digit[123]$/.test(k))changeSkin(Number(k.at(-1))-1);
+  else if(k==='KeyL')rankings();
+  else if(state==='ranks'&&k==='KeyR')play();
   else if(state==='title'&&k==='KeyR')alternate();
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
@@ -145,9 +158,10 @@ function overlay(){
     button(196,'계속하기');label('타이틀로',320,249,11);
   }else{
     panel(142,21,356,316,'#182448');
-    label(run.walk?'랜덤워크  ·  생존 종료':run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
+    if(run.walk)secondary(382,292,92,'L  랭킹 보기');
+    label(run.walk?'랜덤워크  ·  '+(run.rank?run.rank+'위':'생존 종료'):run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
     label(high?'NEW BEST':run.walk?'생존 시간':'최종 자산',320,79,10,gold);
-    label(run.walk?stampTime(run.t):won(run.total),320,104,23,gold,'center',0,315);
+    label(run.walk?rankTime(run.t):won(run.total),320,104,23,gold,'center',0,315);
     rect(173,125,294,1,'#626997');
     const rows=run.walk?[
       ['최장 생존',stampTime(walkBest.time)],['종료 자산',won(run.total)],
@@ -182,9 +196,10 @@ function frame(now){
   }
   front.clearRect(0,0,W,H);type.clearRect(0,0,W,H);
   clock+=dt;
-  if(state==='title'||state==='chapters')audio.music(null);
+  if(state==='title'||state==='chapters'||state==='ranks')audio.music(null);
   if(state==='title')title(clock,best);
   else if(state==='chapters')chapterMenu(clock,saved);
+  else if(state==='ranks')rankMenu(clock,run?.walk?run.rank:0);
   else if(state==='notice')notice(clock);
   else {
     if(state==='playing'&&run.event){

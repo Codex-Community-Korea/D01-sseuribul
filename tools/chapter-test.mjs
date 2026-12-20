@@ -3,13 +3,19 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const src=['roster','run','chapter'].map(p=>readFileSync(new URL('../game/'+p+'.js',import.meta.url),'utf8')).join('\n');
-const {ChapterRun,STEP,stageNews,EVENTS}=vm.runInNewContext(src+';({ChapterRun,STEP,stageNews,EVENTS})');
+const {ChapterRun,STEP,stageNews,EVENTS,quote,regimes}=vm.runInNewContext(src+';({ChapterRun,STEP,stageNews,EVENTS,quote,regimes})');
 for(let s=0;s<3;s++)for(const n of stageNews(s))assert.ok(EVENTS[n.id],String(n.id));
 const visitors=new Set();
 const saves=[],modes=new Set(),rides=new Set(),villains=new Set();
 const r=new ChapterRun(null,()=>{},s=>saves.push(s));
 let lastSpeed=0,hits=0,rideSeconds=0,bossWalls=0,lastBoard=-100;
 const patterns=new Set();
+let segment,checked=0;
+function checkPhase(){
+  if(!segment||!segment.dir||segment.end-segment.at<3)return;
+  assert.ok((segment.close-segment.open)*segment.dir>0,JSON.stringify(segment));
+  checked++;
+}
 const pilot=r=>{
   const p=r.p;
   const shots=r.dangers.filter(d=>d.kind==='shot');
@@ -26,6 +32,13 @@ const pilot=r=>{
   return {right:true,hold:true,down:!!urgent?.slide};
 };
 for(let k=0;k<112000&&!r.end;k++){
+  const price=quote(r.tiles[r.market].y);
+  if(!segment||segment.at!==r.phaseAt||segment.stage!==r.stage){
+    checkPhase();
+    segment={stage:r.stage,at:r.phaseAt,open:price,phase:r.phase,dir:regimes[r.phase].dir};
+    assert.equal(r.song,segment.dir>0?'up':segment.dir<0?'down':'neutral');
+  }
+  segment.end=r.t;segment.close=price;
   const keys=pilot(r);
   const hp=r.hp;
   r.step(STEP,keys);
@@ -54,6 +67,9 @@ for(let k=0;k<112000&&!r.end;k++){
 }
 console.log('end',r.end,r.t,r.hp,r.perfect,r.total,r.counterNo,hits,lastSpeed,rides,villains);
 assert.equal(r.end,'clear');
+checkPhase();
+assert.ok(checked>=40);
+console.log('Directional phases lasting at least 3s',checked);
 assert.ok(rideSeconds<90&&rideSeconds>10);
 assert.ok(bossWalls>10);
 assert.ok(patterns.size>=15);

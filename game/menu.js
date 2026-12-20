@@ -136,9 +136,44 @@ function title(t,best){
   arcadeButton(164,252,151,'매수 시작');
   arcadeButton(325,252,151,'랜덤워크','#7fcaff');
   label('랜덤워크 최고 기록    '+stampTime(walkBest.time)+'   /   '+won(walkBest.assets),320,296,8,'#ffe5a2');
+  panel(495,280,134,29,'#283254');trophy(503,286);
+  label('L   생존 랭킹',574,295,11,gold);
   rect(0,313,W,47,'#080f21');rect(0,313,W,2,'#364674');
   label('←  →  이동       SPACE  점프 · 2단 점프       ↓  숙이기 · 급강하       P  일시정지       M  소리',320,329,10,'#f1f4ff');
   label('ENTER   챕터 선택      /      R   랜덤워크      /      1인 플레이  ·  가상거래',320,349,8,'#9db6dd');
+}
+const rankTime=t=>stampTime(t)+'.'+z2(Math.floor(t*100+1e-6)%100);
+function rankMenu(t,current){
+  city(t*12,t);c=front;
+  rect(0,0,W,H,'#060d25a6');
+  panel(92,17,456,324,'#111f3a');
+  trophy(116,33);
+  label('랜덤워크  생존 랭킹',145,42,16,gold,'left',2);
+  label('이 브라우저  ·  TOP 10',521,43,9,'#b7dbff','right');
+  const dim='#a6c4ec';
+  rect(110,60,420,21,'#26395b');
+  label('순위',143,71,9,dim);
+  label('생존 시간',237,71,9,dim);
+  label('난이도',330,71,9,dim);
+  label('최종 자산',510,71,9,dim,'right');
+  for(let i=0;i<10;i++){
+    const row=walkBest.rows[i],here=current===i+1;
+    const y=92+i*18,medal=[gold,'#cde4ff','#ffac80'][i]||dim;
+    rect(110,y-9,420,17,here?'#105349':i%2?'#132744':'#0b192e');
+    if(here)rect(110,y-9,3,17,'#44ffd6');
+    if(i<3){
+      rect(123,y-5,5,10,medal);rect(121,y-3,9,6,medal);
+      rect(123,y-3,2,3,white);
+    }
+    label(z2(i+1),146,y,10,medal);
+    if(here)label('최근',174,y,8,'#76ffd1');
+    label(row?rankTime(row.time):'--:--.--',237,y,11,row?white:'#496284');
+    label(row?'LV '+walkLevel(row.time):'―',330,y,9,row?'#88dfff':'#496284');
+    label(row?won(row.assets):'―',510,y,10,row?medal:'#496284','right',0,141);
+  }
+  label(walkBest.rows.length?'생존 시간이 같으면 최종 자산이 많은 순으로 표시합니다':'랜덤워크에서 첫 기록을 남겨 보세요!',320,276,9,dim);
+  secondary(124,297,102,'ESC  타이틀');
+  arcadeButton(335,293,174,'랜덤워크 시작','#7fcaff');
 }
 function chapterMenu(t,save){
   city(t*16,t,28);rect(0,0,W,H,'#060e28aa');

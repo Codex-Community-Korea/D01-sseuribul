@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const files=['roster','run','chapter','walk'].map(k=>readFileSync(new URL('../game/'+k+'.js',import.meta.url),'utf8'));
-const {RandomWalk,ChapterRun,EVENTS,STEP,stageNews}=new Function(files.join('\n')+';return {RandomWalk,ChapterRun,EVENTS,STEP,stageNews}')();
+const {RandomWalk,ChapterRun,EVENTS,STEP,stageNews,TILE}=new Function(files.join('\n')+';return {RandomWalk,ChapterRun,EVENTS,STEP,stageNews,TILE}')();
 for(const spec of Object.values(EVENTS))assert.ok(existsSync(new URL('../'+spec.portrait,import.meta.url)),spec.portrait);
 assert.ok(stageNews(2).some(e=>e.id==='launch'));
 const make=()=>{
@@ -46,8 +46,14 @@ for(const r of [make(),new ChapterRun(null,()=>{},()=>{})]){
 const tax=make();
 tax.beginEvent('관세는 제가 정합니다');
 frames(tax,196,{right:true});
-assert.equal(tax.phase,'crash');assert.equal(tax.song,'down');
-frames(tax,650,{right:true});
+assert.equal(tax.phase,'crash');assert.equal(tax.impact.shape,'fracture');
+assert.ok(tax.phaseUntil-tax.t>5);
+tax.fill(tax.market+13);
+const hit=Math.floor((tax.impact.scroll+tax.impact.x)/TILE);
+const target=i=>tax.tiles[i].targetY??tax.tiles[i].y;
+assert.ok(target(hit+5)-target(hit-1)>=95);
+assert.ok(Math.abs(target(hit+6)-target(hit+5))<=52);assert.equal(tax.song,'down');
+frames(tax,750,{right:true});
 assert.equal(tax.phase,'rebound');assert.equal(tax.song,'up');
 for(const jump of [false,true]){
   const beam=make(),sounds=[];beam.sound=s=>sounds.push(s);
@@ -79,6 +85,38 @@ for(const [id,shape] of [['steps','stairs'],['mars','launch'],['family','chips']
   assert.equal(r.mount,null);
   assert.ok(before.some((y,i)=>r.tiles[i].y!==y));
   assert.equal(r.tiles[r.market].y,before[r.market]);
+}
+// Test one isolated event at each difficulty with no chaser or mount.
+for(let level=1;level<=5;level++){
+  function atLevel(id){
+    const r=make();r.t=(level-1)*60;r.phaseUntil=Infinity;r.pursue=()=>{};
+    r.beginEvent(id);assert.equal(r.level,level);
+    return r;
+  }
+  const beam=atLevel('차트가 왜 제 멘탈을 따라가죠');
+  let shots=0;
+  beam.sound=s=>{if(s==='laserFire')shots++};
+  for(let i=0;i<840;i++){
+    const eye=beam.dangers.find(d=>d.kind==='eye');
+    if(eye){
+      assert.equal(eye.double,level>=2);
+      if(Math.abs(eye.delay-eye.age-.21)<STEP/2)beam.jump();
+    }
+    beam.step(STEP,{hold:true});
+  }
+  assert.equal(shots,level>=4?3:2);assert.equal(beam.hp,3);
+  const volley=atLevel('launch'),missiles=new Set();
+  for(let i=0;i<1000;i++){
+    volley.p.safe=1;volley.step(STEP,{});
+    for(const d of volley.dangers)if(d.object==='rocket'||d.kind==='drop')missiles.add(d);
+  }
+  assert.equal(missiles.size,3+Math.floor(level/2));
+  assert.equal(volley.phase,'crash');
+  const bounce=atLevel('오함마 들기');
+  let hits=0;
+  bounce.sound=s=>{if(s==='crack')hits++};
+  frames(bounce,510);
+  assert.equal(hits,1+Math.floor((level-1)/2));
 }
 const bird=make();
 bird.villainAttack('falcon');

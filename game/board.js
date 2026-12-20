@@ -34,10 +34,10 @@ function news(e,r){
   const reply=e.age<e.replyUntil,bonus=!reply&&e.age<e.bonusUntil;
   const good=reply||bonus||(e.good??(e.kind==='bull'||e.kind==='cash'));
   const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
-  const color=good?'#13b781':'#ff4168';
-  const pose=castPose(e,r),w=pose.left?168:194;
+  const color=good?'#d43650':'#2365bf';
+  const pose=castPose(e,r),w=pose.left?191:202;
   const x=pose.left?6:587-w;
-  const y=67;
+  const y=66;
   const prev=c;c=type;c.save();
   box(x-2,y-2,w+4,41,'#070d1d',2);
   rect(x,y,w,37,'#fffef4');rect(x,y,w,13,color);
@@ -68,7 +68,26 @@ const lifeIcons=[
   {o:'#8292af',r:'#121c30',s:'#121c30',w:'#121c30'},
   {o:'#ff8093',r:'#ff304e',s:'#b9093c',w:'#fff6dc'}
 ].map(colors=>layer(15,13,()=>sprite(lifePattern,colors,0,0)));
-const marketLabels={flat:'― 횡보장',rise:'▲ 상승장',fall:'▼ 하락장',rally:'▲▲ 불장',crash:'▼▼ 대폭락',chop:'급등락 주의',rebound:'V자 반등'};
+function marketBanner(r){
+  const age=r.t-r.transitionAt,entry=age<.92;
+  const elapsed=entry?age:r.t-r.recordAt;
+  if(!entry&&(!r.record||elapsed>=1.06))return;
+  if(r.chapter&&!r.fighting&&(r.local<3.6||r.local>=175&&r.local<180||r.local>=228))return;
+  const {color,label:name}=regimes[r.phase];
+  const text=entry?name+(r.phase==='crash'?' 발생':r.phase==='rebound'?' 시작':' 진입'):r.record;
+  const cx=r.fighting?129:294,cy=(r.fighting?94:86)-Math.round(7*Math.max(0,1-elapsed*9));
+  const w=entry?138:164;
+  c.save();type.save();
+  c.globalAlpha=type.globalAlpha=Math.min(1,((entry?.92:1.06)-elapsed)*7);
+  box(cx-w/2,cy-12,w,24,'#091228',3);
+  for(const side of [-1,1]){
+    rect(cx-w/2,cy+side*11-1,w,2,color);
+    const edge=cx+side*(w/2-10);
+    for(let j=0;j<3;j++)rect(edge-2+side*j*2,cy-2-j*2,2,4+4*j,color);
+  }
+  label(text,cx,cy,entry?13:11,white,'center',1,w-31);
+  type.restore();c.restore();
+}
 function eventCountdown(seconds,boss){
   const n=Math.ceil(seconds),pulse=Math.max(0,1-(n-seconds)*5);
   const x=479,y=(boss?115:73)-Math.round(2*pulse);
@@ -96,15 +115,20 @@ function hud(r){
   label('원금 '+shortWon(r.principal),231,9,8,dim,'right',0,80);
   digits(won(r.total),124,28,1.85,r.coinPulse>0?gold:light,106);
   digits(stampTime(remaining),296,18,2.55,light,98,'center');
-  const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
+  const progress=r.walk?'LV '+r.level+'  ·  BEST '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
   label(progress,296,36,8,gold);
-  label('개미전자',364,10,8,dim,'left');
+  label('개미전자 · 시초가 대비',364,10,8,dim,'left',0,86);
   label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right',0,114);
-  label(r.walk?'랜덤워크':stages[r.stage].name,364,29,12,white,'left',2);
+  const phase=regimes[r.phase],open=quote(r.entryY);
+  const arrow=phase.dir>0?'▲ ':phase.dir<0?'▼ ':'― ';
+  const change=(price/open-1)*100;
+  rect(362,18,105,21,'#060e1d');rect(362,18,3,21,phase.color);
+  label(arrow+phase.label,369,29,11,phase.color,'left',1,53);
+  label(signed(change.toFixed(2)+'%',change),464,29,9,light,'right',0,40);
   const next=r.walk?Math.min(r.nextEvent,r.nextVillain):r.chapter&&!r.news.length?Infinity:r.nextEvent;
   const seconds=next-r.t,wait=Math.ceil(seconds);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
-  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,105);
+  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,90);
   for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
   const ride=r.mount?.ride;
   if(r.hp===1&&Math.sin(r.t*6)>0)rect(3,59,13,1,'#ff506a');
@@ -121,18 +145,17 @@ function hud(r){
   const info=r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
   label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
-  for(const [x,n,color] of [[535,5,'#ffde36'],[579,12,'#ff962c']]){
+  const [fast,slow]=maPalette(r);
+  for(const [x,n,color] of [[535,5,fast],[579,12,slow]]){
     rect(x,52,9,2,color);label('MA'+n,x+12,53,8,dim,'left');
   }
   rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
   const cityTime=r.chapter?r.travelCity:r.t;
-  if(!r.event||!castPose(r.event,r).left)label(cityIndex(cityTime,18)?'NEW YORK  ·  월스트리트':'SEOUL  ·  남산타워',9,72,8,'#c3d6ea','left',2);
-  const phase=marketLabels[r.phase];
-  if(phase&&!r.fighting&&(!r.event||!castPose(r.event,r).left)){
-    const hue=r.phase==='flat'?'#aec4df':r.song==='down'?'#68c5ff':'#ff7384';
-    box(9,81,84,17,'#090f23',2);rect(10,83,2,13,hue);
-    label(phase,52,90,9,hue,'center',0,77);
+  if(!r.event||!castPose(r.event,r).left){
+    const city=cityIndex(cityTime,18)?'뉴욕':'서울';
+    label(city+'  ·  '+(r.walk?'랜덤워크':stages[r.stage].name),9,72,8,'#c3d6ea','left',2,154);
   }
+  marketBanner(r);
   if(r.chapter)chapterHud(r);
   if(r.event)news(r.event,r);
   else if(!r.end&&seconds>0&&seconds<=3)eventCountdown(seconds,r.fighting);

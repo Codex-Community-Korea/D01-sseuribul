@@ -4,14 +4,24 @@ import {readFileSync} from 'node:fs';
 const source=['roster','run','walk'].map(k=>readFileSync(new URL('../game/'+k+'.js',import.meta.url),'utf8')).join('\n');
 const db=new Map();
 const localStorage={getItem:key=>db.get(key),setItem:(key,v)=>db.set(key,v)};
-const {RandomWalk,STEP,saveWalk,walkRecords,EVENTS,TILE}=new Function('localStorage',source+';return {RandomWalk,STEP,saveWalk,walkRecords,EVENTS,TILE}')(localStorage);
+const {RandomWalk,STEP,saveWalk,walkRecords,EVENTS,TILE,regimes}=new Function('localStorage',source+';return {RandomWalk,STEP,saveWalk,walkRecords,EVENTS,TILE,regimes}')(localStorage);
 const seed=n=>()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
 const r=new RandomWalk(seed(51)),seen=new Set(),actors=new Set();
 let prev=null,cycles=0,late=0,rideSeconds=0,lastBoard=-100;
 const orders=[];
+let trend,checked=0;
 for(let i=0;i<120*1850;i++){
   // Isolate longevity from player skill. The death test below uses normal health.
   r.p.safe=1;
+  if(!trend||trend.at!==r.phaseAt){
+    if(trend?.dir&&r.t-trend.at>=3){
+      assert.ok((trend.open-trend.close)*trend.dir>0,JSON.stringify(trend));
+      checked++;
+    }
+    trend={at:r.phaseAt,open:r.entryY,dir:regimes[r.phase].dir};
+  }
+  trend.close=r.tiles[r.market].y;
+  assert.ok(r.p.y-r.cam>=105&&r.p.y-r.cam<=272);
   const p=r.p,wall=p.blocked||r.at(p.x+27).y<p.y-8;
   if(wall&&(p.ground||p.air&&p.vy>-45))r.jump();
   r.step(STEP,{right:true,hold:true});
@@ -37,6 +47,8 @@ for(let i=0;i<120*1850;i++){
   assert.equal(r.market,Math.floor((r.scroll+r.p.x)/TILE));
   assert.ok(r.tiles.length<420&&Number.isSafeInteger(r.total)&&r.total>=0);
 }
+assert.ok(checked>=100);
+console.log('Random Walk directional phases',checked);
 assert.ok(rideSeconds<r.t*.16&&rideSeconds>0);
 console.log('Random Walk mounted fraction', (rideSeconds/r.t).toFixed(3));
 assert.ok(cycles>0,'expected recycled quotes');
@@ -53,4 +65,14 @@ saveWalk({t:42,total:2400000},walkRecords());
 assert.equal(walkRecords().time,135);
 assert.equal(walkRecords().assets,2400000);
 assert.equal(db.size,1);
+assert.deepEqual(walkRecords().rows,[{time:135,assets:1800000},{time:42,assets:2400000}]);
+const tie={t:135,total:1900000};
+saveWalk(tie,walkRecords());assert.equal(tie.rank,1);
+for(let i=0;i<12;i++)saveWalk({t:10+i,total:1500000},walkRecords());
+assert.equal(walkRecords().rows.length,10);
+assert.equal(walkRecords().rows.at(-1).time,15);
+const key=[...db.keys()][0];
+db.set(key,JSON.stringify({time:100,assets:5000000}));
+assert.deepEqual(walkRecords(),{time:100,assets:5000000,rows:[]});
+db.set(key,'invalid');assert.equal(walkRecords().rows.length,0);
 console.log('Random Walk passed',r.t,seen.size,'memes',actors.size,'villains',r.encounters,'waves, late events',late);

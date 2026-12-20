@@ -34,6 +34,11 @@ const audio=(()=>{
       case 'laserFire':
         tone(1710,89,.23,.23,'sawtooth');tone(920,182,.19,.17,'square');
         tone(1,1,.11,.12,'noise');break;
+      case 'neutral':
+        tone(440,440,.09,.08,'triangle');tone(660,660,.11,.08,'triangle',.1);break;
+      case 'liftoff':
+        tone(132,38,.27,.52,'sine');tone(200,920,.27,.13,'sawtooth');
+        tone(1,1,.14,.14,'noise');break;
       case 'crack':
         tone(142,27,.29,.53,'sine');tone(1,1,.27,.31,'noise');
         for(const d of [.06,.125,.2])tone(240,38,.115,.15,'sawtooth',d);break;
@@ -88,6 +93,8 @@ const audio=(()=>{
   const songs={
     title:{bpm:104,roots:[48,45,41,43,48,45,41,43],
       lead:'E.G.A.G. C..EG... A.G.E.D. G...D... E.G.A.c. B.A.G.E. F.E.D.G. C.......'},
+    neutral:{bpm:118,roots:[48,40,41,43,45,40,41,43],
+      lead:'E...G.E. B...G... F...A.G. D...G... A...E.G. E...G... C...F.A. G...D...'},
     up:{bpm:136,roots:[48,43,45,41,48,40,41,43],
       lead:'CEG.c.GE DGB.d.BG EAc.e.cA FGAc.AG. EGC.G.ce B.GE.BG. AcA.G.FE D.G.B.d.'},
     down:{bpm:112,roots:[45,41,38,40,45,43,41,40],

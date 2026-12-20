@@ -127,6 +127,7 @@ button:focus-visible{outline:3px solid white}button:hover{background:#ffffff15}
 <button id="right" aria-label="전진">→</button>
 </div>
 <button id="skin" hidden aria-label="캐릭터 변경"></button>
+<button id="rank" hidden aria-label="랜덤워크 랭킹"></button>
 <button id="extra" hidden></button>
 <button id="play" aria-label="게임 시작"></button>
 <button id="home" aria-label="타이틀로" hidden></button>
@@ -272,17 +273,32 @@ const formations={
   chop:['whipsaw','doubleTop','doubleBottom','fakeout','pennant']
 };
 const impulses={
-  stairs:[22,7,7,6,7,6,5,-8,-17,-21],
-  launch:[52,6,7,6,6,-5,-15,-19,-17],
-  chips:[34,6,-16,-22,-8,7,7,33,5,-14],
+  stairs:[32,7,7,6,7,6,5,6,7,6],
+  launch:[54,7,7,6,5,7,6,-6,7],
+  chips:[34,6,5,-8,7,7,7,6,5,-6],
   split:[-26,-12,6,7,38,5,-19,-23],
-  rates:[-18,-24,-12,-16,6,5,7,31],
-  cut:[30,7,7,-14,-12,-6,6,7],
-  wire:[-18,-24,5,6,7,29,5,-6],
-  crater:[-38,-18,6,7,7,6,34,5],
-  recoil:[-16,-14,-8,5,6,7,5,6],
-  feint:[27,7,6,4,-6,-7,-7,-7],
-  reversal:[-19,-32,-19,-7,5,6,6,42]
+  rates:[-24,-26,-12,-16,6,-5,7,-12],
+  cut:[30,7,7,-8,7,5,6,7],
+  wire:[-18,-24,5,-6,7,-16,5,-6],
+  crater:[-38,-18,6,-7,7,-12,-14,5],
+  recoil:[-16,-14,-8,5,-6,-7,5,-6],
+  feint:[27,7,6,4,-6,7,7,7],
+  reversal:[-19,-32,-19,-7,5,-6,6,-22]
+};
+// Persistent world heights. Keep the quote positive on long descents without
+// reversing the terrain just to fit a fixed price axis.
+function quote(y){
+  const z=(254-y)/4200;
+  return Math.max(1,Math.round(70000*Math.exp(Math.asinh(z))));
+}
+const regimes={
+  flat:   {dir:0,share:0,label:'횡보장',color:'#b2c0d6'},
+  chop:   {dir:0,share:0,label:'급등락',color:'#ffd451'},
+  rise:   {dir:1,share:14,label:'상승장',color:'#ff5368'},
+  rally:  {dir:1,share:17,label:'불장',color:'#ff743f'},
+  rebound:{dir:1,share:16,label:'V자 반등',color:'#ff6860'},
+  fall:   {dir:-1,share:14,label:'하락장',color:'#4899ff'},
+  crash:  {dir:-1,share:18,label:'대폭락',color:'#359dff'}
 };
 class Run {
   constructor(random=Math.random, sound=()=>{}) {
@@ -302,6 +318,7 @@ class Run {
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.passedShots=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
     this.trend=0; this.streak=0; this.market=Math.floor(this.p.x/TILE); this.regime=0;
+    this.resetMarket();
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
@@ -312,7 +329,7 @@ class Run {
     const front=this.p.x+this.lookAhead;
     const last=Math.floor((this.scroll+front)/TILE);
     while(this.tiles.length<=Math.max(last,force)) {
-      const i=this.tiles.length, prev=this.tiles.at(-1)?.y??254;
+      const i=this.tiles.length, prev=this.tiles.at(-1)?.targetY??this.tiles.at(-1)?.y??254;
       // Historical quotes behind the starting line end at the spawn price.
       // They are visible context only, never included in the opening balance.
       let move=[-42,16,31,-6,-5,6,5,7][i]??0;
@@ -553,7 +570,7 @@ class Run {
     const ahead=this.at(p.x+(axis<0?-64:80)).y;
     const follow=floorY-HORIZON+clamp((ahead-floorY)*.34,-21,29);
     this.cam+=(follow-this.cam)*Math.min(1,dt*7.25);
-    this.cam=clamp(this.cam,p.y-271,p.y-(this.mount?128:106));
+    this.cam=clamp(this.cam,p.y-(p.ground?252:271),p.y-(this.mount?128:106));
   }
   // A signal strikes a world-space candle. Move the actual ledges, attached
   // pickups and future returns together. Neither past P&L nor the cursor rewinds.
@@ -578,8 +595,9 @@ class Run {
     this.lifts=this.lifts.filter(l=>{
       l.age+=dt;if(l.age<0)return true;
       const tile=this.tiles[l.i],old=tile.y;
-      const progress=Math.min(1,l.age/.18);
+      const progress=Math.min(1,l.age/(l.duration??.18));
       tile.y=l.start-l.amount*(1-(1-progress)**2);
+      if(progress===1)delete tile.targetY;
       const delta=tile.y-old;
       for(const item of this.loot)if(Math.floor(item.x/TILE)===l.i)item.y+=delta;
       if(this.at(this.p.x)===tile&&this.p.ground)this.p.y+=delta;
@@ -595,34 +613,62 @@ class Run {
     this.lastWall=2;this.lastDrop=0;this.arcEnd=-1;
     this.path=[];this.recent=[];this.nextRideAt=this.t+(this.walk?28:35);
     this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
-    this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
+    this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='neutral';
+    this.entryY=254;this.bias=0;this.streakCount=0;this.record=null;this.transitionAt=-10;
+    this.highY=this.lowY=254;this.recordAt=-10;
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.marketCycle=0;
   }
   changeMarket(name,seconds=9,force=false){
-    if(this.fighting)return;
     if(this.phase===name&&!force)return;
+    const changed=this.phase!==name;
     this.phase=name;this.phaseAt=this.t;this.phaseUntil=this.t+seconds;
-    if(name==='flat')return;
-    const up=['rise','rally','rebound'].includes(name);
-    this.song=up?'up':'down';
-    const hard=name==='crash'||name==='rally'||name==='rebound';
+    const {dir}=regimes[name];
+    const hard=['crash','rally','rebound'].includes(name);
+    this.song=dir>0?'up':dir<0?'down':'neutral';
+    this.path=[];this.bias=0;this.entryY=this.tiles[this.market].y;
+    this.lastWall=this.market-2;this.lastDrop=this.market-1;
+    this.streakCount=0;this.record=null;
+    // Redirect even the candles already visible. Exclude settled prices, and
+    // keep the first three steps walkable so a change cannot trap the player.
+    const first=this.market+1;
+    const steps=[];
+    let y=this.entryY;
+    for(let i=first;i<this.tiles.length;i++){
+      const j=i-first;
+      if(j<3)steps.push(dir?dir*(5+j):[4,-6,4][j]);
+      else steps.push(this.marketMove(i,y));
+      y-=steps[j];
+    }
+    this.shiftTape(first,steps);
+    if(!changed&&!hard)return;
+    this.transitionAt=this.t;
+    if(!dir){this.sound('neutral');return}
+    const up=dir>0;
     const x=this.p.x+Math.min(128,this.lookAhead*.65);
     this.impact={t:this.t,x,y:this.at(x).y,up,hard};
     this.shake=Math.max(this.shake,hard?5:2.8);
     if(hard)this.freeze=Math.max(this.freeze,.035);
     this.sound(up?'bullBell':hard?'selloff':'dipBell');
     this.burst(x,this.impact.y,up?'#ff9459':'#59caff',hard?22:11,hard?139:84);
-    // Sequential accents on the visible candles, without changing settled prices.
-    for(let j=0;j<5;j++){
-      const b=this.at(this.p.x+32*(j+1));
-      b.kick=this.t+j*.05;b.bias=up?-1:1;
+  }
+  recordCandle(tile){
+    const sign=Math.sign(tile.move);
+    this.streakCount=sign*(1+(Math.sign(this.streakCount)===sign?Math.abs(this.streakCount):0));
+    const extreme=sign>0?tile.y<this.highY:tile.y>this.lowY;
+    this.highY=Math.min(this.highY,tile.y);this.lowY=Math.max(this.lowY,tile.y);
+    const halt=this.streakCount===-10&&this.phase==='crash';
+    if(!halt&&(Math.abs(this.streakCount)!==7||this.t-this.recordAt<4))return;
+    this.recordAt=this.t;
+    this.record=halt?'서킷브레이커':(sign>0?'7연속 양봉':'7연속 음봉')+(extreme?(sign>0?' · 신고가':' · 신저가'):'');
+    if(halt){
+      this.freeze=Math.max(this.freeze,.1);this.shake=Math.max(this.shake,4);this.sound('selloff');
     }
   }
   marketClock(){
     if(this.fighting){
-      this.phase=['chop','fall','rise','chop'][Math.floor(this.local/8)%4];
-      this.song=this.phase==='rise'?'up':'down';return;
+      this.changeMarket(['chop','fall','rise','chop'][Math.floor(this.local/8)%4],8);
+      return;
     }
     if(this.phase==='crash'&&this.t>=this.phaseUntil){
       this.changeMarket('rebound',4.5);return;
@@ -651,10 +697,14 @@ class Run {
     if(!this.event&&firstCue>=0&&Math.abs(firstCue+1.45-eta)<.57)return true;
     const e=this.event;
     if(e&&['fake','earbuds','phone','gpu','tax','beam'].includes(e.skill)&&Math.abs(e.age+eta-1.94)<.76)return true;
+    if(e?.skill==='hammer'&&e.bounces&&Math.abs(e.age+eta-1.55)<=e.bounces*1.05+.5)return true;
     if(e?.skill==='laser'||e?.skill==='salvo'){
       const a=e.age+eta;
-      return e.skill==='laser'?Math.abs(a-1.38)<.62||Math.abs(a-3.44)<.62:
-        Math.abs(a-1.51)<.62||Math.abs(a-2.82)<.72;
+      const laser=e.skill==='laser',n=laser?(e.volleys??2):(e.rockets??3)-1;
+      for(let j=0;j<n;j++){
+        const at=laser?1.38+j*2.06:1.51+j*1.31;
+        if(Math.abs(a-at)<(laser||!j?.62:.72))return true;
+      }
     }
     return false;
   }
@@ -666,25 +716,48 @@ class Run {
       this.path=slopes[this.profile].slice();
       this.pathPhase=this.phase;
     }
-    let move=this.path.shift();
+    const step=this.path.shift();
     const approach=this.contactWindow(i);
     const space=Math.max(6,Math.ceil(this.cruise*.91/TILE));
     const since=i-this.lastWall;
-    // Avoid steep climbs when near the top and deep drops when near the bottom.
-    if(prev<162&&move>0)move=-Math.min(18,move+5);
-    if(prev>326&&move<0)move=6;
+    const {dir,share}=regimes[this.phase];
+    const strong=this.phase==='crash'||this.phase==='rally';
+    const wall=!approach&&since>=space&&i-this.lastDrop>=3;
+    // Distribute pullbacks through each 20-candle run. A rebound wall must
+    // be paid for by enough preceding decline to stay below the start price.
+    let move=step;
+    if(dir){
+      this.bias+=20-share;
+      const correction=this.bias>=20;
+      if(correction)this.bias-=20;
+      const size=clamp(Math.abs(step),4,7);
+      move=dir*(correction?-size:size);
+      if(dir>0){
+        if(wall&&(step>8||since>=space+6))move=step>8?step:32;
+        else if(correction&&step<-12&&!approach&&since>2)move=Math.max(step,-15);
+      }else{
+        if(!approach&&since>2&&step<-12)move=Math.max(strong?-52:-33,step);
+        if(wall&&since>=space+(strong?10:4)&&prev-this.entryY>65)move=strong?24:32;
+      }
+    }else{
+      // Consolidation stays near its own opening price, at any altitude.
+      const offset=prev-this.entryY;
+      const band=this.phase==='flat'?36:84;
+      if(offset<-band&&move>0)move=-Math.min(22,move+6);
+      if(offset>band&&move<0)move=7;
+      if(wall&&since>=space+7&&offset>-band)move=32;
+    }
     if(approach)move=clamp(move,-8,7);
-    if(since>=space+7&&prev>=169&&!approach&&this.phase!=='crash')move=32;
     if(move>8){
-      if(since<space||i-this.lastDrop<3)return 7;
+      if(!wall&&i!==11)return 7;
       this.lastWall=i;
       const level=this.chapter?this.stage:Math.min(3,Math.floor(this.t/100));
       const power=i===11?34:move+Math.round(this.r()*10-6)+level*2;
-      return clamp(power,19,Math.min(66,prev-95));
+      return clamp(power,19,dir<0?36:66);
     }
     if(move<-8&&since<=2)move=-7;
     if(move<-14)this.lastDrop=i;
-    return clamp(move,prev-380,prev-96);
+    return move;
   }
   offerRide(i,y){
     if(this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
@@ -717,81 +790,61 @@ class Run {
         this.loot.push({x,y:tile.y-height,type:'coin'});
     }
   }
-  // Break the next six candles in sequence. Compute the final landing heights
-  // first so the exit is reachable even if a regular wall was already there.
-  fracture(x,depth=78){
+  // Schedule one continuous chain. Later candles inherit the displaced height,
+  // including those created before the animation has reached the last tile.
+  shiftTape(first,moves,shape=''){
+    if(!moves.length)return;
+    const prev=this.tiles[first-1];
+    const start=prev.targetY??prev.y;
+    const end=first+moves.length;
+    const old=this.tiles[end-1];
+    const shift=start-moves.reduce((sum,n)=>sum+n,0)-(old.targetY??old.y);
+    this.lifts=this.lifts.filter(l=>l.i<first);
+    let y=start;
+    for(let i=first;i<this.tiles.length;i++){
+      const j=i-first,b=this.tiles[i],move=moves[j];
+      if(i<end)y-=move;
+      else y=(b.targetY??b.y)+shift;
+      b.targetY=y;
+      if(i<end){
+        if(shape&&b.show===null)b.show=this.t-.2;
+        b.golden=shape==='stairs';
+        b.wired=shape==='wire'&&j===1?this.t+2.6:0;
+        b.cracked=shape==='fracture'&&j<2?this.t+1.12:0;
+        b.tint=move>0?'#ffaf56':'#64eaff';
+        b.glow=this.t+(shape?.9:.42);
+        b.kick=this.t+j*.04;b.bias=move>0?-1:1;
+      }
+      const delay=shape?.04:.019;
+      this.lifts.push({i,start:b.y,amount:b.y-y,age:-Math.min(.48,j*delay),duration:Math.min(.18,(i-this.market)*.065)});
+    }
+    return start;
+  }
+  fracture(x,depth=88){
     const first=Math.max(this.market+2,Math.floor((this.scroll+x)/TILE));
     this.fill(first+6);
-    const base=this.tiles[first-1].y;
-    const end=this.tiles[first+6].y;
-    const heights=[.65,1,1.2,1.22,1.15,1.05].map(k=>base+depth*k);
-    let next=end;
-    for(let i=5;i>=0;i--){
-      heights[i]=Math.min(heights[i],next+(i===5?54:7));
-      next=heights[i];
-    }
-    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=first+6);
-    for(let j=0;j<6;j++){
-      const i=first+j,b=this.tiles[i];
-      if(b.show===null)b.show=this.t-.2;
-      b.glow=this.t+.85;b.tint='#68dfff';
-      this.lifts.push({i,start:b.y,amount:b.y-heights[j],age:-j*.05});
-    }
-    this.lastWall=first+6;
-    if(this.event?.skill==='hammer'||this.event?.skill==='stamp'){
-      this.tiles[first].cracked=this.t+1.12;
-      this.tiles[first+1].cracked=this.t+1.12;
-    }
-    const hit=(first+.5)*TILE-this.scroll;
-    this.impact={t:this.t,x:hit,y:base,scroll:this.scroll,hard:true,up:false,broken:true};
-    this.freeze=Math.max(this.freeze,.068);this.shake=7;
-    this.sound('crack');this.burst(hit,base,'#6ae5ff',23,164);
-    this.burst(hit,base,'#ffcc68',14,116);
+    const moves=[-.56,-.30,-.21,-.09,.06,-.10].map(k=>Math.round(depth*k));
+    const base=this.shiftTape(first,moves,'fracture');
+    this.lastDrop=first+5;this.lastWall=first+5;
+    this.marketHit(first,base,false,'fracture');
   }
-  // A gesture changes the upcoming landing planes, price and pickups together.
-  // Heights are relative to the first untouched candle. Blend back into the live tape.
   chartWave(shape,x=this.p.x+126){
+    const first=Math.max(this.market+2,Math.floor((this.scroll+x)/TILE));
     const moves=impulses[shape];
-    const first=Math.max(this.market+1,Math.floor((this.scroll+x)/TILE));
-    const after=first+moves.length;
-    this.fill(after);
-    const start=this.tiles[first-1].y;
-    let y=start;
-    const targets=moves.map(step=>y=clamp(y-step,80,412));
-    // Smooth the join if another steep move was already queued there.
-    let next=this.tiles[after].y;
-    for(let j=targets.length-1;j>=0;j--){
-      const cap=j===targets.length-1?46:Math.max(8,moves[j+1]);
-      targets[j]=clamp(targets[j],next-74,next+cap);
-      next=targets[j];
-    }
-    if(shape==='recoil'){
-      // The second laser needs a walkable takeoff even at the seam of the wave.
-      let top=start;
-      for(let j=0;j<targets.length;j++)top=targets[j]=clamp(targets[j],top-7,top+8);
-      for(let i=after;i<this.tiles.length;i++){
-        const b=this.tiles[i],delta=clamp(b.y,top-7,top+8)-b.y;
-        if(!delta)break;
-        this.lifts.push({i,start:b.y,amount:-delta,age:0});
-        top=b.y+delta;
-      }
-    }
-    const up=targets[0]<start;
-    const tint=up?'#ffe264':'#6bfaff';
-    this.lifts=this.lifts.filter(l=>l.i<first||l.i>=after);
-    for(let j=0;j<moves.length;j++){
-      const i=first+j,b=this.tiles[i];
-      if(b.show===null)b.show=this.t-.2;
-      b.kick=this.t+j*.04;b.bias=up?-1:1;b.tint=tint;b.glow=this.t+.88;
-      b.golden=shape==='stairs';
-      if(shape==='wire'&&j===1)b.wired=this.t+2.6;
-      this.lifts.push({i,start:b.y,amount:b.y-targets[j],age:-.035*j});
-    }
-    this.lastWall=Math.max(this.lastWall,after-1);
-    const hit=(first+.5)*TILE-this.scroll;
-    this.impact={t:this.t,x:hit,y:start,scroll:this.scroll,up,broken:!up,shape};
-    this.shake=Math.max(this.shake,up?3.5:5);this.freeze=Math.max(this.freeze,.034);
-    this.sound(up?'impact':'crack');this.burst(hit,start,tint,18,124);
+    this.fill(first+moves.length);
+    const base=this.shiftTape(first,moves,shape);
+    this.lastWall=first+moves.length-1;
+    this.marketHit(first,base,moves[0]>0,shape);
+  }
+  marketHit(first,y,up,shape){
+    const x=(first+.5)*TILE-this.scroll;
+    const hard=['fracture','launch','stairs','reversal'].includes(shape);
+    this.impact={t:this.t,x,y,scroll:this.scroll,up,broken:!up,shape,hard};
+    this.shake=Math.max(this.shake,hard?8:5);
+    this.freeze=Math.max(this.freeze,hard?.079:.043);
+    this.sound(up?'liftoff':'crack');
+    this.burst(x,y,up?'#ff7854':'#49bfff',hard?29:16,hard?176:122);
+    this.burst(x,y,up?'#fff6a2':'#e6fbff',10,135);
   }
   // Direct hits also leave a mark on the chart behind the runner.
   scorch(x,depth){
@@ -846,9 +899,9 @@ class Run {
       e.cues.add(at);return true;
     };
     if(e.skill==='laser'){
-      for(const [at,volley] of [[.32,1],[2.38,2]])if(cue(at)){
+      for(let volley=1;volley<=(e.volleys??2);volley++)if(cue(.32+(volley-1)*2.06)){
         this.sound('laserWarn');
-        this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,source:e});
+        this.dangers.push({kind:'eye',pattern:'laser',age:0,delay:1.06,volley,double:e.double,source:e});
       }
     }
     if(e.skill==='earbuds'&&cue(.86)){
@@ -857,13 +910,13 @@ class Run {
     }
     if(e.skill==='hammer'&&cue(.78)){
       this.sound('throw');
-      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77});
+      this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77,bounce:0});
     }
     if(cue(.48)){
       const phase=({friends:'rally',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
         reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
-        cash:'rise',dividend:'flat',heart:'flat',salvo:'flat',laser:'flat',hammer:'flat',fake:'flat',earbuds:'flat'})[e.skill];
-      if(phase)this.changeMarket(phase,8,true);
+        cash:'rise',dividend:'flat',heart:'flat',fake:'rise'})[e.skill];
+      if(phase)this.changeMarket(phase,({stairs:7,chips:6,mars:6})[e.skill]??8,true);
       if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
 
       if(['stairs','chips'].includes(e.skill))this.chartWave(e.skill);
@@ -894,26 +947,32 @@ class Run {
     if(['mars','peace','bull'].includes(e.skill)&&cue(1.75))this.payLine(e,7,'coin');
     if(e.skill==='stamp'&&cue(1.45)){
       e.stampX=this.scroll+this.p.x+132;
-      this.changeMarket('crash',5.4,true);
+      this.changeMarket('crash',6,true);
       this.fracture(this.p.x+132,90);
     }
     if(e.skill==='duel'&&cue(2.42))this.chartWave('chips');
     if(e.skill==='gpu'&&cue(2.1))this.chartWave('chips');
-    if(e.skill==='phone'&&cue(2.14))this.chartWave('crater');
-    if(e.skill==='laser'&&cue(3.65))this.changeMarket('fall',5,true);
-    if(e.skill==='earbuds'&&cue(2.12))this.chartWave('wire');
+    if(e.skill==='phone'&&cue(2.14)){
+      this.changeMarket('fall',5,true);this.chartWave('crater');
+    }
+    if(e.skill==='earbuds'&&cue(2.12)){
+      this.changeMarket('fall',5,true);this.chartWave('wire');
+    }
     if((e.skill==='reverse'||e.skill==='fake')&&cue(2.28)){
-      this.chartWave('reversal');
       this.changeMarket('fall',6,true);
+      this.chartWave('reversal');
     }
     if(e.skill==='salvo'){
-      for(const [at,high] of [[.35,false],[1.66,true]])if(cue(at)){
+      const count=e.rockets??3;
+      for(let i=0;i<count-1;i++)if(cue(.35+i*1.31)){
+        const high=i%2===1;
         this.fire('rocket',false,e,high);
         Object.assign(this.dangers.at(-1),{slide:high,travel:.68,delay:.48});
       }
-      if(cue(3.02))this.target(e,'drop',1.38);
-      if(cue(4.7)&&!e.failed){
-        this.addCash(300000);this.sound('boost');this.pop(this.p.x,this.p.y-63,'3연발 돌파 +30만');
+      const finale=3.02+(count-3)*1.31;
+      if(cue(finale))this.target(e,'drop',1.38);
+      if(cue(finale+1.68)&&!e.failed){
+        this.addCash(300000);this.sound('boost');this.pop(this.p.x,this.p.y-63,count+'연발 돌파 +30만');
       }
     }
     if(e.age>=e.duration){this.regime=0;this.event=null}
@@ -1160,10 +1219,12 @@ class Run {
         if(!d.struck){
           d.struck=true;this.sound('laserFire');this.shake=3;
           this.scorch(p.x-36,42);
+          if(this.phase!=='fall')this.changeMarket('fall',5,true);
+          else this.phaseUntil=Math.max(this.phaseUntil,this.t+5);
           this.chartWave('recoil',p.x+68);
           this.burst(p.x+48,this.at(p.x).y-12,'#ff386a',8,88);
         }
-        if(!d.done&&this.at(p.x).y-p.y<23){
+        if(!d.done&&this.at(p.x).y-p.y<(d.double?39:23)){
           d.done=true;this.hit('laser');
         }
         if(age<.105)return true;
@@ -1172,8 +1233,14 @@ class Run {
       }
       if(d.kind==='hammerFall'){
         if(d.age<d.delay)return true;
-        this.changeMarket('crash',5,true);
-        this.fracture(p.x+112,95);
+        if(!d.bounce)this.changeMarket('crash',5,true);
+        const x=p.x+112;
+        this.fracture(x,95-d.bounce*16);
+        if(d.bounce<(d.source.bounces??0)){
+          d.bounce++;d.age=0;d.delay=1.05;
+          d.world=this.scroll+x;d.fromY=this.at(x).y;
+          return true;
+        }
         return false;
       }
       if(d.lock!=null&&d.age<d.lock)d.x=p.x+clamp(p.vx,0,this.cruise)*(d.delay-d.lock);
@@ -1185,11 +1252,16 @@ class Run {
           this.strike(d.x,52);
           if(d.pattern==='gpu')this.loot.push({x:this.scroll+d.x,y:this.at(d.x).y-72,type:'cash'});
         }
+        // The fixed-height arcade simulation only deforms its local ledges.
+        else if(!this.chapter&&!this.walk)this.strike(p.x+108,-40);
         else{
           if(d.kind==='drop'){
-            this.changeMarket('fall',6,true);
+            this.changeMarket('crash',7,true);
             this.fracture(Math.max(d.x,this.p.x+64),84);
-          }else this.chartWave(d.kind==='beam'?'rates':'crater',p.x+108);
+          }else{
+            this.changeMarket('fall',6,true);
+            this.chartWave(d.kind==='beam'?'rates':'crater',p.x+108);
+          }
         }
       }
       if(phone)d.x-=dt*d.speed;
@@ -1245,6 +1317,7 @@ class Run {
     const cursor=Math.floor((this.scroll+this.p.x)/TILE);
     while(this.market<cursor){
       const tile=this.tiles[++this.market];
+      if(this.chapter||this.walk)this.recordCandle(tile);
       if(this.stalled>0)continue;
       const bank=this.bank??0;
       this.total=bank+Math.round((this.total-bank)*(1+tile.rate*this.mult));
@@ -1339,6 +1412,11 @@ const audio=(()=>{
       case 'laserFire':
         tone(1710,89,.23,.23,'sawtooth');tone(920,182,.19,.17,'square');
         tone(1,1,.11,.12,'noise');break;
+      case 'neutral':
+        tone(440,440,.09,.08,'triangle');tone(660,660,.11,.08,'triangle',.1);break;
+      case 'liftoff':
+        tone(132,38,.27,.52,'sine');tone(200,920,.27,.13,'sawtooth');
+        tone(1,1,.14,.14,'noise');break;
       case 'crack':
         tone(142,27,.29,.53,'sine');tone(1,1,.27,.31,'noise');
         for(const d of [.06,.125,.2])tone(240,38,.115,.15,'sawtooth',d);break;
@@ -1393,6 +1471,8 @@ const audio=(()=>{
   const songs={
     title:{bpm:104,roots:[48,45,41,43,48,45,41,43],
       lead:'E.G.A.G. C..EG... A.G.E.D. G...D... E.G.A.c. B.A.G.E. F.E.D.G. C.......'},
+    neutral:{bpm:118,roots:[48,40,41,43,45,40,41,43],
+      lead:'E...G.E. B...G... F...A.G. D...G... A...E.G. E...G... C...F.A. G...D...'},
     up:{bpm:136,roots:[48,43,45,41,48,40,41,43],
       lead:'CEG.c.GE DGB.d.BG EAc.e.cA FGAc.AG. EGC.G.ce B.GE.BG. AcA.G.FE D.G.B.d.'},
     down:{bpm:112,roots:[45,41,38,40,45,43,41,40],
@@ -1869,10 +1949,49 @@ function drawMarketImpact(r,t){
   if(!impact)return;
   const age=t-impact.t;
   if(age>1.42)return;
-  const x=impact.broken?impact.x-(r.scroll-impact.scroll):impact.x;
+  const x=impact.scroll==null?impact.x:impact.x-(r.scroll-impact.scroll);
   const {up,hard}=impact,color=up?'#ff455b':'#309cff',glint=up?'#ffdf69':'#9beaff';
-  const y=clamp(impact.y-r.cam,145,272);
+  const y=screenY(r,impact.y);
   c.save();
+  c.beginPath();c.rect(0,62,591,257);c.clip();
+  if(impact.shape){
+    // Two expanding pixel shock fronts stay on the candle that took the hit.
+    for(const delay of [0,.105]){
+      const f=(age-delay)/.48;
+      if(f<0||f>=1)continue;
+      const radius=(hard?122:82)*(1-(1-f)**3);
+      c.globalAlpha=(1-f)*.95;
+      for(let i=0;i<48;i++){
+        const a=i*Math.PI/24;
+        const xx=x+Math.round(Math.cos(a)*radius/3)*3;
+        const yy=y+Math.round(Math.sin(a)*radius*.14)*3;
+        rect(xx-3,yy-1,7,3,delay?color:glint);
+      }
+    }
+    for(let j=0;j<6;j++){
+      const f=(age-j*.04)/.43;
+      if(f<0||f>=1)continue;
+      const cx=x+j*TILE,cy=surface(r,r.at(cx));
+      const reach=Math.round((hard?79:54)*Math.sin(f*Math.PI));
+      c.globalAlpha=(1-f)*.85;
+      if(up){
+        for(let k=-1;k<=1;k++){
+          const h=reach*(k?.6:1);
+          rect(cx+8*k-2,cy-h,4,h,color);
+          rect(cx+8*k-1,cy-h,2,h,glint);
+          star(cx+8*k,cy-h,3,white);
+        }
+      }else{
+        let u=cx,v=cy-reach;
+        for(let k=1;k<=5;k++){
+          const xx=cx+(k===5?0:k%2?6:-6),yy=cy-reach*(1-k/5);
+          line(u,v,xx,yy,color,5);line(u,v,xx,yy,white,2);
+          u=xx;v=yy;
+        }
+      }
+    }
+    c.globalAlpha=1;
+  }
   if(age<.42){
     const k=age/.42;
     c.globalAlpha=(1-k)*(hard?.23:.11);
@@ -1892,7 +2011,7 @@ function drawMarketImpact(r,t){
   if(impact.shape&&age<.58){
     const k=age/.58;
     for(let j=0;j<3;j++){
-      const x0=x+j*31-(impact.broken?0:r.scroll-impact.scroll);
+      const x0=x+j*TILE;
       const top=surface(r,r.at(x0));
       const h=14+24*Math.sin(Math.PI*k);
       c.globalAlpha=(1-k)*.9;
@@ -1920,15 +2039,6 @@ function drawMarketImpact(r,t){
       rect(-4,-3,6+j%7,3+j%6,j%3?'#288aff':'#ff4d68');
       rect(-4,-3,6+j%7,1,'#bef8ff');c.restore();
     }
-  }
-  if(hard&&!r.fighting&&age<1.25){
-    const alpha=clamp((1.25-age)*4,0,1);
-    const cy=87-Math.round((1-alpha)*9);
-    c.globalAlpha=type.globalAlpha=alpha;
-    box(229,cy-13,162,26,'#060f26',4);
-    rect(232,cy-11,156,2,color);rect(232,cy+9,156,2,color);
-    label(r.phase==='crash'?'▼ 역대급 폭락 발생':r.phase==='rebound'?'V자 반등 시작!':'▲ 폭등장 진입!',310,cy,12,glint,'center',1);
-    type.globalAlpha=1;
   }
   c.restore();
 }
@@ -1970,25 +2080,29 @@ function eyeBeam(d,r){
   const active=a>=0,hot=a>-.32;
   const color=hot?'#ff284e':'#ffb445';
   const prev=c;c=type;c.save();
-  // Connect both pupils to a single low beam. The portrait oscillates independently.
+  // Both lanes clear in one timed jump.
   const join=391;
   for(const u of [.37,.505]){
+    const lane=d.double&&u===.37?level-16:level;
     const x=p.x+u*p.size,y=p.y+p.size*.45;
     const radius=active?7:hot?5:3;
     disc(x,y,radius,color);star(x,y,radius+2,white);
     if(active){
-      line(x,y,join,level,color,5);line(x,y,join,level,white,2);
+      line(x,y,join,lane,color,5);line(x,y,join,lane,white,2);
     }else for(let j=0;j<21;j++){
-      const q=j/21;rect(x+(join-x)*q,y+(level-y)*q,3,2,color);
+      const q=j/21;rect(x+(join-x)*q,y+(lane-y)*q,3,2,color);
     }
   }
-  if(active){
-    rect(0,level-6,join+3,14,'#ff164b88');rect(0,level-3,join+3,8,color);
-    rect(0,level-1,join+3,4,white);star(join,level,12,'#fff282');
-  }else{
-    for(let j=0;j<join;j+=12)rect(j,level,hot?8:4,2,color);
-    const x=r.p.x;
-    for(const s of [-1,1])rect(x+s*18,level-5,2,12,color);
+  for(let j=0;j<(d.double?2:1);j++){
+    const lane=level-j*16;
+    if(active){
+      rect(0,lane-6,join+3,14,'#ff164b88');rect(0,lane-3,join+3,8,color);
+      rect(0,lane-1,join+3,4,white);star(join,lane,12,'#fff282');
+    }else{
+      for(let j=0;j<join;j+=12)rect(j,lane,hot?8:4,2,color);
+      const x=r.p.x;
+      for(const s of [-1,1])rect(x+s*18,lane-5,2,12,color);
+    }
   }
   c.restore();c=prev;
 }
@@ -1998,9 +2112,18 @@ function hammerFall(d,r){
   // Raise the head over the grip, pause, then accelerate down into the chart.
   const lift=Math.min(1,u/.36),swing=clamp((u-.44)/.56,0,1)**2;
   const handX=pose.x+pose.size*.29,handY=pose.y+pose.size*.57;
-  const gx=handX+(x+60-handX)*swing,gy=handY-20*lift+(y-8-handY+20)*swing;
-  const angle=-2.52+1.18*lift-1.8*swing;
+  let gx=handX+(x+60-handX)*swing,gy=handY-20*lift+(y-8-handY+20)*swing;
+  let angle=-2.52+1.18*lift-1.8*swing;
   const prev=c;c=type;c.save();
+  if(d.bounce){
+    const start=screenY(r,d.fromY);
+    const hx=(d.world-r.scroll)*(1-u)+x*u;
+    const hy=Math.max(121,start+(y-start)*u-320*u*(1-u));
+    angle=Math.PI*(1+2*u);
+    gx=hx-60*Math.cos(angle);gy=hy-60*Math.sin(angle);
+    rect(x-15,y-3,30,3,'#ff354c');
+    star(x,y-9,4+Math.sin(26*u)*2,gold);
+  }
   for(let i=1;i<=7;i++){
     const a=angle+i*.11;
     if(swing>.04)rect(gx+60*Math.cos(a),gy+60*Math.sin(a),7,4,'#ffda7b99');
@@ -2105,7 +2228,7 @@ function drawRun(r,t,endAge){
   city(r.scroll,r.chapter?r.travelCity:t);c=back;
   rect(0,0,W,H,'#08122c33');
   chartGrid(r);
-  if(r.chapter&&r.stage>=2)rect(0,62,W,298,r.stage===3?'#68032355':'#5a195538');
+  if(r.chapter&&r.stage>=2&&!regimes[r.phase].dir)rect(0,62,W,298,'#5a195538');
   if(r.speed>1&&(r.mount||r.fever)){
     for(let n=0;n<28;n++){
       const x=640-((n*173+Math.floor(t*540))%720);
@@ -2128,10 +2251,13 @@ function drawRun(r,t,endAge){
   type.beginPath();type.rect(0,62,W,H-62);type.clip();
   const sx=Math.round(r.shake*Math.sin(t*97)),sy=Math.round(r.shake*.65*Math.cos(t*134));
   c.translate(sx,sy);type.translate(sx,sy);
-  averages(r);
+  // Keep the chart under the GIF, and hazards and the runner above it.
+  back.save();back.translate(sx,sy);
+  c=back;averages(r);
   let lastTop;
   for(let j=Math.floor(r.scroll/TILE);j*TILE-r.scroll<W;j++){
     const b=r.tiles[j],x=Math.round(j*TILE-r.scroll),u=reveal(b,t);
+    c=back;
     const y=upcomingTop(r,b,u);
     const h=u?bodyHeight(b,y,u):5;
     if(lastTop!==undefined&&y!==lastTop){
@@ -2152,13 +2278,14 @@ function drawRun(r,t,endAge){
       c.globalAlpha=(b.glow-t)*.85;
       rect(x+3,y+2,TILE-6,h-3,b.tint);
       rect(x,y-3,TILE,5,white);
-      const d=b.move<0?-1:1;
+      const d=b.bias?-b.bias:Math.sign(b.move);
       for(let k=0;k<3;k++){
         line(x+10,y+d*(5-k*11),x+16,y-d*k*11,b.tint,2);
         line(x+16,y-d*k*11,x+22,y+d*(5-k*11),b.tint,2);
       }
       c.globalAlpha=1;
     }
+    if(b.cracked>t||b.wired>t)c=front;
     if(b.cracked>t){
       rect(x,y-3,TILE,4,'#ff592a');
       for(let n=0;n<3;n++){
@@ -2172,8 +2299,9 @@ function drawRun(r,t,endAge){
       projectile('earbuds',x+16,y-13,1,.12*Math.sin(t*19));
       star(x+4,y-21,3+2*Math.sin(t*19),gold);
     }
-    if(b.move>=52&&u>.35){label('▲',x+TILE/2,y+17,11,white,'center',2);label('▲',x+TILE/2,y+26,11,white,'center',2)}
+    if(b.move>=52&&u>.35&&(!r.event||Math.abs(x-r.p.x)<128)){label('▲',x+TILE/2,y+17,11,white,'center',2);label('▲',x+TILE/2,y+26,11,white,'center',2)}
   }
+  back.restore();c=front;
   for(const o of r.loot){
     const x=o.x-r.scroll,tile=r.at(x),ground=tile.y;
     if(o.fallAt==null&&o.type!=='cash'&&reveal(tile,t)<.35)continue;
@@ -2948,14 +3076,39 @@ function blankCandle(x,y,h){
   rect(x,y,TILE,5,'#4b688d');
   rect(x,y,TILE,1,'#adc4df');
 }
+const warmMA=['#ffe050','#ff963d'],coolMA=['#83f3ff','#5599ff'],neutralMA=['#ffde75','#b59eff'];
+function maPalette(r){
+  const dir=regimes[r.phase].dir;
+  return dir>0?warmMA:dir<0?coolMA:neutralMA;
+}
 function chartGrid(r){
   const tint=c.createLinearGradient(0,62,0,H);
   tint.addColorStop(0,'#07112c12');tint.addColorStop(.5,'#06132d5c');tint.addColorStop(1,'#02071947');
   rect(0,62,W,H-62,tint);
+  const {dir,color}=regimes[r.phase];
+  if(dir){
+    c.save();
+    c.globalAlpha=r.phase==='rally'||r.phase==='crash'?.155:.105;
+    rect(0,62,591,257,color);
+    const near=dir>0?62:319;
+    c.globalAlpha=.38;
+    const rim=c.createLinearGradient(0,near,0,near+dir*69);
+    rim.addColorStop(0,color);rim.addColorStop(1,color+'00');
+    rect(0,dir>0?62:250,591,69,rim);
+    const bright=dir>0?'#ff9a69':'#8deaff';
+    for(let i=0;i<21;i++){
+      const x=10+(i*137)%568;
+      const f=(r.t*(.24+i%4*.063)+i*.31)%1;
+      const y=118+Math.round(187*(dir>0?1-f:f));
+      c.globalAlpha=.42*Math.sin(f*Math.PI);
+      rect(x,y,2,2+i%5*2,bright);
+      if(i%3===0)for(const side of [-1,1])line(x+side*4,y+dir*4,x,y,bright,2);
+    }
+    c.restore();
+  }
   const phase=((r.cam%40)+40)%40;
   for(let y=120-phase;y<355;y+=40)rect(0,y,591,1,'#c1dcff1c');
 }
-const quote=y=>Math.max(10,70000-Math.round((y-254)*25));
 function tape(r){
   // Activity bars for the visible quotes only.
   rect(0,319,591,41,'#071126ce');rect(0,319,591,1,'#425475');
@@ -3000,7 +3153,8 @@ function averages(r){
   c.save();
   c.beginPath();c.rect(0,94,W-49,258);c.clip();
   const start=Math.max(0,Math.floor(r.scroll/TILE)-1);
-  for(const [period,color] of [[12,'#ff962c'],[5,'#ffde36']]){
+  const [fast,slow]=maPalette(r);
+  for(const [period,color] of [[12,slow],[5,fast]]){
     let last=null;
     for(let j=start;j<=r.revealed;j++){
       const b=r.tiles[j],x=(j+.5)*TILE-r.scroll;
@@ -3057,10 +3211,10 @@ function news(e,r){
   const reply=e.age<e.replyUntil,bonus=!reply&&e.age<e.bonusUntil;
   const good=reply||bonus||(e.good??(e.kind==='bull'||e.kind==='cash'));
   const str=reply?e.reply:bonus?'이걸 피하네? 배당금 받아요!':e.title;
-  const color=good?'#13b781':'#ff4168';
-  const pose=castPose(e,r),w=pose.left?168:194;
+  const color=good?'#d43650':'#2365bf';
+  const pose=castPose(e,r),w=pose.left?191:202;
   const x=pose.left?6:587-w;
-  const y=67;
+  const y=66;
   const prev=c;c=type;c.save();
   box(x-2,y-2,w+4,41,'#070d1d',2);
   rect(x,y,w,37,'#fffef4');rect(x,y,w,13,color);
@@ -3091,7 +3245,26 @@ const lifeIcons=[
   {o:'#8292af',r:'#121c30',s:'#121c30',w:'#121c30'},
   {o:'#ff8093',r:'#ff304e',s:'#b9093c',w:'#fff6dc'}
 ].map(colors=>layer(15,13,()=>sprite(lifePattern,colors,0,0)));
-const marketLabels={flat:'― 횡보장',rise:'▲ 상승장',fall:'▼ 하락장',rally:'▲▲ 불장',crash:'▼▼ 대폭락',chop:'급등락 주의',rebound:'V자 반등'};
+function marketBanner(r){
+  const age=r.t-r.transitionAt,entry=age<.92;
+  const elapsed=entry?age:r.t-r.recordAt;
+  if(!entry&&(!r.record||elapsed>=1.06))return;
+  if(r.chapter&&!r.fighting&&(r.local<3.6||r.local>=175&&r.local<180||r.local>=228))return;
+  const {color,label:name}=regimes[r.phase];
+  const text=entry?name+(r.phase==='crash'?' 발생':r.phase==='rebound'?' 시작':' 진입'):r.record;
+  const cx=r.fighting?129:294,cy=(r.fighting?94:86)-Math.round(7*Math.max(0,1-elapsed*9));
+  const w=entry?138:164;
+  c.save();type.save();
+  c.globalAlpha=type.globalAlpha=Math.min(1,((entry?.92:1.06)-elapsed)*7);
+  box(cx-w/2,cy-12,w,24,'#091228',3);
+  for(const side of [-1,1]){
+    rect(cx-w/2,cy+side*11-1,w,2,color);
+    const edge=cx+side*(w/2-10);
+    for(let j=0;j<3;j++)rect(edge-2+side*j*2,cy-2-j*2,2,4+4*j,color);
+  }
+  label(text,cx,cy,entry?13:11,white,'center',1,w-31);
+  type.restore();c.restore();
+}
 function eventCountdown(seconds,boss){
   const n=Math.ceil(seconds),pulse=Math.max(0,1-(n-seconds)*5);
   const x=479,y=(boss?115:73)-Math.round(2*pulse);
@@ -3119,15 +3292,20 @@ function hud(r){
   label('원금 '+shortWon(r.principal),231,9,8,dim,'right',0,80);
   digits(won(r.total),124,28,1.85,r.coinPulse>0?gold:light,106);
   digits(stampTime(remaining),296,18,2.55,light,98,'center');
-  const progress=r.walk?'BEST  '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
+  const progress=r.walk?'LV '+r.level+'  ·  BEST '+stampTime(walkBest.time):Math.floor(100*r.t/r.duration)+'%  ·  '+(r.stage===3?'FINAL':'STAGE '+(r.stage+1));
   label(progress,296,36,8,gold);
-  label('개미전자',364,10,8,dim,'left');
+  label('개미전자 · 시초가 대비',364,10,8,dim,'left',0,86);
   label(price.toLocaleString('ko-KR')+'   '+signed((diff/700).toFixed(2)+'%',diff),562,10,9,trend,'right',0,114);
-  label(r.walk?'랜덤워크':stages[r.stage].name,364,29,12,white,'left',2);
+  const phase=regimes[r.phase],open=quote(r.entryY);
+  const arrow=phase.dir>0?'▲ ':phase.dir<0?'▼ ':'― ';
+  const change=(price/open-1)*100;
+  rect(362,18,105,21,'#060e1d');rect(362,18,3,21,phase.color);
+  label(arrow+phase.label,369,29,11,phase.color,'left',1,53);
+  label(signed(change.toFixed(2)+'%',change),464,29,9,light,'right',0,40);
   const next=r.walk?Math.min(r.nextEvent,r.nextVillain):r.chapter&&!r.news.length?Infinity:r.nextEvent;
   const seconds=next-r.t,wait=Math.ceil(seconds);
   const status=r.event?'속보 진행 중':r.fighting?'보스 출현':r.dangers.length?'공격 주의':wait>0&&wait<30?'다음 이벤트 '+wait+'초':'장중 '+stampTime(sessionMins(r));
-  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,105);
+  label(status,562,29,9,r.dangers.length?gold:dim,'right',0,90);
   for(let i=0;i<3;i++)c.drawImage(lifeIcons[Number(i<r.hp)],2+i*17,46);
   const ride=r.mount?.ride;
   if(r.hp===1&&Math.sin(r.t*6)>0)rect(3,59,13,1,'#ff506a');
@@ -3144,18 +3322,17 @@ function hud(r){
   const info=r.mount?rides[ride].name+' 무적 '+(Math.ceil(r.mount.left*10)/10).toFixed(1)+'s':r.stalled>=1.25?'추격 중!':r.fever?'FEVER '+r.fever.toFixed(1)+'s':r.combo+' COMBO   ×'+r.mult;
   label(info,388,53,9,r.mount&&r.mount.left>=1?'#86f9ff':r.mount||r.fever?gold:white,'center',0,119);
   label('장중 '+stampTime(sessionMins(r)),457,53,8,dim,'left');
-  for(const [x,n,color] of [[535,5,'#ffde36'],[579,12,'#ff962c']]){
+  const [fast,slow]=maPalette(r);
+  for(const [x,n,color] of [[535,5,fast],[579,12,slow]]){
     rect(x,52,9,2,color);label('MA'+n,x+12,53,8,dim,'left');
   }
   rect(0,60,W,2,'#253449');rect(0,60,W*(r.walk?r.combo/30:r.t/r.duration),2,r.walk?gain:gold);
   const cityTime=r.chapter?r.travelCity:r.t;
-  if(!r.event||!castPose(r.event,r).left)label(cityIndex(cityTime,18)?'NEW YORK  ·  월스트리트':'SEOUL  ·  남산타워',9,72,8,'#c3d6ea','left',2);
-  const phase=marketLabels[r.phase];
-  if(phase&&!r.fighting&&(!r.event||!castPose(r.event,r).left)){
-    const hue=r.phase==='flat'?'#aec4df':r.song==='down'?'#68c5ff':'#ff7384';
-    box(9,81,84,17,'#090f23',2);rect(10,83,2,13,hue);
-    label(phase,52,90,9,hue,'center',0,77);
+  if(!r.event||!castPose(r.event,r).left){
+    const city=cityIndex(cityTime,18)?'뉴욕':'서울';
+    label(city+'  ·  '+(r.walk?'랜덤워크':stages[r.stage].name),9,72,8,'#c3d6ea','left',2,154);
   }
+  marketBanner(r);
   if(r.chapter)chapterHud(r);
   if(r.event)news(r.event,r);
   else if(!r.end&&seconds>0&&seconds<=3)eventCountdown(seconds,r.fighting);
@@ -3528,15 +3705,25 @@ class ChapterRun extends Run{
 'use strict';
 // Random Walk has its own records. It never reads or writes the chapter checkpoint.
 const walkKey='maga.d01.walk.v1';
+const walkLevel=t=>1+Math.min(4,Math.floor(t/60));
+const rankOrder=(a,b)=>b.time-a.time||b.assets-a.assets;
 function walkRecords(){
+  const valid=v=>Number.isFinite(v?.time)&&v.time>=0&&Number.isSafeInteger(v.assets)&&v.assets>=0;
   try{
     const v=JSON.parse(localStorage.getItem(walkKey));
-    if(Number.isFinite(v?.time)&&v.time>=0&&Number.isSafeInteger(v.assets)&&v.assets>=0)return v;
+    // Prior versions stored two independent maxima, never combine them into a run.
+    if(valid(v)){
+      const rows=Array.isArray(v.rows)?v.rows.filter(valid).map(({time,assets})=>({time,assets})):[];
+      return {time:v.time,assets:v.assets,rows:rows.sort(rankOrder).slice(0,10)};
+    }
   }catch{}
-  return {time:0,assets:0};
+  return {time:0,assets:0,rows:[]};
 }
 function saveWalk(r,prev){
-  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total)};
+  const entry={time:Math.floor(r.t*100)/100,assets:r.total};
+  const rows=[...prev.rows,entry].sort(rankOrder).slice(0,10);
+  r.rank=rows.indexOf(entry)+1;
+  const next={time:Math.max(prev.time,r.t),assets:Math.max(prev.assets,r.total),rows};
   try{localStorage.setItem(walkKey,JSON.stringify(next))}catch{}
   return next;
 }
@@ -3554,6 +3741,25 @@ class RandomWalk extends Run{
     this.bank=0;
     this.resetMarket();
     this.tiles.length=8;this.revealed=7;this.loot=[];this.fill();
+  }
+  get level(){return walkLevel(this.t)}
+  prepareNews(e){
+    super.prepareNews(e);
+    // Snapshot the difficulty before telegraphing. Never change a volley mid-air.
+    const lv=this.level;
+    if(e.skill==='laser'){
+      e.double=lv>=2;
+      e.volleys=lv>=4?3:2;
+      e.duration=4.65+(e.volleys-2)*2.06;
+    }
+    if(e.skill==='salvo'){
+      e.rockets=3+Math.floor(lv/2);
+      e.duration=5.25+(e.rockets-3)*1.31;
+    }
+    if(e.skill==='hammer'){
+      e.bounces=Math.floor((lv-1)/2);
+      e.duration=Math.max(e.duration,2.3+e.bounces*1.05);
+    }
   }
   pickVillain(){
     if(!this.enemies.length)this.enemies=['pig','bear','reaper','falcon','dove'];
@@ -3741,9 +3947,44 @@ function title(t,best){
   arcadeButton(164,252,151,'매수 시작');
   arcadeButton(325,252,151,'랜덤워크','#7fcaff');
   label('랜덤워크 최고 기록    '+stampTime(walkBest.time)+'   /   '+won(walkBest.assets),320,296,8,'#ffe5a2');
+  panel(495,280,134,29,'#283254');trophy(503,286);
+  label('L   생존 랭킹',574,295,11,gold);
   rect(0,313,W,47,'#080f21');rect(0,313,W,2,'#364674');
   label('←  →  이동       SPACE  점프 · 2단 점프       ↓  숙이기 · 급강하       P  일시정지       M  소리',320,329,10,'#f1f4ff');
   label('ENTER   챕터 선택      /      R   랜덤워크      /      1인 플레이  ·  가상거래',320,349,8,'#9db6dd');
+}
+const rankTime=t=>stampTime(t)+'.'+z2(Math.floor(t*100+1e-6)%100);
+function rankMenu(t,current){
+  city(t*12,t);c=front;
+  rect(0,0,W,H,'#060d25a6');
+  panel(92,17,456,324,'#111f3a');
+  trophy(116,33);
+  label('랜덤워크  생존 랭킹',145,42,16,gold,'left',2);
+  label('이 브라우저  ·  TOP 10',521,43,9,'#b7dbff','right');
+  const dim='#a6c4ec';
+  rect(110,60,420,21,'#26395b');
+  label('순위',143,71,9,dim);
+  label('생존 시간',237,71,9,dim);
+  label('난이도',330,71,9,dim);
+  label('최종 자산',510,71,9,dim,'right');
+  for(let i=0;i<10;i++){
+    const row=walkBest.rows[i],here=current===i+1;
+    const y=92+i*18,medal=[gold,'#cde4ff','#ffac80'][i]||dim;
+    rect(110,y-9,420,17,here?'#105349':i%2?'#132744':'#0b192e');
+    if(here)rect(110,y-9,3,17,'#44ffd6');
+    if(i<3){
+      rect(123,y-5,5,10,medal);rect(121,y-3,9,6,medal);
+      rect(123,y-3,2,3,white);
+    }
+    label(z2(i+1),146,y,10,medal);
+    if(here)label('최근',174,y,8,'#76ffd1');
+    label(row?rankTime(row.time):'--:--.--',237,y,11,row?white:'#496284');
+    label(row?'LV '+walkLevel(row.time):'―',330,y,9,row?'#88dfff':'#496284');
+    label(row?won(row.assets):'―',510,y,10,row?medal:'#496284','right',0,141);
+  }
+  label(walkBest.rows.length?'생존 시간이 같으면 최종 자산이 많은 순으로 표시합니다':'랜덤워크에서 첫 기록을 남겨 보세요!',320,276,9,dim);
+  secondary(124,297,102,'ESC  타이틀');
+  arcadeButton(335,293,174,'랜덤워크 시작','#7fcaff');
 }
 function chapterMenu(t,save){
   city(t*16,t,28);rect(0,0,W,H,'#060e28aa');
@@ -3815,10 +4056,10 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  // During a run, all candles and projectiles pass in front of the portrait.
+  // The portrait sits between the scenery and the playable foreground.
   portrait.style.zIndex=state==='playing'?'-1':'auto';
   $('mute').hidden=$('full').hidden=state==='notice';
-  for(const id of ['play','home','pause','extra','portrait','skin'])$(id).hidden=true;
+  for(const id of ['play','home','pause','extra','portrait','skin','rank'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';
   if(state==='playing')action('pause','일시정지',600,322,31,25);
   if(state==='title'){
@@ -3826,6 +4067,11 @@ function enter(next){
     action('play','매수 시작',164,252,151,34);
     action('skin','캐릭터 변경 · '+skins[skin],10,283,133,26);
     action('extra','랜덤워크',325,252,151,34);
+    action('rank','랜덤워크 랭킹',495,280,134,29);
+  }
+  if(state==='ranks'){
+    action('home','타이틀로',124,297,102,26);
+    action('play','랜덤워크 시작',335,293,174,34);
   }
   if(state==='chapters'){
     action('play',saved?'이어하기':'장 시작',224,268,192,34);
@@ -3834,6 +4080,7 @@ function enter(next){
   }
   if(state==='notice')action('play','메인으로',230,275,180,34);
   if(state==='paused'||state==='over'){
+    if(state==='over'&&run.walk)action('rank','랜덤워크 랭킹',382,292,92,25);
     const y=state==='paused'?196:251;
     action('play',state==='paused'?'계속하기':'다시 도전',239,y,162,37);
     action('home','타이틀로',260,y+41,120,23);
@@ -3851,9 +4098,14 @@ function play(){
   audio.unlock();
   if(state==='notice'){enter('title');return}
   if(state==='title')enter('chapters');
+  else if(state==='ranks')begin('walk');
   else if(state==='chapters')begin('chapter',saved);
   else if(state==='paused')enter('playing');
   else if(state==='over')begin(run.walk?'walk':'chapter',run.end==='out'?run.checkpoint:null);
+}
+function rankings(){
+  if(state!=='title'&&!(state==='over'&&run.walk))return;
+  audio.unlock();enter('ranks');
 }
 function alternate(){
   audio.unlock();
@@ -3874,7 +4126,7 @@ function changeSkin(index=(skin+1)%skins.length){
   $('skin').ariaLabel='캐릭터 변경 · '+skins[skin];
   audio.sfx('coin',1);
 }
-for(const [id,action] of Object.entries({play,skin:()=>changeSkin(),extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
+for(const [id,action] of Object.entries({play,rank:rankings,skin:()=>changeSkin(),extra:alternate,pause:pauseGame,mute,full:fullscreen,home:()=>enter('title')})){
   $(id).onclick=e=>{e.currentTarget.blur();action()};
 }
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',Space:'hold',ArrowUp:'hold',KeyW:'hold'};
@@ -3886,8 +4138,10 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(k==='KeyM')mute();
   else if(k==='KeyF')fullscreen();
-  else if(k==='Escape'&&['notice','chapters'].includes(state)){audio.unlock();enter('title')}
+  else if(k==='Escape'&&['notice','chapters','ranks'].includes(state)){audio.unlock();enter('title')}
   else if(state==='title'&&/^Digit[123]$/.test(k))changeSkin(Number(k.at(-1))-1);
+  else if(k==='KeyL')rankings();
+  else if(state==='ranks'&&k==='KeyR')play();
   else if(state==='title'&&k==='KeyR')alternate();
   else if(k==='Escape'||k==='KeyP')pauseGame();
   else if(state!=='playing'&&(k==='Space'||k==='Enter'))play();
@@ -3933,9 +4187,10 @@ function overlay(){
     button(196,'계속하기');label('타이틀로',320,249,11);
   }else{
     panel(142,21,356,316,'#182448');
-    label(run.walk?'랜덤워크  ·  생존 종료':run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
+    if(run.walk)secondary(382,292,92,'L  랭킹 보기');
+    label(run.walk?'랜덤워크  ·  '+(run.rank?run.rank+'위':'생존 종료'):run.end==='clear'?'장 마감  ·  완주 성공':'장 마감  ·  체력 소진',320,49,15);
     label(high?'NEW BEST':run.walk?'생존 시간':'최종 자산',320,79,10,gold);
-    label(run.walk?stampTime(run.t):won(run.total),320,104,23,gold,'center',0,315);
+    label(run.walk?rankTime(run.t):won(run.total),320,104,23,gold,'center',0,315);
     rect(173,125,294,1,'#626997');
     const rows=run.walk?[
       ['최장 생존',stampTime(walkBest.time)],['종료 자산',won(run.total)],
@@ -3970,9 +4225,10 @@ function frame(now){
   }
   front.clearRect(0,0,W,H);type.clearRect(0,0,W,H);
   clock+=dt;
-  if(state==='title'||state==='chapters')audio.music(null);
+  if(state==='title'||state==='chapters'||state==='ranks')audio.music(null);
   if(state==='title')title(clock,best);
   else if(state==='chapters')chapterMenu(clock,saved);
+  else if(state==='ranks')rankMenu(clock,run?.walk?run.rank:0);
   else if(state==='notice')notice(clock);
   else {
     if(state==='playing'&&run.event){
