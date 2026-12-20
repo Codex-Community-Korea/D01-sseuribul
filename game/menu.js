@@ -145,9 +145,7 @@ function tickerWalk(t){
   // Anchor the runner to one contact line and drive the cycle from ground travel.
   const distance=t*108,x=70,y=262;
   const frame=Math.floor(distance/8)%12;
-  const feet=[[111,112,112,112,112,112,111,112,112,112,112,112],
-    [112,112,112,112,112,112,112,112,111,110,110,111],
-    [111,111,111,111,111,111,111,111,111,111,111,111]];
+  const feet=[111,112,112,112,112,112,111,112,112,112,112,112];
   for(let j=0;j<=21;j++){
     const xx=j*TILE-Math.round(distance%TILE),slot=Math.floor(distance/TILE)+j;
     const up=(slot*7%11)<6;
@@ -155,8 +153,7 @@ function tickerWalk(t){
     rect(xx,y,TILE-1,2,up?'#ffa6ad':'#90e5ff');
     for(let k=0;k<3;k++)rect(xx+15-k,y+(up?4+k:8-k),2+2*k,2,up?'#a31445':'#124eac');
   }
-  const scale=skin===0?1:skin===1?1.23:1.30;
-  paintPlayer(x,y+(112-feet[skin][frame])*119*scale/128,{pose:'run',face:'normal',age:(frame+.01)*motions.run.ms/1000},119);
+  paintPlayer(x,y+(112-feet[frame])*119/128,{pose:'run',face:'normal',age:(frame+.01)*motions.run.ms/1000},119);
 }
 function title(t,best){
   const phase=t%18;

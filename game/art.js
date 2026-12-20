@@ -870,8 +870,8 @@ function rider(r,py,frame){
   }
   if(layerAt(images[id+'_move'])){
     const seated=id==='bull'||id==='rocket';
-    const dx=(seated?-14:0)-(skin===1&&id==='bull'?37:0);
-    const dy=id==='limo'?(skin===1?-14:8):id==='rocket'?7:id==='bull'?2:0;
+    const dx=seated?-14:0;
+    const dy=id==='limo'?8:id==='rocket'?7:id==='bull'?2:0;
     const ax=p.x+(seatX-256+dx)*k,ay=y+(seatY[index]-288+dy)*k;
     c.save();
     if(seated){

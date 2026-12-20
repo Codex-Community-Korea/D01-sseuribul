@@ -4,8 +4,15 @@ import vm from 'node:vm';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const script=['roster','run','player'].map(name=>read('game/'+name+'.js')).join('\n');
-const {Run,STEP,playerFrame,motions,expressions,riderAnchors}=vm.runInNewContext(
-  script.replace('\nloadPlayer();','')+';({Run,STEP,playerFrame,motions,expressions,riderAnchors})');
+const {Run,STEP,playerFrame,motions,expressions,riderAnchors,draw}=vm.runInNewContext(
+  script.replace('\nloadPlayer();','')+`
+  const c={drawImage(...args){c.args=args.slice(1)}};
+  function draw(id,pose,face,age){
+    skin=id;motions[pose].sheet={};
+    paintPlayer(200,250,{pose,face,age});
+    return c.args;
+  }
+  ({Run,STEP,playerFrame,motions,expressions,riderAnchors,draw})`);
 for(const [skin,name] of ['죽창페페_스크린샷','삼성개미페페','턱시도페페'].entries()){
   const root='assets/characters/'+name+'/';
   const spec=JSON.parse(read(root+'animations.json')),riders=JSON.parse(read(root+'riders.json'));
@@ -20,7 +27,21 @@ for(const [skin,name] of ['죽창페페_스크린샷','삼성개미페페','턱�
       assert.equal(entry.frames,clip.frames);
       assert.equal(entry.ms,clip.ms);
       assert.equal(entry.loop,clip.loop);
-      if(rider)for(const point of entry.rider_anchor)assert.equal(String(rider[skin]),String(point));
+      if(rider&&skin===0)for(const point of entry.rider_anchor)assert.equal(String(rider),String(point));
+    }
+  }
+}
+// A costume may change the source row, never the playback or screen rectangle.
+for(const [pose,clip] of Object.entries(motions)){
+  const faces=riderAnchors[pose]?['invincible']:Object.keys(expressions);
+  for(const [row,face] of faces.entries())for(let frame=0;frame<clip.frames;frame++){
+    const time=(frame+.1)*clip.ms/1000;
+    const base=draw(0,pose,face,time);
+    for(const id of [0,1,2]){
+      const args=draw(id,pose,face,time);
+      assert.equal(args[0],frame*144);
+      assert.equal(args[1],(id*faces.length+row)*128);
+      assert.deepEqual(args.slice(2),base.slice(2),pose);
     }
   }
 }

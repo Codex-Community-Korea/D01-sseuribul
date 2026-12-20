@@ -30,9 +30,9 @@ const motions={
 const skins=['죽창 페페','개미 페페','턱시도 페페'];
 let skin=0;
 const riderAnchors={
-  ride_seated:[[105,197],[110,196],[107,192]],
-  ride_window:[[105,196],[110,195],[109,191]],
-  ride_stand:[[119,223],[124,223],[124,223]]
+  ride_seated:[105,197],
+  ride_window:[105,196],
+  ride_stand:[119,223]
 };
 const faceOrder=Object.keys(expressions);
 async function loadPlayer(){
@@ -48,11 +48,10 @@ loadPlayer();
 function paintPlayer(x,y,{pose,face,age},size=87){
   if(!motions[pose]?.sheet)pose='run';
   const clip=motions[pose];
-  size*=(skin===0?1:skin===1?1.23:1.30);
   if(!clip.sheet)return;
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);
   const col=clip.loop?frame%clip.frames:Math.min(clip.frames-1,frame);
-  const anchor=riderAnchors[pose]?.[skin];
+  const anchor=riderAnchors[pose];
   const row=anchor?skin:skin*faceOrder.length+faceOrder.indexOf(face);
   const [ax,ay]=anchor||[116,224],unit=size/256;
   c.drawImage(clip.sheet,col*144,row*128,144,128,
