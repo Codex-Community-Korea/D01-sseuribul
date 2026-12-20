@@ -84,7 +84,7 @@ function tickerWalk(t){
     const i=offset+j,xx=Math.round((i-pos)*TILE),y=top(i);
     const h=Math.abs(y-top(i-1))+11;
     candle(xx+1,y,29,h,y<top(i-1));
-    if(i%3===1&&i>step)coin(xx+15,y-19+Math.sin(t*4+i)*2,t);
+    if(i%3===1&&i>step)coin(xx+15,y-19+Math.sin(t*4+i)*2,t,1,false,i);
   }
   const jump=hopping?clamp((phase-.14)/.86,0,1):0;
   const f=hopping?jump:clamp((phase-.79)*5,0,1);

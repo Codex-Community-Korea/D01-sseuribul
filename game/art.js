@@ -136,14 +136,25 @@ function mintCoin(reverse){
   });
 }
 const coinFaces=[mintCoin(false),mintCoin(true)];
-function coin(x,y,t,s=1,cash=false){
+function coin(x,y,t,s=1,cash=false,slot=0){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
   if(!cash){
-    const phase=t*2.2+x*.004,turn=Math.cos(phase);
-    const width=Math.round(4+18*Math.min(1,Math.abs(turn)*1.75));
+    // Use the candle index, not screen position, so running never spins the coin.
+    const offset=((slot*37%92+92)%92)/92;
+    const period=2.6+offset*1.6;
+    const time=t+offset*period*2;
+    const cycle=Math.floor(time/period);
+    const progress=clamp(1-((cycle+1)*period-time)/.42,0,1);
+    const turn=Math.cos(progress*Math.PI);
+    const width=Math.round(3+19*Math.abs(turn));
+    const face=(cycle+Number(turn<0))%2;
     c.imageSmoothingEnabled=false;
-    c.drawImage(coinFaces[Number(turn<0)],-width/2,-11,width,22);
-    if(width===22&&Math.sin(phase*2)>.84)star(-7,-7,3,'#fffde0');
+    c.drawImage(coinFaces[face],-width/2,-11,width,22);
+    const sparkle=(time%1.24)/.36;
+    if(width===22&&sparkle<1){
+      c.globalAlpha*=Math.sin(Math.PI*sparkle);
+      star(Math.floor(time/1.24)%2?7:-7,-7,Math.round(4*c.globalAlpha),'#fffde0');
+    }
     c.restore();return;
   }
   const w=5+Math.round(2*Math.cos(t*4+x*.003));
@@ -311,7 +322,7 @@ function drawRun(r,t,endAge){
       const h=(t-o.launch)/.32;
       if(h>=0)coin(484+(x-484)*h,121+(y-121)*h-245*h*(1-h),t,1.3,true);
     }else if(o.type==='heart')heart(x-9,y-8,2);
-    else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash');
+    else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash',Math.floor(o.x/TILE));
   }
   tape(r);
   const p=r.p;
