@@ -538,7 +538,7 @@ function drawRun(r,t,endAge){
   type.beginPath();type.rect(0,62,W,H-62);type.clip();
   const sx=Math.round(r.shake*Math.sin(t*97)),sy=Math.round(r.shake*.65*Math.cos(t*134));
   c.translate(sx,sy);type.translate(sx,sy);
-  // Keep the chart under the GIF, and hazards and the runner above it.
+  // The portrait and speech overlays sit above both chart and world canvases.
   back.save();back.translate(sx,sy);
   c=back;averages(r);
   let lastTop;

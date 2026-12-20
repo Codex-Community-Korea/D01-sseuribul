@@ -27,8 +27,6 @@ function action(id,text,x,y,w,h){
 function enter(next){
   if(next!=='paused'&&!(state==='paused'&&next==='playing'))clearControls();
   state=next;acc=0;
-  // The portrait sits between the scenery and the playable foreground.
-  portrait.style.zIndex=state==='playing'?'-1':'auto';
   $('mute').hidden=$('full').hidden=state==='notice';
   for(const id of ['play','home','pause','extra','portrait','skin','rank'])$(id).hidden=true;
   $('pad').hidden=state!=='playing';

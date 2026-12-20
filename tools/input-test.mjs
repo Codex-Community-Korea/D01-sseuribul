@@ -17,7 +17,12 @@ const up=code=>handlers.keyup({code});
 assert.equal(game.state,'notice');
 down('Enter');up('Enter');
 assert.equal(game.state,'title');
-assert.equal($('portrait').style.zIndex,'auto');
+const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.match(page,/id="world"[\s\S]*id="portrait"[\s\S]*id="type"/);
+function checkOverlay(){
+  assert.equal($('portrait').style.zIndex,$('type').style.zIndex);
+}
+checkOverlay();
 for(const n of [2,3,1]){
   down('Digit'+n);up('Digit'+n);
   assert.equal(game.skin,n-1);
@@ -28,6 +33,7 @@ down('Escape');up('Escape');
 down('KeyL');up('KeyL');assert.equal(game.state,'ranks');
 down('Escape');up('Escape');assert.equal(game.state,'title');
 down('KeyR');up('KeyR');assert.ok(game.run.walk);
+checkOverlay();
 function manual(run){
   const tick=(n)=>{for(let i=0;i<n;i++)run.step(1/120,game.keys)};
   const start=run.scroll+run.p.x;
@@ -48,7 +54,7 @@ down('KeyP');up('KeyP');$('home').onclick({currentTarget:{blur(){}}});
 down('Enter');up('Enter');down('Enter');up('Enter');
 assert.ok(game.run.chapter);manual(game.run);
 assert.equal(game.state,'playing');
-assert.equal($('portrait').style.zIndex,'-1');
+checkOverlay();
 const r=game.run;
 const step=()=>r.step(1/120,game.keys);
 down('ArrowRight');down('KeyD');up('KeyD');
