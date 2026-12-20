@@ -10,7 +10,7 @@
 <script>
 const characters=[['bear','곰'],['reaper','사신'],['pig','돼지 은행장']];
 const actions=[['chase','추격'],['throw','투사체'],['melee','기본 공격']];
-const descriptions={bear:{chase:'네 발 질주',throw:'하락 캔들 던지기',melee:'앞발 후려치기'},reaper:{chase:'망토를 휘날리며 부유',throw:'작은 해골 던지기',melee:'낫 베기'},pig:{chase:'돈주머니를 메고 달리기',throw:'금화 뿌리기',melee:'돈주머니 휘두르기'}};
+const descriptions={bear:{chase:'네 발 질주',throw:'하락 캔들 던지기',melee:'앞발 후려치기'},reaper:{chase:'망토를 휘날리며 부유',throw:'작은 해골 던지기',melee:'낫 베기'},pig:{chase:'돈주머니를 메고 달리기',throw:'똥 덩어리 던지기',melee:'돈주머니 휘두르기'}};
 const clips=[];let paused=false,rate=1,clock=0,last=performance.now();
 for(const [id,name] of characters)for(const [action,label] of actions){
 const card=document.createElement('article');card.innerHTML=`<h2>${name} · ${label}</h2><p class="desc">${descriptions[id][action]}</p><div class="stage"><canvas width="576" height="576"></canvas></div><div class="foot"><span class="frame">불러오는 중</span><span><a href="${id}/${action}.gif">GIF</a> · <a href="${id}/${action}_sheet.png">PNG 시트</a></span></div>`;

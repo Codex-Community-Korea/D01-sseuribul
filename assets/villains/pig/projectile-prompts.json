@@ -1,0 +1,10 @@
+[
+  {
+    "id": "poop-projectile",
+    "prompt": "Use case: stylized-concept. Create ONE standalone projectile icon for the existing pixel art game shown in input 1. Input 1 is STYLE REFERENCE ONLY, not an edit target; do not render any pig, hand, coins or sack. Subject: a silly cartoon poop pile, a readable iconic three-tier spiral mound of chocolate brown with a single tapered curled tip, a wide flat-bottomed base, warm caramel highlights on upper left, deep auburn brown shadow and a very dark brown or charcoal contour. Game sprite must still look like cartoon poop at a tiny 16 by 14 display size. Deliberately draw on at most 16 columns by 14 rows worth of chunky square pixels: sharp 1-pixel stepped contours, 3 or 4 shades max, large simple bands. Enlarge this low-resolution sprite by integer nearest-neighbor with no antialiasing. Please do NOT add facial features, eyes, tongue, steam, flies, liquid, streaks, particles, outline glow, any text, labels or additional objects. Center the single icon, fill about 60% of square frame, generous fully transparent margins. True alpha transparent background, no shadow, no scenery, no checkerboard baked in."
+  },
+  {
+    "id": "pig-held-cleanup",
+    "prompt": "Use case: precise-object-edit. Retouch only the tiny two yellow circular coins immediately above the front pink fist on the right of this transparent pixel-art pig animation frame. Remove the two coins completely, restore empty transparent background in their place, and keep the pink fingers and dark hand outline immediately below the former coins fully intact. Lock original square canvas, pixel grid, silhouette, positioning, saturation and scale of the whole pig. Do not shift or redraw the pig. Preserve the pig's smug face, gold tooth, outfit, the money sack over its shoulder with dollar sign, both fists' pose, all leg positions and the original empty transparent background everywhere else. Sharp square pixel edges. The yellow gold tooth and entire yellow sack are outside edit scope. This is the same original pose without the two small gold discs above the forward fist. True alpha transparent background."
+  }
+]
