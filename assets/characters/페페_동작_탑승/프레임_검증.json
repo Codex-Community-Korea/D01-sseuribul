@@ -1,0 +1,23 @@
+{
+  "bamboo": {
+    "common_combinations": 312,
+    "common_sprite_frames": 2736,
+    "ride_combinations": 36,
+    "ride_sprite_frames": 288,
+    "anchored_frames": 288
+  },
+  "samsung": {
+    "common_combinations": 312,
+    "common_sprite_frames": 2736,
+    "ride_combinations": 36,
+    "ride_sprite_frames": 288,
+    "anchored_frames": 288
+  },
+  "tuxedo": {
+    "common_combinations": 312,
+    "common_sprite_frames": 2736,
+    "ride_combinations": 36,
+    "ride_sprite_frames": 288,
+    "anchored_frames": 288
+  }
+}

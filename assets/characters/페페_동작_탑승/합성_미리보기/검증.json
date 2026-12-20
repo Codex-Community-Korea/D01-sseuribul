@@ -1,0 +1,31 @@
+{
+  "bull": {
+    "rider_mode": "ride_seated",
+    "frames": 8,
+    "ms": 110,
+    "same_frame_anchor_residual": 0,
+    "foreground": null
+  },
+  "rocket": {
+    "rider_mode": "ride_seated",
+    "frames": 8,
+    "ms": 110,
+    "same_frame_anchor_residual": 0,
+    "foreground": null
+  },
+  "carpet": {
+    "rider_mode": "ride_stand",
+    "frames": 8,
+    "ms": 110,
+    "same_frame_anchor_residual": 0,
+    "foreground": null
+  },
+  "limousine": {
+    "rider_mode": "ride_window",
+    "frames": 8,
+    "ms": 110,
+    "same_frame_anchor_residual": 0,
+    "foreground": "foreground.png",
+    "foreground_frames": 8
+  }
+}

@@ -43,3 +43,13 @@
 ## 상태 행 순서
 
 0 평소, 1 상승, 2 하락, 3 급상승, 4 급락, 5 횡보, 6 반등, 7 변동성, 8 버닝, 9 무적, 10 공포, 11 탈진
+
+## 탑승 전용 자세
+
+| 자세 | 시트 | 설명 |
+|---|---|---|
+| 걸터앉기 | [PNG](riders/ride_seated.png) | [황소 및 로켓](riders/ride_seated.txt) |
+| 서서 균형 잡기 | [PNG](riders/ride_stand.png) | [지폐 양탄자](riders/ride_stand.txt) |
+| 선루프 상체 | [PNG](riders/ride_window.png) | [리무진](riders/ride_window.txt) |
+
+[riders.json](riders.json)에 상태 12종과 프레임별 연결점을 기록했습니다. [재생 미리보기](riders.html) · [공통 적용법](../페페_동작_탑승/README.md)
