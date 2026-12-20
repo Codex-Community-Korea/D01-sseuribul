@@ -177,8 +177,9 @@ for(const ride of Object.keys(rides)){
     r.loot=[{x:r.p.x+70,y:r.p.y-42,type:'coin'}];r.step(STEP,{right:true});
     assert.equal(r.loot.length,0);assert.ok(r.total>=1100000);
   }else if(ride==='rocket'){
-    for(let i=0;i<3;i++){r.jump();r.step(STEP,{hold:true});assert.ok(r.p.vy<0)}
-    assert.equal(r.extraJump,false);
+    r.jump();
+    for(let i=0;i<60;i++)r.step(STEP,{hold:true});
+    assert.ok(r.at(r.p.x).y-r.p.y>100);
   }else{
     while(r.t<2.2)r.step(STEP,{right:true});
     assert.ok(r.scroll+r.p.x>18*TILE);
@@ -233,7 +234,7 @@ for(const rear of [true,false]){
   for(const ride of Object.keys(rides)){
     const r=intercept(rear,false,false,ride);
     assert.equal(r.breaks,1);assert.equal(r.hp,3);
-    assert.ok(r.cruise>215&&r.cruise<=285);
+    assert.ok(r.cruise>215&&r.cruise<=(r.fever?330:285));
   }
 }
 console.log('Front/rear attack height, timed jumps, ride acceleration and smash checks passed');

@@ -17,14 +17,14 @@ class Run {
       safe:0,bounce:0,squash:0,blocked:false};
     this.frontier=this.p.x;this.earnedDistance=0;this.stalled=0;
     this.shake=0; this.flash=0; this.freeze=0; this.fx=[];
-    this.bag=[];this.mount=null;this.rideNo=0;this.extraJump=false;
+    this.bag=[];this.mount=null;this.rideNo=0;
     this.revealed=-1;this.lifts=[];this.tiles=[]; this.loot=[]; this.dangers=[]; this.nextEvent=5+this.r()*2;
     this.event=null; this.lastEvent=''; this.lastAid=-22; this.first=true;
     this.trend=0; this.streak=0; this.market=Math.floor(this.p.x/TILE); this.regime=0;
     this.fill();
   }
   at(x){return this.tiles[Math.max(0,Math.floor((this.scroll+x)/TILE))]??this.tiles.at(-1)}
-  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,304)}
+  get lookAhead(){return clamp(Math.max(this.speed,this.cruise)*.94+26,198,338)}
   fill(force=-1){
     // Draw the next price only as it enters the reaction window. Event
     // impacts can reserve a short stretch in advance, but not expose its neighbors.
@@ -125,7 +125,6 @@ class Run {
   }
   board(ride){
     this.mount={ride,left:7};
-    this.extraJump=ride==='rocket';
     this.sound('boost');this.burst(this.p.x,this.p.y-16,'#ffda42',20,115);
     this.pop(this.p.x,this.p.y-74,rides[ride].name+' 돌파 모드!');
   }
@@ -159,13 +158,38 @@ class Run {
     this.sound(reason==='out'?'out':'clear');
   }
   jump(){this.p.buffer=.08}
+  flight(dt,keys,base){
+    const p=this.p,m=this.mount;
+    const rocket=m?.ride==='rocket',carpet=m?.ride==='carpet';
+    if(!rocket&&!carpet)return false;
+    // A held key powers the rocket. Only a new press beats the carpet upwards.
+    const thrust=rocket&&!!keys.hold&&!keys.down;
+    const tap=p.buffer>0&&!keys.down;
+    p.buffer=0;
+    if(p.bounce>0||p.safe>1.41){m.thrust=false;return false}
+    if(tap||(thrust&&!m.thrust)){
+      this.sound(p.ground?'jump':'double');
+      p.vy=rocket?-158:-322;
+      p.air=false;p.ground=false;p.coyote=0;
+    }
+    m.thrust=thrust;
+    if(keys.down)p.vy=Math.min(770,p.vy+3080*dt);
+    else if(thrust)p.vy=Math.max(-230,p.vy-1520*dt);
+    else p.vy=Math.min(carpet?345:465,p.vy+(carpet?1090:1520)*dt);
+    // Ease into the ceiling. Lower terrain must never teleport a rider down.
+    const room=132-(base.y-p.y);
+    if(p.vy<0)p.vy=Math.max(p.vy,-Math.max(0,room)*10);
+    if(thrust&&room<0)p.vy=Math.min(220,-room*6);
+    return true;
+  }
   move(dt,keys){
     const p=this.p, oldX=p.x;
     p.bounce=Math.max(0,p.bounce-dt);p.safe=Math.max(0,p.safe-dt);p.squash=Math.max(0,p.squash-dt);
     p.coyote=p.ground?.09:Math.max(0,p.coyote-dt);
-    if(p.buffer>0&&(p.coyote>0||p.air||this.extraJump)){
+    const flying=this.flight(dt,keys,this.at(oldX));
+    if(!flying&&p.buffer>0&&(p.coyote>0||p.air)){
       const double=!p.coyote;
-      if(double){if(!p.air)this.extraJump=false;p.air=false}
+      if(double)p.air=false;
       p.buffer=p.coyote=0;p.ground=false;p.vy=double?-321:-394;
       if(double)this.jumpRing={x:p.x+this.scroll,y:p.y,t:this.t};
       this.sound(double?'double':'jump');
@@ -202,7 +226,8 @@ class Run {
     const base=this.at(p.x);
     if(p.ground&&Math.abs(base.y-p.y)<=stepHeight)p.y=base.y;
     const gravity=p.bounce>0?1180:keys.down?3080:p.vy<0&&!keys.hold?2260:1450;
-    p.vy=Math.min(770,p.vy+gravity*dt);p.y+=p.vy*dt;
+    if(!flying)p.vy=Math.min(770,p.vy+gravity*dt);
+    p.y+=p.vy*dt;
     if(p.y>=base.y){
       if(!p.ground||base!==oldFloor){
         base.pressed=this.t;
@@ -216,7 +241,7 @@ class Run {
         this.burst(p.x,base.y,'#fff4ca',hard?13:6,hard?84:48);
         if(!base.bonus&&base.move>8){base.bonus=true;this.chain()}
       }
-      p.y=base.y;p.vy=0;p.ground=true;p.air=true;this.extraJump=this.mount?.ride==='rocket';
+      p.y=base.y;p.vy=0;p.ground=true;p.air=true;
     }else p.ground=false;
     // Only intentional, first-time progress pays. A knockback consumes ground
     // without credit, so it cannot be cashed in later by walking back and forth.
@@ -432,10 +457,10 @@ class Run {
     if(this.end)return;
     if(this.freeze>0){this.freeze-=dt;return}
     this.t=Math.min(DURATION,this.t+dt);
-    if(this.mount&&(this.mount.left-=dt)<=0){this.mount=null;this.extraJump=false}
+    if(this.mount&&(this.mount.left-=dt)<=0)this.mount=null;
     this.shake=Math.max(0,this.shake-30*dt);this.flash=Math.max(0,this.flash-dt);
     if(this.fever>0&&(this.fever-=dt)<=0)this.resetCombo();
-    const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.22})[this.mult];
+    const speedFactor=({1:1,2:1.04,3:1.08,5:1.13,10:1.44})[this.mult];
     const input=Number(!!keys.right)-Number(!!keys.left);
     this.motionCue=Math.max(0,this.motionCue-dt);this.coinPulse=Math.max(0,this.coinPulse-dt);
     if(input&&input!==this.axis&&!this.motionCue){
@@ -445,7 +470,7 @@ class Run {
     if(input<0&&this.axis>=0)this.backAt=this.t;
     this.down=!!keys.down;
     this.axis=input;
-    const targetSpeed=Math.min(285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
+    const targetSpeed=Math.min(this.fever>0?330:285,(START_SPEED+this.t*.10)*speedFactor*(this.mount?1.20:1));
     this.cruise+=(targetSpeed-this.cruise)*dt*7;
     this.updateLifts(dt);
     const previousScroll=this.scroll;
