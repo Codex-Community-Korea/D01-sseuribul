@@ -10,6 +10,20 @@ const glyphs={
   '+':[0,0,4,31,4,0,0], '-':[0,0,0,31,0,0,0],
   '%':[25,26,2,4,8,11,19], '₩':[0,17,21,31,21,10,10]
 };
+// Merge adjacent pixels once. Reuse the same snapped edges at every scale.
+const digitRuns={};
+for(const [ch,rows] of Object.entries(glyphs)){
+  const width=ch===','?2:ch==='.'||ch===':'?1:5;
+  const runs=digitRuns[ch]=[];
+  rows.forEach((bits,row)=>{
+    for(let i=0;i<width;){
+      if(!(bits&(1<<(width-i-1)))){i++;continue}
+      const start=i++;
+      while(i<width&&(bits&(1<<(width-i-1))))i++;
+      runs.push({start,end:i,row});
+    }
+  });
+}
 function digits(value,x,y,size,color,width,align='left'){
   const chars=[...value.replace('−','-')];
   const span=ch=>ch===','?3:ch===':'||ch==='.'?2:6;
@@ -20,14 +34,11 @@ function digits(value,x,y,size,color,width,align='left'){
   type.fillStyle=color;
   const snap=n=>Math.round(n*3)/3;
   for(const ch of chars){
-    const w=span(ch)-1;
-    glyphs[ch]?.forEach((bits,row)=>{
-      for(let i=0;i<w;i++)if(bits&(1<<(w-1-i))){
-        const a=start+(pos+i)*scale,b=y+(row-3.5)*scale;
-        type.fillRect(snap(a),snap(b),snap(a+scale)-snap(a),snap(b+scale)-snap(b));
-      }
-    });
-    pos+=w+1;
+    for(const run of digitRuns[ch]||[]){
+      const a=snap(start+(pos+run.start)*scale),b=y+(run.row-3.5)*scale;
+      type.fillRect(a,snap(b),snap(start+(pos+run.end)*scale)-a,snap(b+scale)-snap(b));
+    }
+    pos+=span(ch);
   }
 }
 const newsHints={

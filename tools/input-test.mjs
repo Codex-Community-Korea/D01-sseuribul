@@ -11,7 +11,7 @@ const window={addEventListener:(name,fn)=>handlers[name]=fn};
 const context={window,document:{},$,HTMLButtonElement:class{},performance,
   requestAnimationFrame(){},audio:{unlock(){},sfx(){}}};
 const code=['roster','run','chapter','walk','player','main'].map(name=>readFileSync(new URL('../game/'+name+'.js',import.meta.url),'utf8')).join('\n');
-const game=vm.runInNewContext(code.replace('\nloadPlayer();','')+';({get skin(){return skin},get keys(){return keys},get run(){return run},get state(){return state}})',context);
+const game=vm.runInNewContext(code.replace('\nloadPlayer();','')+';({advanceGame,get skin(){return skin},get keys(){return keys},get run(){return run},get state(){return state}})',context);
 const down=(code,repeat=false)=>handlers.keydown({code,repeat,preventDefault(){}});
 const up=code=>handlers.keyup({code});
 assert.equal(game.state,'notice');
@@ -74,4 +74,14 @@ down('Space',true);assert.equal(r.p.buffer,0);
 window.onblur();assert.equal(game.state,'paused');
 down('KeyP');up('KeyP');step();
 assert.ok(!game.keys.right&&!game.keys.hold);
+// A 299 ms stall should recover, without processing a long pause in one frame.
+const before=r.t;
+game.advanceGame(.299);
+assert.ok(r.t-before<=.10001);
+for(let i=0;i<32;i++)game.advanceGame(1/60);
+assert.ok(Math.abs(r.t-before-.299-32/60)<1/120);
+game.advanceGame(2);
+down('KeyP');up('KeyP');down('KeyP');up('KeyP');
+const resumed=r.t;
+game.advanceGame(1/60);assert.ok(Math.abs(r.t-resumed-1/60)<.00001);
 console.log('Shared controls, pointer cancellation, pause, non-repeat flap and blur passed');

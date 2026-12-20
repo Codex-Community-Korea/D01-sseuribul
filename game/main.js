@@ -200,11 +200,20 @@ function overlay(){
   }
 }
 let last=performance.now(),knockout=0;
+function advanceGame(elapsed){
+  // Keep brief stalls on the game clock. Bound work and spread the backlog
+  // over subsequent frames instead of replaying a long freeze in one paint.
+  acc=Math.min(.5,acc+elapsed);
+  const budget=Math.min(12,Math.ceil(elapsed/STEP)+1);
+  for(let i=0;i<budget&&acc>=STEP&&!run.end;i++){
+    run.step(STEP,keys);acc-=STEP;
+  }
+}
 function frame(now){
-  const dt=clamp((now-last)/1000,0,.1);last=now;
+  const elapsed=Math.max(0,(now-last)/1000);last=now;
+  const dt=Math.min(.1,elapsed);
   if(state==='playing'){
-    acc+=dt;
-    while(acc>=STEP&&!run.end){run.step(STEP,keys);acc-=STEP}
+    advanceGame(elapsed);
     if(run.end){
       if(run.walk){
         high=run.t>walkBest.time;walkBest=saveWalk(run,walkBest);
