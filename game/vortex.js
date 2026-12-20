@@ -1,89 +1,98 @@
 'use strict';
-// Compose in a small pixel buffer so the light stays blocky even on the
-// high resolution front canvas. The caller controls growth and opacity.
-function drawHeavenVortex(x,y,radius,progress,t){
-  if(!(radius>0))return;
-  const size=120;
-  let buffer=drawHeavenVortex.buffer;
-  if(!buffer){
-    buffer=document.createElement('canvas');
-    buffer.width=264;buffer.height=176;
-    drawHeavenVortex.buffer=buffer;
-  }
-  const g=buffer.getContext('2d');
-  const tau=Math.PI*2,time=t+progress*progress*.32;
-  g.clearRect(0,0,264,176);
-  g.save();
-  g.translate(132,88);
-  g.rotate(-.18);
-  function ellipse(rx,ry,color){
-    g.fillStyle=color;g.beginPath();g.ellipse(0,0,rx,ry,0,0,tau);g.fill();
-  }
-  // A curved ribbon widens as it spirals out. Inner filaments rotate faster.
-  function stream(phase,start,end,width,color){
-    g.beginPath();
-    for(let i=0;i<=42;i++){
-      const u=start+(end-start)*i/42;
-      const r=23+u*94;
-      const a=phase+u*(3.9-1.3*u)-time*2.9;
-      g.lineTo(r*Math.cos(a),(.95-.39*u)*r*Math.sin(a));
-    }
-    g.strokeStyle=color;g.lineWidth=width;g.stroke();
-  }
-  ellipse(114,63,'#39218138');
-  ellipse(91,54,'#37137090');
-  const hues=['#4e4fff','#8344fa','#bd62ff','#5366ff','#b849fc','#367ffd'];
-  for(let j=0;j<6;j++){
-    const phase=j*tau/6;
-    stream(phase,0,.91,15,'#6633fd33');
-    stream(phase,0,.79,6,hues[j]+'9a');
-    stream(phase-.05,.09,.58,2,hues[j]);
-    stream(phase+.13,.31,.93,1,'#8fcaff88');
-    stream(phase+.17,.02,.39,1,'#ffd7ff');
-  }
-  // Short tangential streaks fall through the same spiral as the dust.
-  for(let j=0;j<116;j++){
-    const u=1-((j*.618034+time*(.52+j%7*.039))%1);
-    const r=23+u*99,a=j*2.4+u*3.2-time*2.9;
-    const px=Math.round(Math.cos(a)*r),py=Math.round(Math.sin(a)*r*(1-.41*u));
-    g.fillStyle=j%4===0?'#ffe283':j%3===0?'#c6dcff':'#b989ff';
-    g.fillRect(px,py,j%5===0?2:1,1);
-    if(j%5===0){
-      g.fillStyle='#9560ff99';
-      g.fillRect(px-Math.round(Math.sin(a)*3),py+Math.round(Math.cos(a)*2),2,1);
+// Trace the spiral from the white core out to the two fine upper tails.
+// Keep dust on fixed tracks between frames so it streams rather than flickers.
+function galaxyTrack(points){
+  const curve=[];
+  for(let i=0;i+6<points.length;i+=6){
+    const [x,y,ax,ay,bx,by,ex,ey]=points.slice(i,i+8);
+    for(let j=0;j<180;j++){
+      const t=j/180,s=1-t;
+      curve.push([s*s*s*x+3*s*t*(s*ax+t*bx)+t*t*t*ex,
+                  s*s*s*y+3*s*t*(s*ay+t*by)+t*t*t*ey]);
     }
   }
-  // The far side is lensed above the horizon. The near side crosses in front.
-  ellipse(40,39,'#ff822b25');
-  ellipse(33,33,'#ffa94b4d');
-  ellipse(29,29,'#ff5a17');
-  ellipse(28,28,'#ffc230');
-  ellipse(26,26,'#fff9b8');
-  ellipse(24,24,'#000008');
-  function belt(front){
-    for(let i=-111;i<=111;i++){
-      const d=Math.abs(i),u=1-d/111;
-      const lens=1/(1+(i/29)**4);
-      const arc=front?7*u+3*lens:-4*u-28*lens;
-      const y=Math.round(arc);
-      const heat=Math.sin(d*.45+time*16)*.5+.5;
-      const h=Math.round((front?4:3)*u+heat);
-      g.fillStyle='#ff6c2750';g.fillRect(i,y-h-3,1,2*h+7);
-      g.fillStyle=front?'#ff7f23':'#dd671d';g.fillRect(i,y-h,1,h*2+1);
-      g.fillStyle='#ffca48';g.fillRect(i,y-(h>>1),1,h+1);
-      if(u>.16) {
-        g.fillStyle='#fff9ca';g.fillRect(i,y,1,front&&h>2?2:1);
-      }
-      if(heat>.38&&u>.16){
-        g.fillStyle='#ffe98b';g.fillRect(i,y+(front?1:-1)*(h+3),1,1);
-      }
+  return curve;
+}
+const galaxyArms=[
+  galaxyTrack([0,0, -16,-10,-2,-31,17,-34, 61,-41,76,26,33,46,
+    -10,68,-63,39,-65,0, -67,-67,17,-93,68,-49,
+    142,19,65,132,-33,101, -113,76,-136,-53,-94,-129,
+    -69,-174,-11,-199,40,-204]),
+  galaxyTrack([0,0, 12,19,-14,30,-31,17, -60,-5,-30,-56,9,-65,
+    69,-77,117,-14,94,41, 64,112,-50,123,-88,52,
+    -134,-38,-72,-183,90,-177]),
+  galaxyTrack([0,0, 24,-6,42,18,14,41, -29,76,-115,20,-99,-74,
+    -93,-144,-37,-182,73,-179])
+];
+const galaxyDust=(()=>{
+  let state=618;
+  const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+  return Array.from({length:1840},(_,i)=>{
+    const arm=i<900?0:i<1480?1:2;
+    const width=random()<.84?5:16;
+    return {arm,u:random(),dx:(random()+random()-1)*width,dy:(random()+random()-1)*width,
+      phase:random()*6.28,speed:.08+random()*.09,power:random()**5,tint:i%7===0?1:i%4===0?2:0};
+  });
+})();
+function softLight(rgb){
+  return layer(64,64,()=>{
+    const glow=c.createRadialGradient(32,32,0,32,32,32);
+    for(const [r,a] of [[0,1],[.08,.77],[.21,.35],[.44,.13],[.7,.044],[1,0]]){
+      glow.addColorStop(r,'rgba('+rgb+','+a+')');
     }
+    c.fillStyle=glow;c.fillRect(0,0,64,64);
+  });
+}
+const glints=['228,236,255','255,207,176','136,179,255'].map(softLight);
+const starColors=['#e9f2ff','#ffe1c8','#add2ff'];
+function drawHeavenVortex(x,y,v){
+  c.save();c.translate(x,y);
+  c.globalCompositeOperation='lighter';
+  c.imageSmoothingEnabled=true;
+  const grow=1-(1-unit(v/.24))**3,collapse=unit((v-.80)/.2)**2;
+  const scale=grow*(1-collapse);
+  c.globalAlpha=.14*grow;
+  c.drawImage(glints[2],-300,-330,600,600);
+  for(let i=0;i<154;i++){
+    c.globalAlpha=.21+.17*Math.sin(i*3.7+v*4);
+    rect(i*277%647-323,i*i*53%379-216,1,1,'#cdddff');
   }
-  belt(false);belt(true);
-  g.restore();
-  const k=radius/size;
   c.save();
-  c.imageSmoothingEnabled=false;
-  c.drawImage(buffer,x-132*k,y-88*k,264*k,176*k);
+  c.rotate(.36-.63*v-1.6*collapse);
+  c.scale(scale,scale);
+  for(const p of galaxyDust){
+    const track=galaxyArms[p.arm];
+    const u=(1+p.u-v*p.speed-.18*collapse)%1;
+    const index=u*track.length,k=Math.floor(index),f=index-k;
+    const a=track[k],b=track[Math.min(k+1,track.length-1)];
+    const px=a[0]+(b[0]-a[0])*f+p.dx,py=a[1]+(b[1]-a[1])*f+p.dy;
+    const shine=(.62+.38*Math.sin(p.phase+v*12))*(.15+.85*p.power);
+    const light=shine*unit((1-u)*7)*(p.arm===0?1:.82);
+    if(light>.18){
+      const s=4+light*13;
+      c.globalAlpha=light*.56;
+      c.drawImage(glints[p.tint],px-s,py-s,s*2,s*2);
+    }
+    c.globalAlpha=Math.min(1,light*2);
+    const w=.52+1.28*light;
+    c.fillStyle=starColors[p.tint];
+    c.fillRect(px-w/2,py-w/2,w,w);
+    if(light>.76){
+      c.fillRect(px-.3,py-4,.6,8);c.fillRect(px-3,py-.3,6,.6);
+    }
+  }
   c.restore();
+  const pulse=1+.1*Math.sin(v*17),flare=unit((v-.75)*4)**3;
+  for(const size of [88,32,9]){
+    const radius=size*pulse*grow+flare*170;
+    c.globalAlpha=(size===88 ? .53 : 1)*grow;
+    c.drawImage(glints[0],-radius,-radius,radius*2,radius*2);
+  }
+  c.restore();
+  if(v>.91){
+    c.save();
+    c.globalAlpha=unit((v-.91)/.09)**2;
+    rect(0,0,W,H,'#f0f6ff');
+    c.restore();
+  }
 }

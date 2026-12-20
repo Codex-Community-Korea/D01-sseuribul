@@ -2,28 +2,33 @@
 const herald={id:'glory',portrait:'assets/characters/극락/강림-후광.gif'};
 // The herald always shows the terminal face. Reserve the two-sided gold
 // currency for the playable reward after touchdown.
-const codexFace=layer(64,64,()=>{
-  disc(32,32,31,'#24145f');disc(32,31,30,'#9382ff');
-  disc(32,30,28,'#dcfcff');disc(32,30,26,'#242465');
-  for(const [rise,shade] of [[2,'#181654'],[0,'#5863ff'],[-2,'#7d86ff']]){
-    for(let j=0;j<6;j++){
-      const a=.22+j*Math.PI/3;
-      disc(32+Math.round(11*Math.cos(a)),31+rise+Math.round(11*Math.sin(a)),12,shade);
+// Six overlapping lobes form the actual outline, including the shadow.
+const codexFace=layer(72,72,()=>{
+  function cloud(radius,dy,color){
+    disc(36,34+dy,19,color);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3-.18;
+      disc(36+Math.round(18*Math.sin(a)),34+dy-Math.round(18*Math.cos(a)),radius,color);
     }
   }
-  for(const [dy,color] of [[2,'#3335ad'],[0,'#ffffff']]){
-    line(20,21+dy,25,29+dy,color,4);line(25,29+dy,20,37+dy,color,4);
-    rect(32,37+dy,13,4,color);
+  cloud(17,2,'#141448');cloud(16,1,'#4439bd');
+  cloud(15,0,'#dcdfff');cloud(14,0,'#736dff');
+  const wash=c.createLinearGradient(0,3,0,66);
+  for(const [u,col] of [[0,'#b2a0ff'],[.27,'#9283f9'],[.54,'#699fff'],[.82,'#4036f9'],[1,'#2b18e5']]){
+    wash.addColorStop(u,col);
+  }
+  cloud(13,0,wash);
+  for(const [dy,color] of [[2,'#4843cb'],[0,'#ffffff']]){
+    for(let i=0;i<=18;i++)disc(21+Math.round((9-Math.abs(9-i))*.52),25+i+dy,2,color);
+    for(let i=38;i<=51;i++)disc(i,43+dy,2,color);
   }
 });
 function specialCoin(x,y,t){
   c.save();c.translate(Math.round(x),Math.round(y));
-  disc(0,0,35+Math.round(2*Math.sin(t*10)),'#b383ff30');
-  disc(0,0,29,'#c4acff66');
   c.imageSmoothingEnabled=false;
-  c.drawImage(codexFace,-24,-24,48,48);
-  star(16,-17,5+Math.round(2*Math.cos(t*9)));
-  star(-19,12,3+Math.round(2*Math.sin(t*10)),'#abfaff');
+  c.drawImage(codexFace,-27,-27,54,54);
+  star(15,-18,4+Math.round(2*Math.cos(t*9)));
+  star(-21,12,2+Math.round(2*Math.sin(t*10)),'#abfaff');
   c.restore();
 }
 function drawBlessing(g){
@@ -52,26 +57,25 @@ function drawBlessing(g){
 const unit=x=>clamp(x,0,1);
 const turn=Math.PI*2;
 function vortex(r,a){
-  const t=a.age,v=unit((t-.34)/1.41),open=unit(v*5)*unit((1-v)*5);
-  const cx=320,cy=169;
-  for(let i=0;i<160;i++){
-    const angle=i*2.4+v*2,rad=(i*43+410*(1-v))%391;
-    rect(cx+rad*Math.cos(angle),cy+rad*.68*Math.sin(angle),1+i%2,1,i%4?'#755cc9':'#ffdaff');
-  }
-  if(open>0)drawHeavenVortex(cx,cy,230*open,v,t);
-  // Each object orbits independently before crossing the event horizon.
+  const t=a.age,v=unit((t-.34)/1.53);
+  const cx=320,cy=210;
+  drawHeavenVortex(cx,cy,v);
+  // Smaller fragments enter first, leaving the player visible over the dust.
   function pull(x,y,lag,draw){
-    const q=unit((v-lag)/(.98-lag)),d=1-q*q;
+    const q=unit((v-lag)/(.85-lag)),d=1-q*q;
     if(d<.035)return;
-    const angle=-q*q*6.4,dx=x-cx,dy=y-cy;
-    c.save();c.translate(cx+d*(dx*Math.cos(angle)-dy*Math.sin(angle)),cy+d*(dy*Math.cos(angle)+dx*Math.sin(angle)));
-    c.rotate(angle);c.scale(d,d);draw();c.restore();
+    const angle=-q*q*6.2,dx=x-cx,dy=y-cy;
+    const size=d*(1-q*.66);
+    c.save();c.translate(cx+d*(dx*Math.cos(angle)-dy*Math.sin(angle)),cy+d*(dx*Math.sin(angle)+dy*Math.cos(angle)));
+    c.globalAlpha=d*unit((d*Math.hypot(dx,dy)-16*v)/42);
+    c.rotate(angle);c.scale(size,size);draw();c.restore();
   }
-  for(let i=0;i<r.tiles.length;i++){
+  const first=Math.max(0,Math.floor(r.scroll/TILE));
+  for(let i=first;i<r.tiles.length&&i<=first+W/TILE;i++){
     const x=i*TILE-r.scroll,b=r.tiles[i];
     if(x<-TILE||x>W)continue;
     const y=screenY(r,b.y);
-    pull(x+16,y,i%6*.048,()=>candle(-16,0,TILE,Math.min(70,Math.abs(b.move)),b.move>0));
+    pull(x+16,y,i%6*.026,()=>candle(-16,0,TILE,Math.min(70,Math.abs(b.move)),b.move>0));
   }
   for(const o of r.loot){
     const x=o.x-r.scroll;
@@ -81,8 +85,7 @@ function vortex(r,a){
   if(absorb<1){
     c.save();c.translate(cx,cy);c.scale(1-absorb,1-absorb);specialCoin(0,0,t);c.restore();
   }
-  const actors=a.actors.length?a.actors:[r.stageActor||'bear'];
-  actors.forEach((actor,i)=>pull(52+i*72,245,.18,()=>actor==='falcon'?drawFalcon(0,0,.6):villain(actor,'chase',t,0,0)));
+  a.actors.forEach((actor,i)=>pull(52+i*72,245,.18,()=>actor==='falcon'?drawFalcon(0,0,.6):villain(actor,'chase',t,0,0)));
   pull(r.p.x,jumpY(r,r.p.y-r.cam),.39,()=>paintPlayer(0,0,{pose:'fall',face:'crash',age:t}));
 }
 function cloudBank(x,y,s){
@@ -131,16 +134,16 @@ function drawHeaven(r){
       drawRun(r,r.t+t*.1,0);
       c=front;
       const q=(t/.34)**2;
-      specialCoin(a.coin.x+(320-a.coin.x)*q,a.coin.y+(169-a.coin.y)*q-35*Math.sin(q*Math.PI),t);
-      rect(0,0,W,H,'#5926be38');star(r.p.x,jumpY(r,r.p.y-r.cam)-22,Math.round(70*t));
+      specialCoin(a.coin.x+(320-a.coin.x)*q,a.coin.y+(210-a.coin.y)*q-35*Math.sin(q*Math.PI),t);
+      rect(0,0,W,H,'#0c142638');star(r.p.x,jumpY(r,r.p.y-r.cam)-22,Math.round(70*t));
       return;
     }
-    rect(0,0,W,H,'#08031d');
+    rect(0,0,W,H,'#010308');
     vortex(r,a);
-    c.globalAlpha=unit((t-1.46)*4);rect(0,0,W,H,'#010010');c.globalAlpha=1;
+
     return;
   }
-  const u=t-1.94,birth=unit(u/.33),rise=unit((u-.21)/.93),land=unit((t-4.42)/.88);
+  const u=t-1.87,birth=unit(u/.33),rise=unit((u-.21)/.93),land=unit((t-4.42)/.88);
   const colors=['#8167e4','#a383ed','#c79cf3','#e9b6ee','#ffcfdb','#ffdeba','#ffedba','#fff6ce'];
   colors.forEach((color,i)=>rect(0,i*45,W,45,color));
   const sx=320,sy=140;
@@ -161,7 +164,7 @@ function drawHeaven(r){
     else star(x,y,1+j%3,j%3?'#fff':'#fff567');
   }
   if(u<.38){
-    c.globalAlpha=1-unit(u/.38);rect(0,0,W,H,'#010010');c.globalAlpha=1;
+    c.globalAlpha=1-unit(u/.38);rect(0,0,W,H,'#f0f6ff');c.globalAlpha=1;
     for(let j=0;j<35;j++){
       const rad=birth*270,dx=Math.cos(j*2.4),dy=Math.sin(j*2.4);
       line(320+dx*rad*.2,180+dy*rad*.2,320+dx*rad,180+dy*rad,j%2?gold:white,3);
