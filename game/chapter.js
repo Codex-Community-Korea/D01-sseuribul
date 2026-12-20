@@ -162,7 +162,10 @@ class ChapterRun extends Run{
     this.stageEvent(dt);
     if(this.local>=this.throws[0]){
       const beat=this.throws.shift();
-      if(!this.event&&!this.chase.active&&!this.dangers.length)this.villainAttack(beat===25||beat===69?'vulture':this.stageActor);
+      if(!this.event&&!this.chase.active&&!this.dangers.length){
+        if(beat===25)this.releaseDove();
+        else this.villainAttack(beat===69?'falcon':this.stageActor);
+      }
     }
     while(this.beats.length&&this.beats[0].at-this.local<=1.55)this.dispatch(this.beats.shift());
     super.events(dt);

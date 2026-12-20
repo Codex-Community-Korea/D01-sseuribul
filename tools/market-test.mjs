@@ -16,6 +16,17 @@ const frames=(r,n,keys={})=>{
     assert.ok(y>=105&&y<=272&&Number.isFinite(r.total));
   }
 };
+for(const [id,event] of Object.entries(EVENTS))assert.equal(event.id,id,'preview GIF cache key');
+const dove=make();dove.releaseDove();dove.pursue=()=>{};
+frames(dove,310);
+assert.ok(!dove.dove&&!dove.dangers.length);
+const gifts=dove.loot.filter(o=>o.fallAt!=null);
+assert.equal(gifts.length,5);assert.equal(gifts.filter(o=>o.type==='cash').length,1);
+assert.equal(dove.total,1000000);
+const friends=make();friends.beginEvent('우린 깐부잖아');friends.pursue=()=>{};
+frames(friends,340);
+assert.equal(friends.phase,'rally');assert.equal(friends.loot.filter(o=>o.fallAt!=null).length,16);
+assert.ok(friends.magnetUntil>friends.t&&friends.shieldUntil>friends.t);
 const collect=make();
 collect.loot.push({x:collect.p.x,y:collect.p.y-18,type:'coin'});
 frames(collect,1,{down:true});

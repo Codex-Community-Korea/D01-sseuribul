@@ -236,7 +236,8 @@ function drawMarketImpact(r,t){
   if(!impact)return;
   const age=t-impact.t;
   if(age>1.42)return;
-  const {x,up,hard}=impact,color=up?'#ff455b':'#309cff',glint=up?'#ffdf69':'#9beaff';
+  const x=impact.broken?impact.x-(r.scroll-impact.scroll):impact.x;
+  const {up,hard}=impact,color=up?'#ff455b':'#309cff',glint=up?'#ffdf69':'#9beaff';
   const y=clamp(impact.y-r.cam,145,272);
   c.save();
   if(age<.42){
@@ -256,6 +257,16 @@ function drawMarketImpact(r,t){
     }
   }
   if(impact.broken&&age<.7){
+    for(let i=0;i<6;i++){
+      const q=(age-i*.05)/.39;
+      if(q<0||q>=1)continue;
+      const cx=x+i*TILE,cy=surface(r,r.at(cx));
+      c.globalAlpha=1-q;
+      for(let j=-1;j<=1;j++){
+        const xx=cx+j*(6+q*22),yy=cy-4-q*(j===0?80:51)+q*q*50;
+        rect(xx-4,yy,9,7,'#2687ff');rect(xx-4,yy,9,2,'#dcffff');
+      }
+    }
     const time=age/.7;
     c.globalAlpha=1-time*time;
     for(let j=0;j<26;j++){
@@ -338,52 +349,32 @@ function eyeBeam(d,r){
   c.restore();c=prev;
 }
 function hammerFall(d,r){
-  const pose=castPose(d.source,r),u=d.age/d.delay;
+  const pose=castPose(d.source,r),u=clamp(d.age/d.delay,0,1);
   const x=r.p.x+112,y=surface(r,r.at(x));
-  const prev=c;c=type;
-  for(let j=4;j>=0;j--){
-    const f=Math.max(0,u-j*.033),sx=pose.x+pose.size*.28,sy=pose.y+pose.size*.51;
-    const xx=sx+(x-sx)*f,yy=sy+(y-9-sy)*f-260*f*(1-f);
-    if(j)rect(xx,yy,6-j,6-j,'#ffd481');
-    else{
-      c.save();c.translate(xx,yy);c.scale(1.67,1.67);
-      projectile('hammer',0,0,1,f*7.84);c.restore();
-    }
+  // Raise the head over the grip, pause, then accelerate down into the chart.
+  const lift=Math.min(1,u/.36),swing=clamp((u-.44)/.56,0,1)**2;
+  const handX=pose.x+pose.size*.29,handY=pose.y+pose.size*.57;
+  const gx=handX+(x+60-handX)*swing,gy=handY-20*lift+(y-8-handY+20)*swing;
+  const angle=-2.52+1.18*lift-1.8*swing;
+  const prev=c;c=type;c.save();
+  for(let i=1;i<=7;i++){
+    const a=angle+i*.11;
+    if(swing>.04)rect(gx+60*Math.cos(a),gy+60*Math.sin(a),7,4,'#ffda7b99');
   }
+  c.translate(gx,gy);c.rotate(angle);
+  rect(-7,-5,71,10,ink);rect(-5,-3,66,6,'#ab512d');rect(-5,-3,66,2,'#ffd274');
+  box(50,-23,22,46,ink,3);rect(53,-20,16,40,'#6b7395');
+  rect(53,-20,4,40,'#d5e4ff');rect(53,13,16,5,'#ff9443');
+  c.restore();c=prev;
   for(let k=-1;k<=1;k++)rect(x+k*12-5,y-4,10,3,'#ff6645');
-  c=prev;
 }
-function chairman(mode,age,x,y){
-  const img=images['vulture_'+mode];
-  if(!img?.naturalWidth)return;
-  const ends=mode==='drop'?[140,260,400,480,580]:[140,260,360,440,540];
-  const i=ends.filter(ms=>age*1000>=ms).length;
-  const px=249;
-  c.drawImage(scaledImage(img,px*3,px*2),i%3*px,Math.floor(i/3)*px,px,px,
-    Math.round(x-41),Math.round(y-41),83,83);
-}
-function chairmanAttack(d,r){
-  const a=d.age-d.delay,p=r.p;
-  if(d.mode==='moneyDrop'){
-    const x=d.world==null?Math.min(545,p.x+r.cruise*(d.travel+.72)):d.x;
-    const ground=surface(r,r.at(x)),top=clamp(ground-117,107,168);
-    const exit=clamp((a-.28)/.42,0,1);
-    if(exit<1)chairman('drop',a+.4,x-150*clamp(-a-.4,0,1)+150*exit,top-104*exit);
-    rect(x-18,ground-3,36,3,'#ff3d59');
-    if(a<0)label('돈가방 낙하!',x,top-38,10,gold,'center',3);
-    if(a>=.08){
-      const q=clamp((a-.08)/(d.travel-.08),0,1);
-      projectile('bag',x,top+29+(ground-top-45)*q*q);
-    }
-  }else{
-    const floor=surface(r,r.at(p.x));
-    const left=p.x-d.x;
-    const height=clamp((left-23)/Math.max(40,p.x-63),0,1);
-    const eta=d.speed?left/d.speed:d.travel-a;
-    chairman('dive',.36-eta,
-      d.x+Math.min(0,a)*105,floor-32-80*height);
-    if(a<0)label('급강하!  점프',100,116,10,gold,'center',3);
-  }
+function swoop(d,r){
+  const a=d.age-d.delay,p=r.p,left=p.x-d.x;
+  const floor=surface(r,r.at(p.x));
+  const height=clamp((left-23)/Math.max(40,p.x-63),0,1);
+  const eta=d.speed?left/d.speed:d.travel-a;
+  drawFalcon(d.x+Math.min(0,a)*105,floor-32-80*height,.36-eta);
+  if(a<0)label('매 급강하!  점프',100,116,10,gold,'center',3);
 }
 function planted(d,r){
   const ground=enemyFoot(r,46),a=d.age-d.delay;
@@ -408,11 +399,16 @@ function aimEffect(d,r,a){
     for(const k of [-1,1])line(x+k*10,y-14,x,y-4,color,3);
   }
   const top=clamp(y,136,300),k=clamp(1+a/.56,0,1);
-  if(k>0&&a<0)projectile('rocket',x,86+(top-86)*k*k,1,Math.PI/2);
+  if(k>0&&a<0){
+    const yy=84+(top-103)*k*k;
+    c.save();c.translate(x,yy);
+    rect(-6,-42,12,25,'#ff542d');rect(-3,-48,6,31,'#ffe658');
+    c.scale(1.7,1.7);projectile('rocket',0,0,1,Math.PI/2);c.restore();
+  }
   if(a>=0)star(x,top-5,18,'#ffaf35');
 }
 function hazard(d,r){
-  if(d.thrower==='vulture')return chairmanAttack(d,r);
+  if(d.thrower==='falcon')return swoop(d,r);
   if(d.kind==='eye')return eyeBeam(d,r);
   if(d.kind==='hammerFall')return hammerFall(d,r);
   if(d.kind==='plant')return planted(d,r);
@@ -513,8 +509,14 @@ function drawRun(r,t,endAge){
   }
   for(const o of r.loot){
     const x=o.x-r.scroll,tile=r.at(x),ground=tile.y;
-    if(o.type!=='cash'&&reveal(tile,t)<.35)continue;
+    if(o.fallAt==null&&o.type!=='cash'&&reveal(tile,t)<.35)continue;
     const y=(reveal(tile,t)?surface(r,tile):HORIZON)+(o.y-ground)+Math.sin(t*6+x*.02)*2;
+    if(o.fallAt!=null&&t-o.fallAt<.32){
+      const q=(t-o.fallAt)/.32;
+      const yy=o.fromY+(y-o.fromY)*q*q;
+      if(yy>65)coin(x,yy,t,1.2,o.type==='cash');
+      continue;
+    }
     if(o.type==='ride'){ridePickup(o.ride,x,y,t);continue}
     if(o.launch&&t<o.launch+.32){
       const h=(t-o.launch)/.32;
@@ -528,6 +530,21 @@ function drawRun(r,t,endAge){
     else coin(x,y,t,o.type==='cash'?1.3:1,o.type==='cash',Math.floor(o.x/TILE));
   }
   drawMarketImpact(r,t);
+  if(r.event?.skill==='friends'&&r.event.age>.48){
+    // A curtain of banknotes behind the playable gold drops.
+    const age=r.event.age-.48;
+    c.save();c.globalAlpha=.82*clamp((3.72-age)*2,0,1);
+    for(let i=0;i<35;i++){
+      const f=age*(.49+i%4*.075)+i*.117;
+      if(f<1&&age<.2)continue;
+      const x=14+i*137%543+Math.sin(f*6.28)*11,y=68+(f%1)*238;
+      c.save();c.translate(x,y);c.rotate(Math.sin(i+f*6.28)*.65);
+      rect(-8,-4,16,8,'#09513a');rect(-7,-3,14,6,'#77eca5');
+      rect(-5,-2,10,4,'#28aa70');disc(0,0,2,'#fff8ac');c.restore();
+    }
+    c.restore();
+  }
+  if(r.dove)drawDove(r.dove.x,r.dove.y,t);
   if(r.event?.skill==='stamp')stampTariff(r);
   tape(r);
   const p=r.p;
@@ -554,7 +571,7 @@ function drawRun(r,t,endAge){
   impactStar(r);
   for(const d of r.passedShots){
     const y=surface(r,d.floor)-d.offset;
-    if(d.object==='talon')chairman('dive',.36+(d.x-r.p.x)/d.speed,d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85));
+    if(d.object==='talon')drawFalcon(d.x,y-15-clamp((d.x-r.p.x-34)*.5,0,85),.36+(d.x-r.p.x)/d.speed);
     else projectile(d.object,d.x,y,d.dir,d.angle);
   }
   r.dangers.forEach(d=>hazard(d,r));

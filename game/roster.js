@@ -90,7 +90,7 @@ const EVENTS=Object.fromEntries(roster.map(([id,cast,title,pattern,portrait])=>{
     cast==='조 바이둥'&&pattern==='swing'?'reverse':
     cast==='마크 저금버그'&&['beam','dip','swing'].includes(pattern)?'fake':
     cast==='제롬 파워'?'rates':pattern;
-  return [id,{skill,cast,title,pattern,portrait,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
+  return [id,{id,skill,cast,title,pattern,portrait,trend,kind,object,reply,duration:kind==='phone'?4.6:4.2}];
 }));
 const rides={
   bull:{name:'황소',ability:'질주 · 단차 돌파',height:48,seat:36},

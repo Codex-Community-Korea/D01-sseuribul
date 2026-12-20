@@ -29,7 +29,7 @@ class RandomWalk extends Run{
     this.tiles.length=8;this.revealed=7;this.loot=[];this.fill();
   }
   pickVillain(){
-    if(!this.enemies.length)this.enemies=['pig','bear','reaper','vulture'];
+    if(!this.enemies.length)this.enemies=['pig','bear','reaper','falcon','dove'];
     return this.enemies.splice(Math.floor(this.r()*this.enemies.length),1)[0];
   }
   walkMove(i,prev){
@@ -40,7 +40,8 @@ class RandomWalk extends Run{
   events(dt){
     if(this.t>=this.nextVillain&&!this.event&&!this.chase.active&&!this.dangers.length){
       const actor=this.pickVillain();
-      this.villainAttack(actor);
+      if(actor==='dove')this.releaseDove();
+      else this.villainAttack(actor);
       this.encounters++;
       this.nextVillain=Infinity;
       this.nextEvent=this.t+Math.max(3.8,6-this.t*.006)+this.r()*3;

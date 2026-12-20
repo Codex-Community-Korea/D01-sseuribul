@@ -19,6 +19,7 @@ for(let i=0;i<120*1850;i++){
     seen.add(r.event.id);prev=r.event;
     if(r.t>900)late++;
   }
+  if(r.dove&&orders.length<r.encounters)orders.push('dove');
   for(const d of r.dangers)if(d.thrower){
     assert.ok(!r.event);
     actors.add(d.thrower);
@@ -33,7 +34,7 @@ assert.ok(cycles>0,'expected recycled quotes');
 assert.ok(r.t>1800&&late>20,'expected regular events past 30 minutes');
 assert.equal(actors.size,4);
 assert.equal(seen.size,Object.keys(EVENTS).length);
-for(let i=0;i+3<orders.length;i+=4)assert.equal(new Set(orders.slice(i,i+4)).size,4);
+for(let i=0;i+4<orders.length;i+=5)assert.equal(new Set(orders.slice(i,i+5)).size,5);
 const other=new RandomWalk(seed(90));
 for(let j=0;j<7200&&!other.end;j++)other.step(STEP);
 assert.equal(other.end,'out');

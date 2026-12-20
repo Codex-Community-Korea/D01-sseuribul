@@ -9,8 +9,6 @@ const assets={
   carpet_mount:'assets/playable/carpet_mount.png',
   limo_mount:'assets/playable/limo_mount.png',
   limo_front:'assets/playable/limo_front.png',
-  vulture_drop:'assets/villains/vulture/money_drop_sheet.png',
-  vulture_dive:'assets/villains/vulture/talon_dive_sheet.png',
   bear_chase:'assets/villains/bear/chase_sheet.png',
   bear_throw:'assets/villains/bear/throw_sheet.png',
   bear_melee:'assets/villains/bear/melee_sheet.png',

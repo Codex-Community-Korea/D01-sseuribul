@@ -16,7 +16,7 @@
 
 | 키 | 동작 |
 |---|---|
-| 1 / 2 / 3 | 타이틀에서 죽창 페페, 삼성 개미, 턱시도 페페 선택. 왼쪽 아래 캐릭터 버튼을 눌러도 바뀝니다. |
+| 1 / 2 / 3 | 타이틀에서 죽창 페페, 개미 페페, 턱시도 페페 선택. 왼쪽 아래 캐릭터 버튼을 눌러도 바뀝니다. |
 | Enter 또는 Space | 시작과 재도전 |
 | ← 또는 A | 뒤돌아 후진 |
 | → 또는 D | 오른쪽으로 달리기. 키를 놓으면 정지 |
@@ -44,8 +44,8 @@
 | 잠깐만 여자친구한테 전화가 왔네.gif | [쓰리불 팀 원본](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/164f522/assets/characters) | 팀 확인 기준 행사 당일 10:30 이후 OpenAI 도구로 팀이 제작. 전화·배당 이벤트의 배경 연출에 사용 |
 | 캐릭터 GIF 47개(위 전화 GIF 포함) | [팀 캐릭터 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/57216a9/assets/characters) | 팀 제공. [이벤트 목록](game/roster.js)에 따라 게임 내 대사와 공격·보상에 사용 |
 | 탈것 PNG 4개 | [팀 탈것 폴더](https://github.com/Codex-Community-Korea/D01-sseuribul/tree/232c059/assets/mounts) | 팀 제작. 아이템 미리보기와 탑승 연출에 사용 |
-| 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페_스크린샷/README.md), [동작과 표정](game/player.js) | 기본 캐릭터. 삼성 개미와 턱시도 페페도 같은 동작과 표정, 탈것별 자세를 사용 |
-| 독수리 회장 | [공격 시트](assets/villains/vulture/README.md) | 돈가방 낙하와 발톱 급강하 |
+| 죽창 페페 | [팀 스프라이트](assets/characters/죽창페페_스크린샷/README.md), [동작과 표정](game/player.js) | 기본 캐릭터. 개미 페페와 턱시도 페페도 같은 동작과 표정, 탈것별 자세를 사용 |
+| 매와 비둘기 | [도트 애니메이션](game/birds.js) | 매는 급강하하고 비둘기는 금화와 배당 코인을 떨어뜨립니다. |
 | 곰·돼지 은행장·사신 | [팀 빌런 시트](assets/villains/README.md) | 각 캐릭터의 추격, 투척, 근접 공격 애니메이션을 사용 |
 | 서울·뉴욕, 캔들, UI | [게임 그래픽 코드](game/art.js), [랜드마크](game/cities.js), [주가 표시](game/chart.js) | 팀 자체 구현, Canvas 2D로 렌더링 |
 | 배경음과 효과음 | [오디오 코드](game/sound.js) | 팀 자체 구현, Web Audio로 실시간 합성 |

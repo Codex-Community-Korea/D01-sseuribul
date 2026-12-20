@@ -309,7 +309,7 @@ class Run {
     });
   }
   resetMarket(){
-    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0,vulture:0};
+    this.lastWall=2;this.lastDrop=0;this.wallCount=0;this.newsIndex=0;this.attacksByActor={bear:0,pig:0,reaper:0};this.dove=null;
     this.shieldUntil=0;this.pull=[];this.impact=null;this.magnetUntil=0;this.song='up';
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.phaseStep=0;this.marketCycle=0;
@@ -391,7 +391,7 @@ class Run {
     }
     this.lastWall=first+6;
     const hit=(first+.5)*TILE-this.scroll;
-    this.impact={t:this.t,x:hit,y:base,hard:true,up:false,broken:true};
+    this.impact={t:this.t,x:hit,y:base,scroll:this.scroll,hard:true,up:false,broken:true};
     this.freeze=Math.max(this.freeze,.068);this.shake=7;
     this.sound('crack');this.burst(hit,base,'#6ae5ff',23,164);
     this.burst(hit,base,'#ffcc68',14,116);
@@ -451,18 +451,21 @@ class Run {
       this.dangers.push({kind:'hammerFall',source:e,age:0,delay:.77});
     }
     if(cue(.48)){
-      const phase=({friends:'rise',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
+      const phase=({friends:'rally',peace:'rally',stairs:'rise',chips:'rise',mars:'rally',duel:'chop',
         reverse:'rise',rates:e.trend<0?'fall':'rise',bull:'rally',swing:'chop',dip:'fall',gpu:'rise',
         cash:'rise',dividend:'flat',heart:'flat',salvo:'flat',laser:'flat',hammer:'flat',fake:'flat',earbuds:'flat'})[e.skill];
       if(phase)this.changeMarket(phase,8,true);
-      if(e.skill==='friends'){this.magnetUntil=this.t+5;this.shieldUntil=this.t+5}
+      if(e.skill==='friends'){
+        this.magnetUntil=this.t+5;this.shieldUntil=this.t+5;
+        this.strike(this.p.x+155,45);
+      }
       if(e.skill==='stairs'&&e.id==='steps')this.board('bull');
       if(e.skill==='mars')this.board('rocket');
       if(e.skill==='heart'){
         this.hp=Math.min(3,this.hp+1);this.healedAt=this.t;this.sound('heal');
         this.pop(this.p.x,this.p.y-63,'하트 회복','#ff839d');
       }
-      if(e.good||['dip','reverse','gpu','fake'].includes(e.skill))this.payLine(e,e.skill==='chips'?8:5);
+      if(e.skill!=='friends'&&(e.good||['dip','reverse','gpu','fake'].includes(e.skill)))this.payLine(e,e.skill==='chips'?8:5);
 
       if(['tax','beam'].includes(e.skill))this.target(e,e.skill,1.47);
       if(e.skill==='fake'||e.skill==='gpu'||e.skill==='phone'){
@@ -471,7 +474,13 @@ class Run {
         Object.assign(this.dangers.at(-1),{slide:fake,travel:.74});
       }
     }
-    if(['mars','peace','bull','friends'].includes(e.skill)&&cue(1.75))this.payLine(e,7,'coin');
+    if(e.skill==='friends'){
+      for(const at of [.55,1.28,2.01,2.74])if(cue(at)){
+        for(let i=0;i<4;i++)this.dropGold(this.p.x+145+i*49,65-i*18,i===1?'cash':'coin');
+        this.sound('boost');
+      }
+    }
+    if(['mars','peace','bull'].includes(e.skill)&&cue(1.75))this.payLine(e,7,'coin');
     if(e.skill==='stamp'&&cue(1.45)){
       e.stampX=this.scroll+this.p.x+132;
       this.changeMarket('crash',5.4,true);
@@ -534,12 +543,30 @@ class Run {
       this.returnShot={x,y,t:this.t,object:d.object,source:d.source};
     }
   }
+  // Rewards enter from the sky but remain real pickups on the chart.
+  dropGold(x,fromY,type='coin'){
+    this.fill(Math.floor((this.scroll+x)/TILE));
+    this.loot.push({x:this.scroll+x,y:this.at(x).y-25,type,fromY,fallAt:this.t});
+  }
+  releaseDove(){
+    this.dove={age:0,x:-30,y:116,dropped:0};
+    this.sound('boost');
+  }
+  flyDove(dt){
+    const bird=this.dove;
+    bird.age+=dt;
+    bird.x=-30+bird.age*286;
+    bird.y=117+Math.sin(bird.age*5)*12;
+    if(bird.x>=this.p.x+105+bird.dropped*44&&bird.dropped<5){
+      this.dropGold(bird.x,bird.y+13,bird.dropped===2?'cash':'coin');
+      bird.dropped++;
+    }
+    if(bird.x>685)this.dove=null;
+  }
   villainAttack(actor){
-    if(actor==='vulture'){
-      const drop=this.attacksByActor.vulture++%2===0;
-      this.fire(drop?'bag':'talon',true,null,false);
-      Object.assign(this.dangers.at(-1),{thrower:actor,mode:drop?'moneyDrop':'dive',
-        kind:drop?'plant':'shot',x:40,delay:drop ? .82 : .72,travel:drop ? .43 : .68});
+    if(actor==='falcon'){
+      this.fire('talon',true,null,false);
+      Object.assign(this.dangers.at(-1),{thrower:actor,mode:'dive',x:40,delay:.72,travel:.68});
       return;
     }
     const sequence={
@@ -635,6 +662,7 @@ class Run {
     return true;
   }
   events(dt){
+    if(this.dove)this.flyDove(dt);
     if(!this.chapter&&!this.event&&this.t>=this.nextEvent){
       if(!this.bag.length)this.bag=Object.keys(EVENTS);
       const last=EVENTS[this.lastEvent];
@@ -724,7 +752,10 @@ class Run {
         this.fracture(p.x+112,95);
         return false;
       }
-      if(d.lock!=null&&d.age<d.lock)d.x=p.x;
+      if(d.lock!=null&&d.age<d.lock){
+        // Lock the rocket onto the predicted landing candle, then let it scroll.
+        d.x=p.x+(d.kind==='drop'?Math.min(276,this.speed*(d.delay-d.lock)):0);
+      }
       const a=d.age-d.delay, phone=d.kind==='phone';
       if(a<0)return true;
       if(!d.struck){
@@ -736,7 +767,7 @@ class Run {
         else{
           if(d.kind==='drop'){
             this.changeMarket('fall',6,true);
-            this.fracture(this.p.x+100,74);
+            this.fracture(d.x,84);
           }else this.strike(clamp(d.x+180,337,540),d.kind==='beam'?-62:-33);
         }
       }
@@ -819,6 +850,7 @@ class Run {
     this.loot=this.loot.filter(o=>{
       const x=o.x-this.scroll;
       if(!input&&!keys.hold&&!keys.down&&this.stalled>0)return x>-24;
+      if(o.fallAt!=null&&this.t-o.fallAt<.32)return true;
       if(o.launch&&this.t<o.launch+.32)return true;
       const magnet=(this.mount?.ride==='carpet'||this.t<this.magnetUntil)&&['cash','coin'].includes(o.type);
       const dx=Math.abs(x-p.x),dy=Math.abs(o.y-p.y+18);

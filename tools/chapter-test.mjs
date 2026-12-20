@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const src=['roster','run','chapter'].map(p=>readFileSync(new URL('../game/'+p+'.js',import.meta.url),'utf8')).join('\n');
 const {ChapterRun,STEP,stageNews,EVENTS}=vm.runInNewContext(src+';({ChapterRun,STEP,stageNews,EVENTS})');
 for(let s=0;s<3;s++)for(const n of stageNews(s))assert.ok(EVENTS[n.id],String(n.id));
-const chairmanModes=new Set();
+const visitors=new Set();
 const saves=[],modes=new Set(),rides=new Set(),villains=new Set();
 const r=new ChapterRun(null,()=>{},s=>saves.push(s));
 let lastSpeed=0,hits=0;
@@ -28,10 +28,13 @@ for(let k=0;k<112000&&!r.end;k++){
   r.step(STEP,keys);
   if(r.hp<hp){console.log('hit',r.t.toFixed(3),r.dangers.map(d=>d.object),r.lastHit);hits++}
   modes.add(r.stage);
+  if(r.dove)visitors.add('dove');
+  if(r.chase.active)assert.equal(r.chase.actor,r.stageActor);
   if(r.mount){rides.add(r.mount.ride);lastSpeed=Math.max(lastSpeed,r.cruise)}
   for(const d of r.dangers){
     if(d.boss)villains.add(d.boss);
-    if(d.thrower==='vulture')chairmanModes.add(d.mode);
+    if(d.thrower==='falcon')visitors.add('falcon');
+    else if(d.thrower)assert.equal(d.thrower,r.stageActor);
   }
   assert.ok(Number.isFinite(r.total)&&Number.isFinite(r.scroll)&&r.p.y<=r.at(r.p.x).y+.01);
   assert.ok(r.hp>=0&&r.hp<=3);
@@ -42,7 +45,7 @@ assert.equal(r.t,900);
 assert.equal(r.counterNo,13);
 assert.equal(modes.size,4);
 assert.equal(villains.size,3);
-assert.deepEqual(chairmanModes,new Set(['moneyDrop','dive']));
+assert.deepEqual(visitors,new Set(['dove','falcon']));
 assert.equal(rides.size,4);
 assert.ok(lastSpeed>300&&lastSpeed<=355);
 assert.deepEqual(saves.map(s=>s?.stage??0),[1,2,3,0]);

@@ -95,7 +95,7 @@ function tickerWalk(t){
   const heights=[286,286,280,275,286,291,287,269,269,274,284,294,286,277,270,278];
   const top=i=>heights[(i%heights.length+heights.length)%heights.length];
   const pos=t*1.45,offset=Math.floor(pos);
-  const x=74+Math.sin(t*.6)*23;
+  const x=68+Math.sin(t*.6)*(skin===1?10:21);
   const u=pos+x/TILE,step=Math.floor(u),phase=u-step;
   const hopping=top(step)-top(step+1)>7;
   for(let j=-1;j<=21;j++){
@@ -108,11 +108,11 @@ function tickerWalk(t){
   const f=hopping?jump:clamp((phase-.79)*5,0,1);
   const feet=top(step)+(top(step+1)-top(step))*f-4*jump*(1-jump)*32;
   const pose=jump>0?(jump<.5?'rise':'fall'):hopping&&phase<.14?'crouch':'run';
-  paintPlayer(x,feet,{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},119);
+  paintPlayer(x,Math.min(feet,282),{pose,face:'normal',age:pose==='run'?t*.53:pose==='crouch'?phase*2.25:(jump%0.5)*.64},119);
 }
 function title(t,best){
-  const phase=t%28;
-  const mix=clamp(Math.min(phase-17,28-phase)/1.4,0,1);
+  const phase=t%18;
+  const mix=clamp(Math.min(phase-6,18-phase)/1.4,0,1);
   if(mix>0)city(t*15,t,28);
   c.save();c.imageSmoothingEnabled=false;
   c.globalAlpha=1-mix;
@@ -124,7 +124,7 @@ function title(t,best){
   label('BEST',43,24,9,gold,'left');label(won(best),145,24,9,white,'right',0,68);
   if(mix===1){
     const reel=['kospi','call','family','steps','rates','mars','우린 깐부잖아','reunion'];
-    const e=EVENTS[reel[(Math.floor(t/28)*2+Number(phase>22.5))%reel.length]];
+    const e=EVENTS[reel[(Math.floor(t/18)*2+Number(phase>12))%reel.length]];
     showPortrait(e,165,112,114);
     speech(e.cast,e.title,'속보','장 시작 전  ·  미리보기',true,290,143,205);
   }else showPortrait(null);

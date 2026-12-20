@@ -27,7 +27,7 @@ const motions={
   reverse_run:{src:'assets/playable/reverse_run.png',frames:12,ms:80,loop:true},
   air_dash:{src:'assets/playable/air_dash.png',frames:8,ms:55,loop:false},
 };
-const skins=['죽창 페페','삼성 개미','턱시도 페페'];
+const skins=['죽창 페페','개미 페페','턱시도 페페'];
 let skin=0;
 const riderAnchors={
   ride_seated:[[105,197],[110,196],[107,192]],
@@ -48,6 +48,7 @@ loadPlayer();
 function paintPlayer(x,y,{pose,face,age},size=87){
   if(!motions[pose]?.sheet)pose='run';
   const clip=motions[pose];
+  size*=(skin===0?1:skin===1?1.23:1.30);
   if(!clip.sheet)return;
   const frame=Math.floor(Math.max(0,age)*1000/clip.ms);
   const col=clip.loop?frame%clip.frames:Math.min(clip.frames-1,frame);
