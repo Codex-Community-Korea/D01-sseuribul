@@ -1,7 +1,7 @@
 'use strict';
 // Random Walk has its own records. It never reads or writes the chapter checkpoint.
 const walkKey='maga.d01.walk.v1';
-const walkLevel=t=>1+Math.min(4,Math.floor(t/60));
+const walkLevel=t=>1+Math.min(7,Math.floor(t/60));
 const rankOrder=(a,b)=>b.time-a.time||b.assets-a.assets;
 function rankName(value){
   if(typeof value!=='string')return '개미';
@@ -50,7 +50,7 @@ class RandomWalk extends Run{
   prepareNews(e){
     super.prepareNews(e);
     // Snapshot the difficulty before telegraphing. Never change a volley mid-air.
-    const lv=this.level;
+    const lv=Math.min(5,this.level);
     if(e.skill==='laser'){
       e.double=lv>=2;
       e.volleys=lv>=4?3:2;
@@ -73,25 +73,49 @@ class RandomWalk extends Run{
     if(i<8)return 0;
     return this.marketMove(i,prev);
   }
+  villainAttack(actor){
+    const first=this.dangers.length;
+    super.villainAttack(actor);
+    const shot=this.dangers[first],lv=this.level;
+    // Keep dives and planted traps separate. Telegraph each change of height.
+    if(lv<3||shot.mode==='dive'||shot.mode==='plant')return;
+    if(lv===3&&!shot.double)return;
+    const count=lv===8||(lv>=6&&shot.double)?3:2;
+    const gap=1.08-(lv-3)*.04;
+    shot.double=true;
+    for(let j=1;j<count;j++){
+      const high=j%2?!shot.high:shot.high;
+      this.dangers[first+j]={...shot,high,slide:high,echo:true,
+        delay:shot.delay+j*gap,warningAt:j*gap};
+    }
+  }
   events(dt){
-    if(this.t>=this.nextVillain&&!this.event&&!this.dangers.length){
+    // Reserve the stage for the coin toss without cancelling a live attack.
+    const until=this.nextBlessing-this.t;
+    if(until<=6)this.nextEvent=Math.max(this.nextEvent,this.nextBlessing+4.5);
+    if(until<=4)this.nextVillain=Math.max(this.nextVillain,this.nextBlessing+4.5);
+    const pressure=(this.level-1)/7;
+    if(this.t>=this.nextVillain&&!this.event&&!this.dangers.length&&!this.gift){
       this.pendingVillain??=this.pickVillain();
     }
-    if(this.pendingVillain&&(this.chase.x<=-36&&!this.chase.active||this.pendingVillain===this.chase.actor)){
+    if(this.pendingVillain&&this.t>=this.nextVillain&&(this.chase.x<=-36&&!this.chase.active||this.pendingVillain===this.chase.actor)){
       const actor=this.pendingVillain;
       this.pendingVillain=null;
       if(actor==='dove')this.releaseDove();
       else this.villainAttack(actor);
       this.encounters++;
       this.nextVillain=Infinity;
-      this.nextEvent=this.t+Math.max(3.8,6-this.t*.006)+this.r()*3;
+      const last=this.dangers.at(-1);
+      const clear=last?.kind==='plant'?4.1:last?last.delay+last.travel+.55:2.65;
+      const interval=6-Math.min(this.t,420)*.006-.9*pressure+this.r()*(3-2*pressure);
+      this.nextEvent=this.t+Math.max(clear,interval);
     }
     const active=this.event;
     super.events(dt);
     if(active&&!this.event){
       this.nextShot=Infinity;
       this.nextEvent=Infinity;
-      this.nextVillain=this.t+Math.max(1.6,3.2-this.t*.004)+this.r()*2;
+      this.nextVillain=this.t+3.2-Math.min(this.t,420)*.004-.65*pressure+this.r()*(2-1.3*pressure);
     }
   }
   step(dt,keys={}){

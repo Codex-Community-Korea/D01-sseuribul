@@ -158,7 +158,8 @@ class Run {
         const ride=Object.keys(rides)[this.rideNo++%4];
         this.loot.push({x:(i+.5)*TILE,y:y-23,type:'ride',ride});
       }else if(i>=8&&(!this.walk||i>this.arcEnd)&&(i%10<3||this.r()<.09)){
-        const heart=this.hp<3&&this.t-this.lastAid>22&&this.r()<.26;
+        const recovery=this.walk?22+4*(this.level-1):22;
+        const heart=this.hp<3&&this.t-this.lastAid>recovery&&this.r()<.26;
         if(heart)this.lastAid=this.t;
         this.loot.push({x:(i+.5)*TILE,y:y-(i%10===1?54:31),type:heart?'heart':'coin'});
       }
@@ -309,7 +310,12 @@ class Run {
     }
     if(this.event?.skill==='salvo')this.event.failed=true;
     const loss=kind==='beam'?.15:kind==='tax'?.09:kind==='collapse'?.06:0;
-    if(loss)this.total=Math.round(this.total*(1-loss));
+    if(loss){
+      // Event losses apply to the whole account. Reduce both portions together
+      // so the principal exposed to the next candle can never become negative.
+      this.total=Math.round(this.total*(1-loss));
+      if(this.bank)this.bank=Math.round(this.bank*(1-loss));
+    }
     if(kind!=='beam'&&kind!=='collapse')this.hp--;
     p.safe=1.5;
     if(this.t>=this.blessedUntil)this.resetCombo();
@@ -499,14 +505,14 @@ class Run {
     this.phase='flat';this.phaseAt=this.t;this.phaseUntil=this.t+9;
     this.marketCycle=0;
     this.gift=this.ascension=this.heavenRain=null;this.blessedUntil=0;
-    this.nextBlessing=this.walk?85+this.r()*25:this.chapter&&this.stage===0?110:Infinity;
+    this.nextBlessing=this.walk?178+this.r()*4:this.chapter&&this.stage===0?110:Infinity;
   }
   // Independent clock: cinematics never add survival time or skip a boss cue.
   offerBlessing(dt){
     if(!this.gift){
       if(this.t<this.nextBlessing||this.event||this.mount||this.fighting||this.dangers.length)return;
       if(this.chapter&&this.local>114){this.nextBlessing=Infinity;return}
-      this.nextBlessing=this.walk?this.t+215+this.r()*55:Infinity;
+      this.nextBlessing=this.walk?this.t+240+this.r()*60:Infinity;
       this.gift={age:0,coin:null};
       if(this.walk){
         this.nextEvent=Math.max(this.nextEvent,this.t+4.5);
@@ -645,6 +651,7 @@ class Run {
   // Protect only the contact beat. A wall must not force a jump into a high shot.
   contactWindow(i){
     const eta=(i*TILE-this.scroll-this.p.x)/this.cruise;
+    if(this.walk&&(this.gift||Math.abs(this.nextBlessing+1.6-this.t-eta)<1.1))return true;
     if(this.chapter&&this.beats.some(b=>Math.abs(b.at-this.local-eta)<.72))return true;
     const upcoming=this.chapter?this.throws[0]-this.local:this.nextVillain-this.t;
     if(Math.abs(upcoming+1.55-eta)<.65)return true;
@@ -679,7 +686,8 @@ class Run {
     }
     const step=this.path.shift();
     const approach=this.contactWindow(i);
-    const space=Math.max(6,Math.ceil(this.cruise*.91/TILE));
+    const spacing=this.walk ? .91-.023*(this.level-1) : .91;
+    const space=Math.max(6,Math.ceil(this.cruise*spacing/TILE));
     const since=i-this.lastWall;
     const {dir,share}=regimes[this.phase];
     const strong=this.phase==='crash'||this.phase==='rally';
@@ -721,6 +729,7 @@ class Run {
     return move;
   }
   offerRide(i,y){
+    if(this.walk&&this.nextBlessing-this.t<9)return false;
     if(this.gift||this.t<this.blessedUntil||this.t<this.nextRideAt||this.mount||this.event||this.dangers.length||
        this.fighting||this.tiles[i].move>8)return false;
     if(this.chapter&&(this.local>163||this.throws.some(at=>[25,69].includes(at)&&at-this.local>0&&at-this.local<6)))return false;
@@ -991,7 +1000,7 @@ class Run {
     const slide=high&&(this.walk||this.chapter);
     this.dangers.push({kind:'shot',object,dir,high,slide,thrower,x:thrower?54:rear?-15:source&&(this.chapter||this.walk)?405:607,age:0,
       delay:rear?.86:.68,source, speed:0});
-    this.sound(rear?'rear':'incoming');
+    this.sound(rear&&this.walk?(slide?'duckCue':'jumpCue'):rear?'rear':'incoming');
   }
   dodgeReward(d){
     const e=this.event;
@@ -1028,6 +1037,7 @@ class Run {
     // pickup/magnet path only after the fall has visibly finished.
     // Interleave high and low rows if the player stops under the shower.
     const row=rain.wave*3%5;
+    this.sound('goldRain',rain.wave);
     for(let i=0;i<5;i++){
       const x=this.p.x+69+i*70+row*14;
       this.dropGold(x,50-(rain.wave*13+i*31)%62);
@@ -1282,6 +1292,7 @@ class Run {
     });
     this.dangers=this.dangers.filter(d=>{
       if(this.end)return true;
+      if(d.age<d.warningAt&&d.age+dt>=d.warningAt)this.sound(d.slide?'duckCue':'jumpCue');
       d.age+=dt;
       if(d.kind==='shot')return this.updateShot(d,dt);
       if(d.kind==='plant')return this.updatePlant(d,dt);

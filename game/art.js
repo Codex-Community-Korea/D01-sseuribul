@@ -988,16 +988,18 @@ function projectile(kind,x,y,dir=1,angle=0,age=0){
   c.restore();
 }
 function incoming(d,r){
+  if(d.age<d.warningAt)return;
   const rear=d.dir>0,edge=d.x;
   const y=d.lane??aimLane(r,d);
-  const f=clamp(d.age/d.delay,0,1);
+  const startAt=d.warningAt??0;
+  const f=clamp((d.age-startAt)/(d.delay-startAt),0,1);
   if(f<1){
     if(d.groundEffect){
       if(d.world!=null){
         const ground=surface(r,r.at(edge));
         rect(edge-13,ground-3,26,3,'#ff554b');
       }
-    }else if(!d.echo){
+    }else if(!d.echo||d.warningAt){
       const start=rear?86:r.p.x+32,stop=rear?r.p.x-29:400;
       c.save();c.globalAlpha=.38+.32*f;
       for(let x=start;x<stop;x+=13)rect(x,y,7,2,'#ffae59');

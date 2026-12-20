@@ -40,7 +40,23 @@ const audio=(()=>{
         for(let j=0;j<7;j++)tone(2700-j*290,310,.13,.06,'triangle',j*.032);
         break;
       case 'gravity':
-        tone(766,28,1.32,.32,'triangle');tone(160,24,1.25,.38,'sine');break;
+        // Low beating voices converge as the last stars collapse into the core.
+        tone(766,28,1.32,.24,'triangle');tone(160,34,1.34,.31,'sine');
+        tone(166,34,1.34,.18,'sine');
+        for(let i=0;i<7;i++){
+          const phase=i/7;
+          tone(880-480*phase,184,.28,.043+.025*phase,'triangle',1.26*(2*phase-phase*phase));
+        }
+        tone(246,1976,.29,.15,'sine',1.26);break;
+      case 'goldRain':{
+        // A soft chord per shower. The brighter payout note still requires contact.
+        const f=[523,659,784,988,1047][k];
+        for(const [at,ratio] of [[0,2],[.069,3],[.16,2.5],[.26,4]]){
+          tone(f*ratio,f*ratio*.99,.17,.045,'sine',at);
+          tone(f*ratio*1.5,f*ratio,.056,.024,'triangle',at);
+        }
+        break;
+      }
       case 'glory':
         tone(70,29,.44,.6,'sine');tone(1,1,.22,.17,'noise');
         [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,f,.86,.13,'triangle',i*.06));break;
@@ -75,6 +91,15 @@ const audio=(()=>{
       case 'rear':
         for(const at of [0,.16,.32])tone(290,680,.10,.12,'square',at);
         break;
+      case 'duckCue':
+      case 'jumpCue':{
+        const notes=name==='duckCue'?[932,622,392]:[392,622,932];
+        notes.forEach((f,i)=>{
+          tone(f,f,.093,.09,'square',i*.112);
+          tone(f/2,f/2,.12,.09,'triangle',i*.112);
+        });
+        break;
+      }
       case 'incoming':tone(760,450,.14,.13);tone(720,390,.15,.11,'square',.15);break;
       case 'throw':tone(490,92,.21,.13,'triangle');tone(1,1,.22,.09,'noise');break;
       case 'smash':

@@ -39,7 +39,8 @@ function castPose(e,r){
   const laser=e.skill==='laser',size=laser?134:e.duo?160:149;
   const lower=laser||e.lower||left;
   const slide=Math.round(42*(1-clamp(e.age/.22,0,1))**3);
-  const y=laser?Math.round(151+43*Math.cos(e.age*Math.PI/1.03)):
+  const y=laser?Math.round(169+25*Math.cos(e.age*Math.PI/1.03)):
+    e.hat?Math.max(151,lower?309-size:0):
     lower?309-size:109;
   const x=left?8-slide:584-size+slide;
   return {x,y,size,left,lower};
@@ -53,6 +54,7 @@ function showPortrait(e,x,y,size,left=false,previewTime=0,opacity=1){
     portrait.src=sheet.portrait;portrait.alt='';
   }
   const frame=newsFrame(e,previewTime);
+  if(sheet.hat&&portrait.naturalWidth)drawStudioCap(sheet,frame,x,y,size,left,opacity);
   if(portrait.style.opacity!==String(opacity))portrait.style.opacity=String(opacity);
   if(portrait.dataset.frame!==String(frame)){
     portrait.dataset.frame=String(frame);

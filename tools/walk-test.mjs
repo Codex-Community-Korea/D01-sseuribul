@@ -9,6 +9,24 @@ const seed=n=>()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
 const r=new RandomWalk(seed(51)),seen=new Set(),actors=new Set();
 let prev=null,cycles=0,late=0,rideSeconds=0,lastBoard=-100;
 const orders=[];
+const tosses=[];
+const hats=Object.values(EVENTS).filter(e=>e.cast==='studio').map(e=>e.hat);
+assert.equal(hats.length,5);
+assert.ok(hats.every(Boolean)&&new Set(hats).size===5);
+for(const [seconds,count] of [[0,1],[120,1],[180,2],[420,3]]){
+  const warnings=[];
+  const test=new RandomWalk(seed(1),s=>{if(s.endsWith('Cue'))warnings.push(s)});
+  test.t=seconds;test.nextEvent=test.nextVillain=test.nextBlessing=Infinity;
+  test.villainAttack('pig');
+  assert.equal(test.dangers.length,count);
+  assert.equal(test.level,Math.floor(seconds/60)+1);
+  for(const shot of test.dangers){
+    assert.ok(shot.delay-(shot.warningAt??0)>.8);
+    assert.ok(shot.travel>=.6);
+  }
+  for(let j=0;j<250;j++){test.p.safe=1;test.step(STEP)}
+  assert.deepEqual(warnings,['duckCue','jumpCue','duckCue'].slice(0,count));
+}
 let trend,checked=0;
 for(let i=0;i<120*1850;i++){
   // Isolate longevity from player skill. The death test below uses normal health.
@@ -25,6 +43,10 @@ for(let i=0;i<120*1850;i++){
   const p=r.p,wall=p.blocked||r.at(p.x+27).y<p.y-8;
   if(wall&&(p.ground||p.air&&p.vy>-45))r.jump();
   r.step(STEP,{right:true,hold:true});
+  if(r.gift){
+    assert.ok(!r.event&&!r.mount&&!r.dangers.length&&!r.dove);
+    if(r.gift.age===STEP)tosses.push(r.t);
+  }
   if(r.mount){
     rideSeconds+=STEP;
     if(lastBoard!==r.mount.started){
@@ -48,6 +70,12 @@ for(let i=0;i<120*1850;i++){
   assert.ok(r.tiles.length<420&&Number.isSafeInteger(r.total)&&r.total>=0);
 }
 assert.ok(checked>=100);
+assert.ok(tosses.length>=6&&tosses[0]>=178&&tosses[0]<=185);
+for(let i=1;i<tosses.length;i++){
+  const gap=tosses[i]-tosses[i-1];
+  assert.ok(gap>=240&&gap<=304);
+}
+console.log('Random Walk Codex offers (seconds)',tosses.map(Math.round));
 console.log('Random Walk directional phases',checked);
 assert.ok(rideSeconds<r.t*.16&&rideSeconds>0);
 console.log('Random Walk mounted fraction', (rideSeconds/r.t).toFixed(3));

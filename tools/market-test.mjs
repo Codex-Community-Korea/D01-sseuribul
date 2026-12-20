@@ -343,6 +343,17 @@ for(const high of [true,false]){
     assert.equal(r.hp,avoid?3:2);
   }
 }
+// A late-game penalty can exceed all capital exposed to the next candle.
+for(const r of [make(),new ChapterRun()]){
+  r.total=100000000;r.bank=95000000;
+  for(const [kind,rate] of [['beam',.85],['collapse',.94],['tax',.91]]){
+    const before=r.total,bank=r.bank;
+    r.p.safe=0;r.hit(kind);
+    assert.equal(r.total,Math.round(before*rate));
+    assert.equal(r.bank,Math.round(bank*rate));
+    assert.ok(r.bank>=0&&r.bank<r.total);
+  }
+}
 // The special coin is optional, even with a magnet. A miss grants nothing.
 {
   const miss=make();
