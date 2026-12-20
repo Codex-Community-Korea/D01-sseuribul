@@ -7,5 +7,10 @@ const html=readFileSync('index.html','utf8')
     "'data:image/"+ext+";base64,"+readFileSync(name).toString('base64')+"'");
   return '<script>\n'+code+'\n</script>';
 });
-writeFileSync('MAGA.html',html);
+if(process.argv.includes('--check')){
+  if(!readFileSync('MAGA.html').equals(Buffer.from(html))){
+    console.error('MAGA.html이 최신 소스와 다릅니다. node tools/build.mjs로 다시 빌드하세요.');
+    process.exitCode=1;
+  }
+}else writeFileSync('MAGA.html',html);
 console.log('MAGA.html',Buffer.byteLength(html),'bytes');
